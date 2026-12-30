@@ -1,4 +1,6 @@
 // 전자레인지 돼요?   1) 판정  2) 화면 조각  3) 삐 소리 3초 전 알림  4) 첫 화면 동작
+import { food, shapeOf } from './art.js';
+
 export const LEAD = 3; // 끝나기 몇 초 전에 알리나
 export const VERDICT = { ok: '돌려도 돼요', move: '그릇에 옮겨요', no: '돌리지 마세요', check: '포장 확인', mix: '용기마다 달라요' };
 
@@ -86,7 +88,7 @@ export function packView(query, data) {
 
 export function card(p, watt, data, root = '') {
   const page = p.id ? `<a href="${root}p/${encodeURIComponent(slugOf(p.name))}/">${esc(p.name)}</a>` : esc(p.name);
-  return `<li><h3>${page}</h3>${mark(p.verdict)}<p>${esc(p.text)}</p>${timeView(p, watt)}${packView(p.query, data)}${p.src ? `<p class="src">근거: ${link(p.src.url, p.src.name)}, ${data.checked} 확인</p>` : ''}</li>`;
+  return `<li>${food(shapeOf(p.name), false)}<h3>${page}</h3>${mark(p.verdict)}<p>${esc(p.text)}</p>${timeView(p, watt)}${packView(p.query, data)}${p.src ? `<p class="src">근거: ${link(p.src.url, p.src.name)}, ${data.checked} 확인</p>` : ''}</li>`;
 }
 
 // 못 돌리는 것만 나왔을 때 바로 할 수 있는 다음 행동
@@ -94,7 +96,7 @@ export const instead = (watt, data) => data.products.filter((p) => p.verdict ===
 
 export function resultView(list, watt, data) {
   const n = list.filter((p) => p.verdict === 'ok').length;
-  return `<h2 tabindex="-1">${n ? `${list.length}개 중 ${n}개는 그대로 돌려도 돼요` : '그대로 돌려도 되는 건 못 찾았어요'}</h2><ul class="cards">${list.map((p) => card(p, watt, data)).join('')}</ul>${n ? '' : `<h2 class="next">대신 바로 돌릴 수 있는 것</h2><ul class="cards">${instead(watt, data).map((p) => card(p, watt, data)).join('')}</ul>`}`;
+  return `<h2 tabindex="-1">${n ? `${list.length}개 중 ${n}개는 그대로 돌려도 돼요` : '그대로 돌려도 되는 건 못 찾았어요'}</h2><ul class="cards rise">${list.map((p) => card(p, watt, data)).join('')}</ul>${n ? '' : `<h2 class="next">대신 바로 돌릴 수 있는 것</h2><ul class="cards">${instead(watt, data).map((p) => card(p, watt, data)).join('')}</ul>`}`;
 }
 
 export function rankView(data, count = 10) {
@@ -113,7 +115,7 @@ const $ = (s) => document.querySelector(s);
 const saved = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* 저장을 막은 브라우저 */ } } };
 
 function startTimer() {
-  const dialog = $('#timer'); let total = 0, endAt = 0, tick, lock;
+  const dialog = $('#timer'), TIP = $('#tip').textContent; let total = 0, endAt = 0, tick, lock;
   const show = (sec) => { $('#led').innerHTML = led(sec); };
   const keepOn = async () => { try { lock = await navigator.wakeLock?.request('screen'); } catch { /* 화면 켜 두기를 막은 기기 */ } };
   const stop = () => { clearInterval(tick); lock?.release?.(); lock = null; };
@@ -122,7 +124,8 @@ function startTimer() {
     const go = e.target.closest('[data-sec]'); if (!go) return;
     total = Number(go.dataset.sec); dialog.dataset.stage = 'ready'; dialog.dataset.name = go.dataset.name;
     $('#what').textContent = go.dataset.name; $('#say').textContent = '전자레인지 시작과 같이 눌러요'; show(total);
-    $('#start').hidden = $('#adjust').hidden = false; dialog.showModal();
+    $('#plate').innerHTML = food(shapeOf(go.dataset.name)); dialog.style.setProperty('--done', 0);
+    $('#start').hidden = $('#adjust').hidden = false; $('#tip').textContent = TIP; dialog.showModal();
   });
   $('#adjust').addEventListener('click', (e) => {
     const by = Number(e.target.dataset.by); if (!by) return;
@@ -135,13 +138,22 @@ function startTimer() {
   });
   function step() {
     const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000)), now = stage(left);
-    show(left);
+    show(left); dialog.style.setProperty('--done', 1 - (endAt - Date.now()) / 1000 / total);
     if (dialog.dataset.stage === now) return;
     dialog.dataset.stage = now;
     $('#say').textContent = { run: '소리 나기 3초 전에 화면이 번쩍여요', open: '지금 문 여세요', done: '끝났어요' }[now];
     if (now === 'open') navigator.vibrate?.([300, 150, 300, 150, 300]);
-    if (now === 'done') stop();
+    $('#tip').textContent = now === 'open' ? '문을 열었으면 화면을 아무 데나 누르세요' : TIP;
+    if (now === 'done') { $('#say').textContent = '삐— 소리가 났어요'; stop(); }
   }
+  // 문을 연 순간 화면을 누르면 삐 소리 몇 초 전이었는지 남긴다. 10초 연습은 기록에 넣지 않는다.
+  dialog.addEventListener('click', (e) => {
+    if (dialog.dataset.stage !== 'open' || e.target.closest('#close')) return;
+    const early = Math.max(0.1, (endAt - Date.now()) / 1000).toFixed(1); stop(); navigator.vibrate?.(0);
+    dialog.dataset.stage = 'won'; $('#say').textContent = `${early}초 전, 안 들켰어요`;
+    const wins = Number(saved.get('wins') || 0) + (total > 10 ? 1 : 0); saved.set('wins', wins);
+    $('#tip').textContent = total > 10 ? `지금까지 ${wins}번 안 들켰어요` : '연습은 기록에 넣지 않아요';
+  });
   dialog.addEventListener('close', () => { stop(); navigator.vibrate?.(0); });
   $('#close').addEventListener('click', () => dialog.close());
   document.addEventListener('visibilitychange', () => { if (!document.hidden && dialog.open && dialog.dataset.stage === 'run') keepOn(); });
@@ -190,18 +202,34 @@ function startAsk() {
   if (saved.get('watt') === '1000') form.watt.value = '1000';
   try { // 지난번에 돌린 것은 한 번에 다시
     const last = JSON.parse(saved.get('last'));
-    if (last?.sec > 0) $('#again').innerHTML = `<button class="go" data-sec="${Number(last.sec)}" data-name="${esc(last.name)}"><b>${clock(Number(last.sec))}</b>${esc(last.name)} 또 돌리기</button>`;
+    if (last?.sec > 0) $('#again').innerHTML = `<button class="go" data-sec="${Number(last.sec)}" data-name="${esc(last.name)}"><b>${clock(Number(last.sec))}</b>${esc(last.name)} 또 돌리기</button>${Number(saved.get('wins')) ? `<p class="hint">지금까지 ${Number(saved.get('wins'))}번 안 들켰어요</p>` : ''}`;
   } catch { /* 지난 기록이 없음 */ }
 
-  // 시범: 5, 4, 3에서 불이 켜진다. 한 번만 하고, 움직임을 줄인 기기에서는 켜진 채로 둔다.
+  // 시범: 닫힌 문 너머에서 5, 4를 세고, 3이 되면 문이 열린다. 그림을 누르면 다시 한다.
+  let demoTick;
   function demo(left) {
-    $('#demo').dataset.stage = stage(left); $('#demo-led').innerHTML = led(left);
-    $('#demo-say').textContent = stage(left) === 'run' ? '돌리는 중' : '지금 문 여세요';
-    if (left > LEAD) setTimeout(demo, 1000, left - 1);
+    clearTimeout(demoTick);
+    $('#demo').dataset.stage = stage(left); $(left > LEAD ? '#door-led' : '#demo-led').innerHTML = led(left);
+    if (left > LEAD) demoTick = setTimeout(demo, 1000, left - 1);
   }
+  $('#replay').addEventListener('click', () => demo(5));
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) demo(5);
   addEventListener('online', load);
   load();
 }
 
-if (typeof document !== 'undefined') { startTimer(); if ($('#ask')) startAsk(); }
+// ---------- 5. 시간표와 사실 페이지 ----------
+// 기다릴 수 있는 시간을 밀면 그 안에 끝나는 제품만 불이 켜진다.
+function startWait() {
+  const range = $('#wait'), rows = [...document.querySelectorAll('[data-min]')];
+  const draw = () => { const sec = Number(range.value); let n = 0; for (const r of rows) { const ok = Number(r.dataset.min) <= sec; r.classList.toggle('dim', !ok); n += ok; } $('#wait-led').innerHTML = led(sec); $('#wait-say').textContent = `${say(sec)} 안에 ${n}개를 먹을 수 있어요`; };
+  range.addEventListener('input', draw); draw();
+}
+// 설명 문단이 화면 가운데 오면 점 그림을 그 숫자로 바꾼다.
+function startStory() {
+  const all = document.querySelectorAll('.story .dots i');
+  const seen = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) { const lit = Number(e.target.dataset.lit); all.forEach((d, i) => d.classList.toggle('lit', i < lit)); $('.story').dataset.now = e.target.dataset.lit; } }, { rootMargin: '-55% 0px -35% 0px' });
+  document.querySelectorAll('.story [data-lit]').forEach((s) => seen.observe(s));
+}
+
+if (typeof document !== 'undefined') { startTimer(); if ($('#ask')) startAsk(); if ($('#wait')) startWait(); if ($('.story')) startStory(); }

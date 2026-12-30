@@ -10,6 +10,7 @@
   --ok: #17613a;
   --no: #a3211b;
   --move: #7a4a00;
+  --paper: #fff6e3;
 }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
@@ -22,18 +23,41 @@ body {
 }
 main { max-width: 640px; margin: 0 auto; padding: 16px 16px 56px; }
 
-/* 첫 화면: 알림이 울린 순간을 그대로 보여 준다. 불 꺼진 창에서 3초 전에 켜진다 */
-#demo { background: var(--bulb); color: var(--glass); padding: 18px 16px 16px; }
-#demo > div { max-width: 608px; margin: 0 auto; }
-#demo[data-stage=run] { background: var(--glass); color: #fff6e3; }
-#demo-led { margin: 14px 0 12px; }
-#demo[data-stage=open] .led .on { fill: var(--glass); }
-#demo[data-stage=open] .led .off { fill: #f0a529; }
-.cue { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
-.cue p { font-size: 15px; line-height: 1.4; }
-.cue b { display: block; font-size: 24px; line-height: 1.25; letter-spacing: -.03em; }
-.cue button { flex: none; min-height: 44px; padding: 0 14px; border: 1.5px solid currentColor; border-radius: 8px; background: none; font-weight: 700; }
-h1 { font-size: clamp(36px, 12.2vw, 50px); line-height: 1.05; letter-spacing: -.06em; font-weight: 800; }
+/* 첫 화면은 전자레인지 문이다. 어두운 유리문이 돌아 열리면 안쪽 전구 불빛이 쏟아진다 */
+#demo { position: relative; overflow: hidden; perspective: 1500px; background: var(--bulb); color: var(--glass); }
+.inside, .door { padding: 16px; display: grid; grid-template-columns: 1.35fr 1fr; gap: 4px 10px; align-items: end; }
+.inside { background: radial-gradient(circle at 78% 62%, #ffe3a6, transparent 46%); min-height: 322px; }
+.inside h1, .door .h1 { grid-column: 1 / -1; align-self: start; }
+.read { grid-row: 2 / span 2; align-self: center; }
+.read p { font-size: 15px; line-height: 1.4; margin-top: 12px; }
+.read b { display: block; font-size: 24px; line-height: 1.25; letter-spacing: -.03em; }
+#replay, .peek { grid-column: 2; border: 0; padding: 0; background: none; align-self: end; }
+.try { grid-column: 2; min-height: 44px; border: 1.5px solid currentColor; border-radius: 8px; background: none; font-weight: 700; }
+#demo .inside .led .on { fill: var(--glass); }
+#demo .inside .led .off { fill: #f0a529; }
+.door { position: absolute; inset: 0; align-content: start; color: var(--paper); background: linear-gradient(100deg, #14110b 55%, #2b2316 72%, #14110b 86%); transform-origin: 0 50%; transform: rotateY(-112deg); visibility: hidden; }
+#demo[data-stage=open] .door { transition: transform .85s cubic-bezier(.45, 0, .15, 1), visibility 0s .85s; }
+#demo[data-stage=run] .door { transform: none; visibility: visible; }
+.door .peek { opacity: .5; margin-bottom: 48px; }
+.handle { position: absolute; right: 5px; top: 24%; height: 52%; width: 5px; border-radius: 5px; background: #7d6a48; }
+#demo[data-stage=open] .item { animation: land .7s .35s cubic-bezier(.2, 1.5, .4, 1) backwards; }
+@keyframes land { from { transform: translateY(-14px) scale(.96); } }
+
+/* 회전판 그림 */
+.food { display: block; width: 100%; height: auto; overflow: visible; }
+.item { transform-origin: 100px 158px; }
+.plate { fill: #ffffff59; stroke: currentColor; stroke-width: 2.5; }
+.ticks { fill: none; stroke: currentColor; stroke-width: 5; stroke-dasharray: 1 9; opacity: .55; }
+.steam path { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; opacity: 0; }
+#demo[data-stage=open] .steam path, .band.ok .steam path { animation: steam 2.4s 1s ease-out 3; }
+.steam path:nth-child(2) { animation-delay: 1.4s !important; }
+.steam path:nth-child(3) { animation-delay: 1.8s !important; }
+@keyframes steam { 0% { opacity: 0; transform: translateY(16px); } 40% { opacity: .7; } 100% { opacity: 0; transform: translateY(-10px); } }
+[data-stage=run] .spin { animation: spin 1.8s linear infinite; }
+[data-stage=run] .ticks { animation: ticks 1.8s linear infinite; }
+@keyframes spin { to { transform: translateX(-60px); } }
+@keyframes ticks { to { stroke-dashoffset: 20; } }
+h1, .h1 { display: block; font-size: clamp(36px, 12.2vw, 50px); line-height: 1.05; letter-spacing: -.06em; font-weight: 800; }
 h2 { font-size: 23px; line-height: 1.3; letter-spacing: -.03em; outline: none; }
 a { color: inherit; text-underline-offset: 3px; }
 button, textarea { font: inherit; color: inherit; }
@@ -66,10 +90,17 @@ ul, ol { list-style: none; padding: 0; }
 .mark.ok { color: var(--ok); }
 .mark.no { color: var(--no); }
 .mark.move { color: var(--move); }
-.cards li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 18px 0; border-top: 1px solid var(--line); }
+.cards li { display: grid; grid-template-columns: 52px 1fr auto; gap: 4px 12px; padding: 18px 0; border-top: 1px solid var(--line); }
 .cards { margin-top: 12px; border-bottom: 1px solid var(--line); }
 .cards h3 { font-size: 18px; line-height: 1.4; }
-.cards p, .go { grid-column: 1 / -1; }
+.cards li > .food { width: 52px; grid-row: 1 / span 2; align-self: start; }
+.cards h3, .cards .mark { align-self: center; }
+.cards li > p { grid-column: 2 / -1; }
+.cards .go { grid-column: 1 / -1; }
+.rise li { animation: rise .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+.rise li:nth-child(2) { animation-delay: .07s; }
+.rise li:nth-child(n+3) { animation-delay: .14s; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
 .cards p { color: var(--soft); font-size: 16px; }
 .go { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px; margin-top: 8px; border: 0; border-radius: 8px; background: var(--glass); color: #fff6e3; font-weight: 700; }
 .go b { color: var(--bulb); font-size: 24px; font-variant-numeric: tabular-nums; }
@@ -78,7 +109,6 @@ ul, ol { list-style: none; padding: 0; }
 .src a, .hint a { display: inline-block; padding: 4px 0; }
 .next { margin-top: 28px; }
 .pack { font-size: 15px !important; }
-.pack span { opacity: .85; }
 .pack b { color: var(--no); }
 #again:not(:empty) { margin-top: 12px; }
 #again .go { width: 100%; margin: 0; padding: 8px 14px; }
@@ -109,6 +139,33 @@ ul, ol { list-style: none; padding: 0; }
 .band h1 { font-size: clamp(30px, 8.6vw, 46px); line-height: 1.15; letter-spacing: -.045em; margin: 6px 0 12px; text-wrap: balance; }
 .band .mark { color: inherit; font-size: 24px; }
 .band .mark svg { width: 28px; height: 28px; }
+.show { display: flex; align-items: end; gap: 16px; margin-top: 14px; }
+.show .led { flex: 1.3; min-width: 0; padding-bottom: 14px; }
+.show .food { flex: 1; min-width: 0; max-width: 250px; }
+.show .food:only-child { max-width: 210px; margin-left: auto; }
+.band.ok .led .on { fill: var(--glass); }
+.band.ok .led .off { fill: #f0a529; }
+#wait-led { max-width: 330px; }
+.wait label { display: block; margin: 14px 0 4px; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.wait input { width: 100%; height: 48px; accent-color: var(--glass); cursor: grab; }
+.bars li { display: grid; grid-template-columns: 52px 1fr; gap: 2px 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.bars li.dim .food { opacity: .3; }
+.bars li.dim .bar { background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--soft); }
+.bars .food { width: 52px; grid-row: 1 / span 3; }
+.bars a { font-weight: 600; padding: 3px 0; }
+.bar { display: flex; justify-content: space-between; align-items: center; width: calc(var(--t) / 300 * 100%); min-width: 112px; height: 27px; padding: 0 9px; background: var(--bulb); border-radius: 4px; font-variant-numeric: tabular-nums; }
+.bar + .bar { background: var(--glass); color: var(--paper); }
+.bar.none { background: none; color: var(--soft); width: auto; padding: 0; }
+
+/* AI 답변 하나가 점 하나. 사실 페이지에서는 읽는 동안 점이 꺼져 간다 */
+.dots { display: grid; grid-template-columns: repeat(12, 1fr); gap: 7px; margin: 14px 0; }
+.dots i { aspect-ratio: 1; border-radius: 50%; background: #b4c0b9; transition: background .3s calc(var(--i) * 9ms), transform .3s calc(var(--i) * 9ms); }
+.dots .lit { background: var(--bulb); box-shadow: 0 0 0 2px var(--glass); }
+.stick { position: sticky; top: 0; z-index: 1; padding: 14px 0; background: var(--enamel); }
+.story .dots i:not(.lit) { transform: scale(.72); }
+.step { min-height: 46vh; padding-top: 18px; }
+.step b { font-size: 96px; line-height: 1; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.step h2 { margin: 4px 0; }
 .home { display: inline-block; padding: 10px 0; font-weight: 600; }
 .sub h2 { margin: 30px 0 6px; }
 .sub section { margin-top: 0; }
@@ -126,11 +183,28 @@ footer { margin-top: 34px; font-size: 14px; color: var(--soft); }
 dialog { width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: max(24px, env(safe-area-inset-top)) 22px 28px; background: #0b0906; color: #fff6e3; }
 dialog[open] { display: flex; flex-direction: column; align-items: center; text-align: center; }
 dialog :focus-visible { outline-color: var(--bulb); }
-dialog[data-stage=run] { background: linear-gradient(#0b0906 45%, #4a2d05); }
-dialog[data-stage=open] { background: var(--bulb); color: #14110b; animation: blink .8s steps(1) infinite; }
+dialog[data-stage=run] { background: radial-gradient(circle at 50% 66%, #8a5510, #2c1b05 42%, #0b0906 72%); }
+dialog[data-stage=open] { color: #14110b; }
+dialog[data-stage=open]::before { animation: blink .8s .45s steps(1) infinite; }
 @keyframes blink { 50% { background: #fff; } }
 #what { font-size: 17px; margin-top: 8px; }
-#led { width: min(82vw, 380px); margin: auto 0 22px; }
+#led { width: min(70vw, 330px); margin: auto 0 0; }
+#plate { width: min(62vw, 270px); margin: 4px 0 8px; }
+#plate .plate { fill: #ffffff14; }
+/* 문이 열린 순간: 회전판에서 불빛이 번져 화면을 다 채운다 */
+dialog::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--bulb); clip-path: circle(0 at 50% 62%); }
+dialog[data-stage=open]::before, dialog[data-stage=won]::before { clip-path: circle(120% at 50% 62%); transition: clip-path .45s cubic-bezier(.3, 0, .1, 1); }
+dialog[data-stage=won] { background: var(--bulb); color: var(--glass); }
+dialog[data-stage=won] .led .on { fill: var(--glass); }
+dialog[data-stage=won] .led .off { fill: none; }
+dialog[data-stage=done] { background: var(--no); }
+dialog[data-stage=done] .led .on { fill: #fff; }
+dialog[data-stage=done] .led .off { fill: none; }
+dialog:is([data-stage=open], [data-stage=won], [data-stage=done]) .bar-done { visibility: hidden; }
+dialog[data-stage=won] .item { animation: land .6s cubic-bezier(.2, 1.5, .4, 1); }
+dialog[data-stage=won] #say, dialog[data-stage=done] #say { font-size: 34px; }
+.bar-done { width: min(70vw, 330px); height: 4px; margin-top: 14px; border-radius: 4px; background: #ffffff2b; overflow: hidden; }
+.bar-done::after { content: ""; display: block; height: 100%; background: var(--bulb); transform-origin: 0; transform: scaleX(var(--done, 0)); }
 .led { display: block; width: 100%; }
 .led .on { fill: var(--bulb); }
 .led .off { fill: #221a0d; }
@@ -145,15 +219,15 @@ dialog[data-stage=open] #say { font-size: 46px; }
 .beep { font-size: 14px; margin: 14px 0; max-width: 420px; }
 #close { flex: none; padding: 0 28px; }
 dialog[data-stage=open] #close { border-color: #14110b; }
-@media (prefers-reduced-motion: reduce) { dialog[data-stage=open] { animation: none; } * { scroll-behavior: auto !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 @media (min-width: 900px) {
-  #demo { padding: 40px 32px 36px; }
-  #demo > div, main { max-width: 1080px; }
-  #demo > div { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 56px; align-items: end; }
-  h1 { font-size: 92px; }
-  #demo-led { grid-row: span 2; order: 2; margin: 0; }
-  .cue { order: 3; }
-  .cue b { font-size: 34px; }
+  .inside, .door { padding: 40px max(32px, calc(50vw - 540px)) 32px; grid-template-columns: 1.25fr 1fr; gap: 8px 72px; }
+  .inside { min-height: 500px; }
+  h1, .h1 { font-size: 104px; }
+  .band h1 { font-size: 60px; }
+  .read b { font-size: 40px; }
+  .read p { font-size: 18px; }
+  #replay, .peek, .try { width: 330px; justify-self: center; }
   main:not(.sub) { max-width: 1144px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; padding: 36px 32px 72px; align-items: start; }
   main:not(.sub) > * { grid-column: 1; }
   main:not(.sub) > #rank { grid-column: 2; grid-row: 1 / span 9; margin-top: 0; }
@@ -163,3 +237,6 @@ dialog[data-stage=open] #close { border-color: #14110b; }
   .ranks li { grid-template-columns: 26px 1fr; }
   .ranks .mark { grid-column: 2; }
 }
+
+/* 페이지를 옮길 때 끊기지 않고 이어지게 한다 (지원하는 브라우저만) */
+@view-transition { navigation: auto; }
