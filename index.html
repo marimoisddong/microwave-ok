@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>전자레인지 돼요? 삐 소리 3초 전에 알려 주는 간편식 판정</title>
+<meta name="description" content="AI가 추천한 라면과 간편식, 그 용기 그대로 전자레인지에 돌려도 되는지 확인하고 삐 소리 나기 3초 전에 폰으로 알려 줘요.">
+<meta name="theme-color" content="#d5ddd8">
+<style>
+:root {
+  --enamel: #d5ddd8;
+  --panel: #e8edea;
+  --ink: #18201c;
+  --soft: #46524c;
+  --line: #a9b5ae;
+  --glass: #14110b;
+  --bulb: #ffb638;
+  --ok: #17613a;
+  --no: #a3211b;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body {
+  background: var(--enamel);
+  color: var(--ink);
+  font: 17px/1.55 Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", system-ui, sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+main { max-width: 640px; margin: 0 auto; padding: 28px 18px 56px; }
+h1 { font-size: 38px; line-height: 1.15; letter-spacing: -.045em; font-weight: 800; }
+h2 { font-size: 23px; line-height: 1.3; letter-spacing: -.03em; outline: none; }
+.lead { margin: 8px 0 18px; font-size: 18px; color: var(--soft); }
+a { color: inherit; text-underline-offset: 3px; }
+button, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* 전자레인지 앞면: 유리창이 입력 칸, 아래가 조작부 */
+.oven { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+.window { display: block; background: var(--glass); border-radius: 8px; padding: 14px; box-shadow: inset 0 -42px 46px -30px #7a4d0c; }
+.window span { display: block; color: #ffd48a; font-size: 15px; font-weight: 600; }
+.window textarea { width: 100%; min-height: 104px; border: 0; background: none; color: #fff6e3; font-size: 18px; resize: vertical; outline: none; margin-top: 6px; }
+.window textarea::placeholder { color: #c0b299; opacity: 1; }
+.window:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
+.controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.watts { display: contents; border: 0; }
+.watts label { position: relative; }
+.watts input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; }
+.watts span { display: grid; place-items: center; min-height: 48px; border: 1px solid var(--line); border-radius: 8px; font-weight: 600; }
+.watts input:checked + span { border: 2px solid var(--ink); background: #fff; }
+.watts input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+.start { grid-column: 1 / -1; min-height: 58px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-size: 20px; font-weight: 700; }
+.hint { font-size: 15px; color: var(--soft); margin-top: 10px; }
+#note { margin-top: 14px; padding: 12px 14px; border-left: 4px solid var(--no); background: var(--panel); }
+#note button { min-height: 44px; padding: 0 12px; border: 1px solid var(--ink); border-radius: 8px; background: none; }
+
+section { margin-top: 34px; scroll-margin-top: 16px; }
+ul, ol { list-style: none; padding: 0; }
+.mark { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; white-space: nowrap; }
+.mark svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.mark.ok { color: var(--ok); }
+.mark.no { color: var(--no); }
+.cards li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 18px 0; border-top: 1px solid var(--line); }
+.cards { margin-top: 12px; border-bottom: 1px solid var(--line); }
+.cards h3 { font-size: 18px; line-height: 1.4; }
+.cards p, .go { grid-column: 1 / -1; }
+.cards p { color: var(--soft); font-size: 16px; }
+.go { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px; margin-top: 8px; border: 0; border-radius: 8px; background: var(--glass); color: #fff6e3; font-weight: 700; }
+.go b { color: var(--bulb); font-size: 24px; font-variant-numeric: tabular-nums; }
+.cards .miss { color: var(--ink); font-weight: 600; }
+.src, .cards .src { font-size: 14px; color: var(--soft); }
+.src a, .hint a { display: inline-block; padding: 4px 0; }
+#rank ol { margin: 12px 0 10px; }
+#rank li { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 8px; min-height: 52px; border-top: 1px solid var(--line); font-size: 16px; }
+#rank li > b { font-variant-numeric: tabular-nums; }
+#rank li button { min-height: 48px; border: 0; background: none; padding: 0; text-align: left; font-weight: 600; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 5px; }
+#rank .mark { font-size: 15px; }
+footer { margin-top: 34px; font-size: 14px; color: var(--soft); }
+
+/* 돌리는 동안: 불 켜진 전자레인지 안. 새벽에 눈부시지 않게 어둡다 */
+dialog { width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: max(24px, env(safe-area-inset-top)) 22px 28px; background: #0b0906; color: #fff6e3; }
+dialog[open] { display: flex; flex-direction: column; align-items: center; text-align: center; }
+dialog :focus-visible { outline-color: var(--bulb); }
+dialog[data-stage=run] { background: linear-gradient(#0b0906 45%, #4a2d05); }
+dialog[data-stage=open] { background: var(--bulb); color: #14110b; animation: blink .8s steps(1) infinite; }
+@keyframes blink { 50% { background: #fff; } }
+#what { font-size: 17px; margin-top: 8px; }
+#led { width: min(82vw, 380px); margin: auto 0 22px; }
+.led { display: block; width: 100%; }
+.led .on { fill: var(--bulb); }
+.led .off { fill: #221a0d; }
+dialog[data-stage=open] .led .on { fill: #14110b; }
+dialog[data-stage=open] .led .off { fill: none; }
+#say { font-size: 25px; line-height: 1.3; font-weight: 800; letter-spacing: -.03em; margin-bottom: auto; }
+dialog[data-stage=open] #say { font-size: 46px; }
+#adjust { display: flex; gap: 10px; margin-bottom: 12px; width: 100%; max-width: 420px; }
+#adjust button, #close { flex: 1; min-height: 50px; border: 1px solid #6b5a3c; border-radius: 8px; background: none; }
+#start { width: 100%; max-width: 420px; min-height: 68px; border: 0; border-radius: 8px; background: var(--bulb); color: #14110b; font-size: 22px; font-weight: 800; }
+#say, .beep, .lead, footer { text-wrap: balance; }
+.beep { font-size: 14px; margin: 14px 0; max-width: 420px; }
+#close { flex: none; padding: 0 28px; }
+dialog[data-stage=open] #close { border-color: #14110b; }
+@media (prefers-reduced-motion: reduce) { dialog[data-stage=open] { animation: none; } * { scroll-behavior: auto !important; } }
+@media (max-width: 350px) { h1 { font-size: 33px; } #rank li { grid-template-columns: 26px 1fr; padding: 8px 0; } #rank .mark { grid-column: 2; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>전자레인지 돼요?</h1>
+  <p class="lead">새벽 1시, 삐 소리 3초 전에 폰이 알려 줘요.</p>
+
+  <form id="ask" class="oven">
+    <label class="window"><span>AI가 추천한 간편식</span>
+      <textarea name="text" placeholder="신라면, 햇반, 오뚜기 컵밥"></textarea></label>
+    <div class="controls">
+      <fieldset class="watts" aria-label="우리 집 전자레인지 출력">
+        <label><input type="radio" name="watt" value="700" checked><span>우리 집 700W</span></label>
+        <label><input type="radio" name="watt" value="1000"><span>우리 집 1000W</span></label>
+      </fieldset>
+      <button class="start">돌려도 돼요?</button>
+    </div>
+    <p class="hint">비워 두면 이번 주 AI 추천 순위로 확인해요.</p>
+  </form>
+  <div id="note" role="status" hidden></div>
+
+  <section id="result" aria-live="polite"></section>
+  <section id="rank"></section>
+  <section>
+    <h2>알림만 먼저 써 보기</h2>
+    <button class="go" style="width:100%" data-sec="10" data-name="10초 연습"><b>0:10</b>연습해 보기</button>
+  </section>
+  <footer>조리 시간은 제품 표기에 적힌 것만 보여 줘요. 표기가 바뀌었을 수 있으니 용기의 '전자레인지용' 글자를 꼭 같이 보세요.</footer>
+</main>
+
+<dialog id="timer" data-stage="ready" aria-labelledby="say">
+  <p id="what"></p>
+  <div id="led"></div>
+  <p id="say" aria-live="assertive"></p>
+  <div id="adjust"><button type="button" data-by="-10">10초 빼기</button><button type="button" data-by="10">10초 더하기</button></div>
+  <button type="button" id="start">같이 시작</button>
+  <p class="beep">문을 열 때도 소리가 나는 기종이 있어요. 낮에 한 번 연습해 보세요.</p>
+  <button type="button" id="close">닫기</button>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
