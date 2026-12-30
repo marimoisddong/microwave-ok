@@ -1,7 +1,7 @@
 // 실행: node build.mjs && node --test test.mjs
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { judge, timeFor, stage, summary, clock, say, resultView, danger, slugOf, instead, led, card, riseView } from './app.js';
+import { judge, timeFor, stage, summary, clock, say, resultView, danger, slugOf, instead, led, card, riseView, tileView, warnList, byHand, rankOf, brandView, cardsOf } from './app.js';
 import { checkWeek, countAnswers, countNames, isOurs, pickRows, queryOf } from './update.mjs';
 import { beepCounter, toneOf } from './ear.js';
 
@@ -9,7 +9,7 @@ const data = JSON.parse(readFileSync('dist/data.json', 'utf8')), names = (t) => 
 const html = readdirSync('dist', { recursive: true }).filter((f) => f.endsWith('index.html')).map((f) => [f, readFileSync(`dist/${f}`, 'utf8')]);
 const home = html.find(([f]) => f === 'index.html')[1];
 
-test('신라면이라고만 하면 봉지, 블랙 사발, 컵을 나눠 보여 준다', () => { assert.deepEqual(judge('신라면', data).map((p) => p.verdict).slice(0, 2), ['no', 'ok']); assert.equal(summary('농심 신라면', data), 'mix'); });
+test('신라면이라고만 하면 봉지, 컵, 큰사발을 나누고 블랙은 대신 돌릴 것으로만 권한다', () => { const got = judge('신라면', data); assert.ok(got.length >= 3); assert.ok(!got.some((p) => /블랙/.test(p.name))); assert.match(instead('1000', data, got)[0].name, /신라면/); assert.equal(rankOf(judge('신라면블랙', data)[0], data), undefined); assert.equal(summary('농심 신라면', data), 'no'); });
 test('긴 이름을 짧은 이름으로 잘못 읽지 않는다', () => {
   assert.deepEqual(names('신라면 더 레드'), ['신라면 더 레드 큰사발 117g', '신라면 더 레드 봉지']); assert.deepEqual(names('까르보불닭'), ['까르보 불닭볶음면 큰컵 105g', '까르보불닭 봉지']); assert.deepEqual(names('신라면 블랙'), ['신라면블랙 사발 101g']);
   assert.deepEqual(names('신라면 툼바'), ['신라면 툼바 큰사발 113g', '신라면 툼바 봉지']); assert.ok(names('햇반 컵반').every((n) => n.startsWith('햇반 컵반')));
@@ -17,7 +17,7 @@ test('긴 이름을 짧은 이름으로 잘못 읽지 않는다', () => {
 test('AI 답변을 통째로 붙여 넣어도 추천 항목만 읽는다', () => { const got = names('자취생에게 좋은 간편식이에요!\n1. **햇반**: 기본이죠\n2. 불닭볶음면 - 매워요\n3. 처음 보는 볶음밥 (냉동)\n맛있게 드세요.'); for (const n of ['햇반 백미밥 210g', '불닭볶음면 큰컵 105g', '처음 보는 볶음밥']) assert.ok(got.includes(n), n); assert.equal(got.some((n) => /맛있게|자취생/.test(n)), false); });
 test('모르는 제품은 된다고 하지 않고, 대신 돌릴 수 있는 것을 보여 준다', () => { assert.equal(judge('아무거나 도시락', data)[0].verdict, 'check'); assert.match(resultView(judge('아무거나 도시락', data), '700', data), /대신 바로 돌릴 수 있는 것/); assert.equal(instead('1000', data).length, 3); });
 test('표기에 없는 출력의 시간은 만들지 않는다', () => { const p = data.products.find((x) => x.id === 'hetbahn'); assert.equal(timeFor(p, '700'), 120); assert.equal(timeFor(p, '1000'), null); assert.match(resultView([p], '1000', data), /1000W 시간은 표기에 없어요/); });
-test('된다는 판정에는 시간과 출처가 있고, 20개가 넘는 제품에 근거가 있다', () => { for (const p of data.products) { if (p.verdict === 'ok') assert.ok(Object.values(p.time).every((t) => t >= 60 && t <= 360) && p.src, p.id); if (p.src) assert.match(p.src.url, /^https:/); if (p.time?.[700] && p.time?.[1000]) assert.ok(p.time[700] > p.time[1000], p.id); } assert.ok(data.products.filter((p) => p.src).length >= 20); assert.equal(new Set(data.products.map((p) => p.id)).size, data.products.length); });
+test('된다는 판정에는 시간과 출처가 있고, 20개가 넘는 제품에 근거가 있다', () => { for (const p of data.products) { if (p.verdict === 'ok') assert.ok(Object.values(p.time).every((t) => t >= 60 && t <= 360) && p.src, p.id); if (p.src) { assert.ok(p.src.name, p.id); if (p.src.url) assert.match(p.src.url, /^https:/); else assert.match(p.src.name, /직접 확인|상세표/); } if (p.time?.[700] && p.time?.[1000]) assert.ok(p.time[700] > p.time[1000], p.id); } assert.ok(data.products.filter((p) => p.src).length >= 20); assert.equal(new Set(data.products.map((p) => p.id)).size, data.products.length); });
 test('3초 전에 문 열라고 알린다', () => { assert.deepEqual([4, 3, 1, 0].map(stage), ['run', 'open', 'open', 'done']); assert.equal(clock(90), '1:30'); assert.equal(say(150), '2분 30초'); assert.match(led(0), /0초/); });
 test('위험한 재질만 경고한다', () => { for (const s of ['용기 PS', '폴리스티렌', '발포폴리스틸렌(EPS)', 'PSP']) assert.match(danger(s), /^PS/, s); for (const s of ['리드:알루미늄/PE', 'PET/AL/CPP']) assert.match(danger(s), /^알루미늄/, s); for (const s of ['용기 PP/EvOH/PP', '내면(PE또는PP)', '합성수지제', '폴리프로필렌', '내열PS']) assert.equal(danger(s), '', s); });
 test('새 측정 주는 받고 오래된 주는 거절한다', () => { assert.match(checkWeek('2027-01-03', '2026-12-27'), /새 측정 주/); assert.match(checkWeek('2026-12-27', '2026-12-27'), /그대로/); assert.throws(() => checkWeek('2026-12-20', '2026-12-27')); assert.throws(() => checkWeek(null, '2026-12-27')); });
@@ -38,7 +38,7 @@ test('출처, 측정 주, GenRank 링크가 있고 빈 값이나 키가 새지 �
   for (const f of ['app.js', 'data.json']) assert.doesNotMatch(readFileSync(`dist/${f}`, 'utf8'), /Bearer|serviceKey|openapi\.foodsafety/);
 });
 test('입력한 글은 태그로 실행되지 않는다', () => assert.doesNotMatch(resultView(judge('<img src=x onerror=1>', data), '700', data), /<img/));
-test('AI가 추천한 이름은 표기를 찾은 제품으로 이어진다', () => { for (const [n, v] of [['신라면 더 레드', 'mix'], ['팔도 틈새라면 빨계떡', 'no'], ['까르보불닭', 'no'], ['오뚜기 컵누들', 'check']]) assert.equal(summary(n, data), v, n); });
+test('AI가 추천한 이름은 표기를 찾은 제품으로 이어진다', () => { for (const [n, v] of [['신라면 더 레드', 'ok'], ['농심 신라면 건면', 'no'], ['팔도 틈새라면 빨계떡', 'move'], ['까르보불닭', 'no'], ['오뚜기 컵누들', 'check']]) assert.equal(summary(n, data), v, n); });
 test('다른 회사 제품이나 스프만 신고한 자료는 쓰지 않는다', () => { assert.equal(isOurs('007펭너구리', '팔레트 브루어리', '너구리'), false); assert.equal(isOurs('라면볶이건더기스프', '상미식품', '라면볶이'), false); assert.equal(isOurs('신라면큰사발면', '(주)농심', '신라면큰사발'), true); for (const [q, p] of Object.entries(data.packs)) for (const r of p.rows) assert.ok(isOurs(r.name, r.maker, q), r.name); });
 test('AI 답변 점 그림의 개수가 자료와 같다', () => { const d = JSON.parse(readFileSync('data.json', 'utf8')).answers; if (!d) return; const h = html.find(([f]) => f.startsWith('found'))[1]; assert.equal((h.match(/<i[ >]/g) || []).length, d.n); assert.match(h, new RegExp(`data-lit="${d.cup}"`)); });
 test('삐 소리는 한 번으로 세고, 웅 소리와 말소리는 넘긴다', () => {
@@ -50,6 +50,19 @@ test('삐 소리는 한 번으로 세고, 웅 소리와 말소리는 넘긴다',
   for (const t of [2000, 2000, 2000, 2000, 2000, 2000, 0, 0]) hear(t); assert.equal(n, 1);
   for (const t of [1500, 1620, 1740, 1860, 1980, 2100, 0]) hear(t); assert.equal(n, 1);
 });
-test('이름마다 AI 답변 수를 센다', () => { assert.deepEqual(countNames(['신라면은 전자레인지용 용기', '햇반 추천', '신라면 추천'], ['농심 신라면', '햇반']), { '농심 신라면': { n: 2, cup: 1 }, 햇반: { n: 1, cup: 0 } }); });
+test('이름마다 AI 답변 수를 세고, 더 레드나 까르보를 다른 제품으로 세지 않는다', () => {
+  const r = (rank, name) => ({ rank, name, slug: name }), got = countNames(['신라면 더 레드가 매워요. 신라면 더 레드 추천', '까르보불닭볶음면은 전자레인지용 용기', '신라면과 햇반', '불닭볶음면'], { ...data, ranks: [r(1, '농심 신라면'), r(2, '불닭볶음면'), r(3, '신라면 더 레드'), r(4, '까르보불닭'), r(5, '햇반')] });
+  assert.deepEqual(got.names, { '농심 신라면': { n: 1, cup: 0 }, 불닭볶음면: { n: 1, cup: 0 }, '신라면 더 레드': { n: 1, cup: 0 }, 까르보불닭: { n: 1, cup: 1 }, 햇반: { n: 1, cup: 0 } });
+  assert.deepEqual(got.warn, { n: 3, cup: 1 });
+});
 test('판정 카드마다 근거와 GenRank 원본이 붙고, 빈 재질 자료는 싣지 않는다', () => { const html = card(judge('까르보불닭', data)[0], '700', data); assert.match(html, /costco/); assert.match(html, /AI 추천 \d+위.*genrank\.com/); assert.ok(Object.values(data.packs).every((p) => p.rows.length)); });
 test('지난주보다 많이 오른 순서로 셋까지만 보여 준다', () => { const r = (rank, name, prev, company) => ({ rank, name, prev, company, slug: name }); const html = riseView({ ...data, ranks: [r(1, '햇반', 2), r(2, '신라면', 30), r(3, '짜파게티', 1), r(4, 'CU', 90, true), r(5, '오뚜기밥', 11), r(6, '진라면', 9)] }); assert.deepEqual([...html.matchAll(/<b>\+(\d+)<\/b>/g)].map((m) => m[1]), ['28', '6', '3']); assert.equal(riseView({ ...data, ranks: [r(1, '햇반', 1)] }).includes('<h2>'), false); });
+test('추천됐지만 돌리면 안 되는 목록은 순위 자료에서 나오고 같은 제품은 한 번만 나온다', () => { const r = (rank, name, company) => ({ rank, name, company, slug: name }); const got = warnList({ ...data, ranks: [r(1, '햇반'), r(2, '열라면'), r(3, '오뚜기 열라면'), r(4, '불닭볶음면'), r(5, 'CU', true)] }); assert.deepEqual(got.map((x) => x.name), ['열라면', '불닭볶음면']); const n = data.ranks.filter((x) => !x.company).length; assert.equal((tileView(data).split('class="keys"')[0].match(/<i /g)).length, n); });
+test('직접 맞추기 버튼은 표기를 못 찾은 제품에만 있고, 돌리면 안 되는 제품에는 없다', () => { assert.match(card(judge('왕뚜껑', data)[0], '700', data), /data-sec="0"/); for (const p of data.products.filter((x) => x.verdict === 'no')) assert.equal(byHand(p), ''); });
+test('모르는 이름을 여러 줄로 적어도 빠뜨리지 않는다', () => { const got = names('왕뚜껑\n신라면 블랙\n참깨라면'); assert.deepEqual(got, ['왕뚜껑', '신라면블랙 사발 101g', '참깨라면']); });
+test('같은 신라면도 용기에 따라 갈리고, 봉지는 컵 판정에 섞이지 않는다', () => {
+  const v = (n) => judge(n, data).map((p) => p.verdict); assert.deepEqual([v('신라면 큰사발'), v('신라면 건면사발'), v('신라면 컵'), v('신라면 블랙'), v('신라면 제페토 큰사발'), v('진라면 매운맛 소컵')], [['no'], ['no'], ['no'], ['ok'], ['ok'], ['no']]);
+  const [ok, no] = brandView(judge('신라면', data), data).split('class="no"'); for (const n of ['블랙', '더 레드', '제페토', '툼바']) assert.ok(ok.includes(n), n); for (const n of ['큰사발면', '건면사발', '신라면 컵']) assert.ok(no.includes(n), n); assert.ok(!/봉지<\/a>/.test(ok + no));
+  const html = cardsOf(judge('신라면', data), '700', data); assert.ok(!html.split('봉지로 샀다면')[0].includes('신라면 봉지')); assert.ok(html.includes('봉지로 샀다면'));
+  assert.ok(!instead('1000', data, judge('신라면', data)).some((p) => p.limited));
+});

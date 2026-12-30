@@ -1,7 +1,7 @@
 // data.json + labels.json -> dist/ 정적 사이트 (첫 화면, 제품마다 한 페이지, 목록, 공유 그림, sitemap)
 import { readFile, writeFile, mkdir, rm, cp } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { esc, link, mark, entity, judge, summary, slugOf, clock, say, timeView, led, rankView, danger, card, instead, VERDICT, said, riseView } from './app.js';
+import { esc, link, mark, entity, judge, summary, slugOf, clock, say, timeView, led, rankView, danger, card, instead, VERDICT, said, riseView, tileView, warnList, byHand, cardsOf, brandView, srcOf, cupsOf } from './app.js';
 import { drawOg } from './og.mjs';
 import { queryOf, isOurs, closeTo } from './update.mjs';
 import { food, dots, shapeOf } from './art.js';
@@ -14,7 +14,7 @@ const out = async (f, body) => { await mkdir(dirname(`dist/${f}`), { recursive: 
 const raw = await read('data.json'), labels = await read('labels.json');
 for (const [q, p] of Object.entries(raw.packs)) p.rows = p.rows.filter((r) => isOurs(r.name, r.maker, q)).sort((a, b) => closeTo(a.name, q) - closeTo(b.name, q));
 const ranks = raw.ranks.map((r) => (labels.companies.includes(r.name) ? { ...r, company: true } : r));
-const data = { ...raw, checked: labels.checked, families: labels.families, ranks, category: { name: '라면 및 간편식', url: 'https://www.genrank.com/ko-kr/c/products-food-instant' }, queries: Object.fromEntries(ranks.filter((r) => !r.company).map((r) => [r.name, queryOf(r.name)])),
+const data = { ...raw, checked: labels.checked, families: labels.families, brands: labels.brands, ranks, category: { name: '라면 및 간편식', url: 'https://www.genrank.com/ko-kr/c/products-food-instant' }, queries: Object.fromEntries(ranks.filter((r) => !r.company).map((r) => [r.name, queryOf(r.name)])),
   // 조리 표기를 못 찾은 제품인데 신고된 재질이 모두 PS면 돌리지 말라고 한다
   products: labels.products.map((p) => { const rows = raw.packs[p.query]?.rows || []; return p.verdict === 'check' && !p.src && rows.length && rows.every((r) => /^PS/.test(danger(r.pack))) ? { ...p, verdict: 'no', text: '신고된 포장재질이 모두 PS예요. 실제 용기는 다를 수 있지만, "전자레인지용" 글자가 없으면 돌리지 마세요.' } : p; }) };
 const wk = `<span class="nb">측정 주 ${raw.week}</span>`; // 줄이 바뀌어도 날짜가 쪼개지지 않게
@@ -72,13 +72,14 @@ const crumbs = (title, path) => ({ '@context': 'https://schema.org', '@type': 'B
 const packTable = (query) => { const p = data.packs[query]; return p?.rows.length ? `<h2>신고된 포장재질</h2><p>식품안전나라에서 "${esc(query)}"로 찾은 신고 중 이 제품 회사가 낸 ${p.rows.length}건의 재질이에요. 신고 자료라 손에 든 용기와 다를 수 있고, 재질만으로는 돌려도 되는지 알 수 없어요.</p><table><tbody>${p.rows.map((r) => `<tr><th>${esc(r.name)}</th><td>${esc(r.pack)}${danger(r.pack) ? `<br><b>${danger(r.pack)}</b>` : ''}</td></tr>`).join('')}</tbody></table>` : ''; };
 const relative = (html) => html.replaceAll('href="../../p/', 'href="../');
 
+const warn = warnList(data);
 await rm('dist', { recursive: true, force: true });
 
 // ---------- 첫 화면 ----------
 await out('index.html', fill(template, {
   meta: meta({ path: '', title: '전자레인지 돼요? 삐 소리 3초 전에 알려 주는 간편식 판정', desc: `AI가 추천한 라면과 간편식을 그 용기 그대로 돌려도 되는지 확인하고, 삐 소리 나기 3초 전에 폰으로 알려 줘요. ${week} 주차 순위.`, ld: { '@context': 'https://schema.org', '@type': 'WebApplication', name: '전자레인지 돼요?', url: `${SITE}/`, applicationCategory: 'LifestyleApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' } } }),
   led: led(3), food: food('cup'),
-  rank: `${rankView(data) + riseView(data)}<p class="src">순위 출처: ${link(data.category.url, `GenRank.com ${data.category.name}`)}, ${wk}. 매주 화요일 저녁에 바뀌어요. 회사와 편의점 이름은 뺐어요.</p>`,
+  rank: `${tileView(data)}${warn.length ? `<div class="links"><a href="no/">추천됐지만 용기째 돌리면 안 되는 것 ${warn.length}개</a></div>` : ''}${brandView(judge('신라면', data), data)}${rankView(data) + riseView(data)}<p class="src">순위 출처: ${link(data.category.url, `GenRank.com ${data.category.name}`)}, ${wk}. 매주 화요일 저녁에 바뀌어요. 회사와 편의점 이름은 뺐어요.</p>`,
   fact: answerFact || fact,
   links: '<div class="links"><a href="ok/">돌려도 되는 간편식과 시간표</a><a href="found/">자료에서 찾은 사실</a></div>',
   footer,
@@ -87,9 +88,9 @@ await out('index.html', fill(template, {
 // ---------- 제품마다 한 페이지 ----------
 for (const p of data.products) {
   const path = `p/${slugOf(p.name)}/`, t = p.time ? Object.entries(p.time).map(([w, x]) => `${w}W ${say(x)}`).join(', ') : '';
-  const others = p.verdict === 'ok' ? data.products.filter((x) => x.family === p.family && x !== p) : instead('700', data);
+  const others = p.verdict === 'ok' ? data.products.filter((x) => x.family === p.family && x !== p) : instead('700', data, [p]);
   await out(`${path}index.html`, sub('../../', meta({ path, title: `${p.name} 전자레인지 ${p.verdict === 'ok' ? `돼요? ${t}` : VERDICT[p.verdict]}`, desc: `${p.name}: ${VERDICT[p.verdict]}. ${t ? `${t}. ` : ''}${p.text}`, verdict: p.verdict, seconds: p.time ? Object.values(p.time)[0] : 0, ld: crumbs(p.name, path) }),
-    `${esc(p.name)}, 전자레인지 돼요?`, `<p>${esc(p.text)}</p>${p.time ? `<h2 class="next">표기에 적힌 시간</h2>${Object.keys(p.time).map((w) => `<p>우리 집이 ${w}W라면</p>${timeView(p, w)}`).join('')}` : ''}<p class="src">${p.src ? `근거: ${link(p.src.url, p.src.name)}, ${data.checked} 확인` : '조리 표기를 찾으면 여기에 출처와 함께 올려요.'}</p>${packTable(p.query)}${others.length ? `<h2 class="next">${p.verdict === 'ok' ? '같은 이름의 다른 용기' : '대신 바로 돌릴 수 있는 것'}</h2><ul class="cards">${relative(others.map((x) => card(x, '700', { ...data, packs: {} }, '../../')).join(''))}</ul>` : ''}`, p.verdict, `${mark(p.verdict)}<div class="show">${p.time ? led(Object.values(p.time)[0]) : ''}${food(shapeOf(p.name))}</div>`));
+    `${esc(p.name)}, 전자레인지 돼요?`, `<p>${esc(p.text)}</p>${p.time ? `<h2 class="next">표기에 적힌 시간</h2>${Object.keys(p.time).map((w) => `<p>우리 집이 ${w}W라면</p>${timeView(p, w)}`).join('')}` : ''}${byHand(p)}${srcOf(p, data) || '<p class="src">조리 표기를 찾으면 여기에 출처와 함께 올려요.</p>'}${packTable(p.query)}${p.bag ? '' : relative(brandView([p], data, '../../'))}${others.length ? `<h2 class="next">${p.verdict === 'ok' ? '같은 이름의 다른 용기' : '대신 바로 돌릴 수 있는 것'}</h2><ul class="cards">${relative(others.map((x) => card(x, '700', { ...data, packs: {} }, '../../')).join(''))}</ul>` : ''}`, p.verdict, `${mark(p.verdict)}<div class="show">${p.time ? led(Object.values(p.time)[0]) : ''}${food(shapeOf(p.name))}</div>`));
 }
 
 // ---------- AI가 추천한 이름마다 한 페이지 ----------
@@ -98,7 +99,14 @@ for (const r of names) {
   if (pages.some((x) => x.path === path)) continue;
   const lines = list.map((p) => `${p.name} ${VERDICT[p.verdict]}`).join(', ');
   await out(`${path}index.html`, sub('../../', meta({ path, title: `${r.name} 전자레인지 돌려도 돼요? AI 추천 ${r.rank}위`, desc: `AI가 추천한 간편식 ${r.rank}위 ${r.name}. ${v === 'check' ? '조리 표기를 아직 찾지 못해 포장을 확인해야 해요' : lines}. ${week} 주차.`, verdict: v, seconds: 0, ld: crumbs(r.name, path) }),
-    `${esc(r.name)}, 전자레인지 돼요?`, `<p>이번 주 AI가 많이 추천한 간편식 ${r.rank}위예요. ${link(entity(r, data), 'GenRank 원본')}, ${wk}.</p>${said(r.name, data)}<h2 class="next">용기별로 보면</h2><ul class="cards">${relative(list.map((p) => card(p, '700', data, '../../')).join(''))}</ul>${packTable(data.queries[r.name])}${list.some((p) => p.verdict === 'ok') ? '' : `<h2 class="next">대신 바로 돌릴 수 있는 것</h2><ul class="cards">${relative(instead('700', data).map((x) => card(x, '700', { ...data, packs: {} }, '../../')).join(''))}</ul>`}`, v, `${mark(v)}<div class="show">${[...new Set(list.map((p) => shapeOf(p.name)))].slice(0, 3).map((x) => food(x)).join('')}</div>`));
+    `${esc(r.name)}, 전자레인지 돼요?`, `<p>이번 주 AI가 많이 추천한 간편식 ${r.rank}위예요. ${link(entity(r, data), 'GenRank 원본')}, ${wk}.</p>${said(r.name, data)}<h2 class="next">용기별로 보면</h2>${relative(cardsOf(list, '700', data, '../../') + brandView(list, data, '../../'))}${packTable(data.queries[r.name])}${list.some((p) => p.verdict === 'ok') ? '' : `<h2 class="next">대신 바로 돌릴 수 있는 것</h2><ul class="cards">${relative(instead('700', data, list).map((x) => card(x, '700', { ...data, packs: {} }, '../../')).join(''))}</ul>`}`, v, `${mark(v)}<div class="show">${[...new Set(list.map((p) => shapeOf(p.name)))].slice(0, 3).map((x) => food(x)).join('')}</div>`));
+}
+
+// ---------- 추천됐지만 돌리면 안 되는 것 (순위와 AI 답변에서 매주 자동으로) ----------
+if (warn.length) {
+  const hit = data.answers?.warn, top = [...warn].sort((x, y) => (y.n || 0) - (x.n || 0))[0];
+  await out('no/index.html', sub('../', meta({ path: 'no/', title: `AI가 추천했지만 용기째 돌리면 안 되는 간편식 ${warn.length}개`, desc: `${warn.slice(0, 4).map((x) => x.name).join(', ')} 등. ${week} 주차 GenRank 순위와 AI 답변에서 뽑았어요.`, verdict: 'no', seconds: 0, ld: crumbs('추천됐지만 돌리면 안 되는 것', 'no/') }),
+    '추천됐지만, 용기째 돌리면 안 돼요', `${hit?.n ? `<p class="lead">AI 답변 ${data.answers.n}개 중 <b>${hit.n}개</b>에 아래 제품이 나왔어요. 그중 용기를 말해 준 답변은 <b>${hit.cup}개</b>예요.</p>${dots(data.answers.n, hit.n)}<p>불 켜진 점이 그 답변이에요. 가장 많이 나온 건 ${esc(top.name)}, ${top.n}개 답변이에요.</p>` : `<p class="lead">컵이나 사발째 돌리면 안 되는 것 ${warn.length}개예요. 봉지라면은 당연히 안 되니 세지 않았어요.</p>`}<ul class="warns">${warn.map((x) => `<li><a href="../p/${encodeURIComponent(slugOf(x.name))}/">${esc(x.name)}</a><small>${link(entity(x, data), `GenRank ${x.rank}위`)}</small>${x.n ? `<div class="count" style="--n:${x.n / data.answers.n}"><b>${x.n}</b> 답변에 나옴</div>` : ''}${cupsOf(judge(x.name, data)).map((p) => `<p><b>${esc(p.name)}</b> ${esc(p.text)}</p>${srcOf(p, data)}`).join('')}</li>`).join('')}</ul><p class="src">${hit?.n ? `막대는 AI 답변 ${data.answers.n}개 가운데 이름이 나온 비율이에요. ` : ''}매주 순위와 답변이 바뀌면 목록도 바뀌어요. ${wk}.</p><h2 class="next">대신 바로 돌릴 수 있는 것</h2><ul class="cards">${instead('700', data).map((x) => card(x, '700', { ...data, packs: {} }, '../')).join('')}</ul>`, 'no'));
 }
 
 // ---------- 시간표와 사실 모음 ----------
@@ -112,7 +120,7 @@ await out('found/index.html', sub('../', meta({ path: 'found/', title: '간편�
   '자료에서 찾은 사실', `${a ? `<section class="story" data-now="${a.n}"><div class="stick">${dots(a.n, a.n)}</div>${[[a.n, 'AI 답변', `이번 주 GenRank가 AI에게 간편식을 물은 질문 ${a.questions}개의 답변이에요. 점 하나가 답변 하나예요.`], [a.wave, '전자레인지라는 말이 나온 답변', '셋 중 하나쯤만 전자레인지를 입에 올려요.'], [a.cup, '전자레인지용인지 말한 답변', '용기를 돌려도 되는지는 거의 아무도 말하지 않아요.'], [a.watt, '몇 W인지 말한 답변', '집마다 출력이 다른데, 시간의 기준을 말한 답변은 없었어요.']].filter(([, , text], i) => i !== 1 && i !== 3 || (i === 1 ? a.wave / a.n > .28 && a.wave / a.n < .39 : a.watt === 0)).map(([n, name, text]) => `<div class="step" data-lit="${n}"><b>${n}</b><h2>${name}</h2><p>${text}</p></div>`).join('')}<p class="src">점의 순서에는 뜻이 없어요. 답변 원문은 저장하지 않고 개수만 셌어요. ${link(data.category.url, 'GenRank 질문 보기')}, ${wk}.</p></section>` : ''}<section class="fact">${fact}<p class="src">${s.date} 식품안전나라 I1250에서 직접 셌어요.</p></section><section><h2>간편식만 골라 봐도 똑같아요</h2><p>AI가 추천한 이름과 확인한 제품 ${r.tested}개를 찾았더니 ${r.found}개가 나왔고, 포장재질은 ${r.pack}개, 용법은 ${r.use}개에 적혀 있었어요. ${r.date} 확인.</p></section><section><h2>AI 추천 이름 ${names.length}개 중 바로 돌려도 되는 건 ${sure}개</h2><p>${mixed.length ? `${mixed.map((x) => esc(x.name)).join(', ')}은 용기마다 답이 달라요. ` : ''}이름만 듣고는 봉지인지 컵인지 알 수 없어서예요. 순위 출처: ${link(data.category.url, 'GenRank.com')}, ${wk}.</p></section>`, 'mix'));
 
 // ---------- 나머지 파일 ----------
-await out('data.json', JSON.stringify({ week, checked: data.checked, category: data.category, families: data.families, queries: data.queries, answers: data.answers, products: data.products, ranks, packs: Object.fromEntries(Object.entries(data.packs).filter(([, p]) => p.rows.length)) }));
+await out('data.json', JSON.stringify({ week, checked: data.checked, category: data.category, families: data.families, brands: data.brands, queries: data.queries, answers: data.answers, products: data.products, ranks, packs: Object.fromEntries(Object.entries(data.packs).filter(([, p]) => p.rows.length)) }));
 for (const f of ['app.js', 'art.js', 'ear.js', 'style.css', 'icon.svg']) await cp(f, `dist/${f}`);
 for (const p of pages) await out(p.image, drawOg(p.verdict, p.seconds));
 await out('app.webmanifest', JSON.stringify({ name: '전자레인지 돼요?', short_name: '전자레인지', start_url: './', display: 'standalone', background_color: '#ffb638', theme_color: '#ffb638', icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml' }] }));

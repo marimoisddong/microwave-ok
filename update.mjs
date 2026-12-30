@@ -3,7 +3,7 @@
 //   GENRANK_API_KEY=... FOODSAFETY_KEY=... node update.mjs
 import { readFile, writeFile, appendFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { norm } from './app.js';
+import { norm, summary } from './app.js';
 
 const { GENRANK_API_KEY: GENRANK, FOODSAFETY_KEY: FOOD } = process.env;
 const GENRANK_BASE = process.env.GENRANK_BASE_URL || 'https://www.genrank.com/api/v2';
@@ -42,11 +42,29 @@ export const countAnswers = (texts) => ({
   cup: texts.filter((t) => /전자\s*레인지\s*(전용|용|가능|겸용|불가|금지)|용기\s*재질|폴리프로필렌|폴리스티렌/.test(t)).length,
 });
 
-// 순위에 오른 이름마다, 그 이름이 나온 답변 수와 그중 용기를 말한 답변 수
-export const countNames = (texts, names) => Object.fromEntries(names.map((name) => {
-  const hit = texts.filter((t) => norm(t).includes(norm(queryOf(name))));
-  return [name, { n: hit.length, cup: countAnswers(hit).cup }];
-}));
+// 답변에 나온 제품 이름을 긴 것부터 지워 가며 찾는다. "신라면 더 레드"는 "신라면"으로 세지 않는다.
+export function namesIn(text, known) {
+  let left = norm(text); const found = new Set();
+  for (const name of known) if (name && left.includes(name)) { found.add(short(name)); left = left.replaceAll(name, ' '); }
+  return found;
+}
+const short = (name) => norm(queryOf(name));
+
+// 순위에 오른 이름마다 나온 답변 수(n)와 그중 용기를 말한 답변 수(cup). warn은 용기째 돌리면 안 되는 제품이 하나라도 나온 답변.
+export function countNames(texts, data) {
+  const names = data.ranks.filter((r) => !r.company).map((r) => r.name);
+  const known = [...new Set([...names, ...names.map(queryOf), ...Object.entries(data.families).flat(2), ...data.products.flatMap((p) => [p.name, ...(p.alias || [])])].map(norm))].sort((a, b) => b.length - a.length);
+  const found = texts.map((t) => namesIn(t, known)), count = (test) => { const hit = texts.filter((_, i) => test(found[i])); return { n: hit.length, cup: countAnswers(hit).cup }; };
+  // "까르보불닭볶음면"은 까르보불닭으로, "너구리컵"은 너구리로 센다. 순위에 따로 오른 이름은 섞지 않는다.
+  const ranked = new Set(names.map(short));
+  const keysOf = (name) => {
+    const [family, others] = Object.entries(data.families).find(([, list]) => list.includes(name)) || [], same = [...(others || [])];
+    if (family && short(family) === short(name)) same.push(...data.products.filter((p) => p.family === family).flatMap((p) => [p.name, ...(p.alias || [])]));
+    return [short(name), ...same.map(short).filter((k) => !ranked.has(k))];
+  };
+  const said = (name) => { const keys = keysOf(name); return (f) => keys.some((k) => f.has(k)); }, bad = names.filter((n) => summary(n, data) === 'no').map(said);
+  return { names: Object.fromEntries(names.map((n) => [n, count(said(n))])), warn: count((f) => bad.some((test) => test(f))) };
+}
 
 async function updateRanks(data) {
   const d = await genrank(`/categories/${CATEGORY}/rankings?language=ko&limit=50`);
@@ -57,7 +75,7 @@ async function updateRanks(data) {
   return message;
 }
 
-async function updateAnswers(data) {
+async function updateAnswers(data, labels) {
   const texts = [];
   for (const q of QUESTIONS) {
     const d = await genrank(`/questions/${q}/results?language=ko`);
@@ -66,7 +84,7 @@ async function updateAnswers(data) {
     await sleep(6500); // 1분에 10번까지
   }
   if (!texts.length) throw new Error('AI 답변이 비어 있어요');
-  data.answers = { week: data.week, questions: QUESTIONS.length, ...countAnswers(texts), by: countNames(texts, data.ranks.map((r) => r.name)) };
+  data.answers = { week: data.week, questions: QUESTIONS.length, ...countAnswers(texts), ...countNames(texts, { ...data, ...labels, ranks: data.ranks.map((r) => ({ ...r, company: labels.companies.includes(r.name) })) }) };
   return `AI 답변 ${texts.length}개를 셌어요`;
 }
 
@@ -130,7 +148,7 @@ async function main() {
     try { if (!key) throw new Error('키가 없어요. Settings > Secrets and variables > Actions를 보세요'); lines.push(`- ${name}: ${await job()}`); } catch (e) { bad++; const why = hide(e.cause?.code ? `${e.message} (${e.cause.code})` : e.message); lines.push(`- ${name}: 실패, 지난 자료를 그대로 써요. ${why}`); if (process.env.GITHUB_ACTIONS) console.log(`::warning title=${name}::${why}`); }
   };
   await step('GenRank 순위', GENRANK, () => updateRanks(data));
-  await step('GenRank AI 답변', GENRANK, () => updateAnswers(data));
+  await step('GenRank AI 답변', GENRANK, () => updateAnswers(data, labels));
   await step('식품안전나라 포장재질', FOOD, () => updatePacks(data, labels));
   const list = (v) => `[\n${v.map((x) => `  ${JSON.stringify(x)}`).join(',\n')}\n ]`, map = (v) => `{\n${Object.entries(v).map(([k, x]) => `  ${JSON.stringify(k)}: ${JSON.stringify(x)}`).join(',\n')}\n }`;
   await writeFile('data.json', `{\n${Object.entries(data).map(([k, v]) => ` ${JSON.stringify(k)}: ${k === 'ranks' ? list(v) : k === 'packs' && Object.keys(v).length ? map(v) : JSON.stringify(v)}`).join(',\n')}\n}\n`);
