@@ -1,421 +1,60 @@
 {
  "week": "2026-12-27",
- "category": {
-  "name": "라면 및 간편식",
-  "url": "https://www.genrank.com/ko-kr/c/products-food-instant"
- },
- "checked": "2026-12-31",
- "families": {
-  "신라면": [
-   "농심 신라면",
-   "신라면"
-  ],
-  "불닭볶음면": [
-   "불닭볶음면"
-  ],
-  "햇반": [
-   "햇반",
-   "CJ 햇반"
-  ],
-  "햇반 컵반": [
-   "햇반 컵반",
-   "햇반컵반"
-  ],
-  "오뚜기밥": [
-   "오뚜기밥"
-  ],
-  "오뚜기 컵밥": [
-   "오뚜기 컵밥 시리즈",
-   "오뚜기 컵밥 10종 세트",
-   "오뚜기 컵밥"
-  ],
-  "육개장사발면": [
-   "육개장사발면",
-   "육개장 사발면"
-  ]
- },
- "products": [
-  {
-   "id": "shin-bag",
-   "family": "신라면",
-   "name": "신라면 봉지",
-   "verdict": "no",
-   "why": "봉지째 돌리면 안 돼요. 포장을 벗기고 전자레인지용 그릇에 옮겨 담아야 해요.",
-   "src": {
-    "name": "식약처 안내 보도",
-    "url": "https://www.fnnews.com/news/201905290929587661"
-   }
-  },
-  {
-   "id": "shin-black",
-   "family": "신라면",
-   "name": "신라면블랙 큰컵 101g",
-   "alias": [
-    "신라면블랙",
-    "신라면 블랙",
-    "신라면블랙사발"
-   ],
-   "verdict": "ok",
-   "time": {
-    "1000": 120
-   },
-   "prep": "뚜껑을 떼고 끓는 물을 330ml 표시선까지 부은 뒤 돌려요.",
-   "src": {
-    "name": "SSG 상품 표기",
-    "url": "https://www.ssg.com/item/itemView.ssg?itemId=1000024944786"
-   }
-  },
-  {
-   "id": "shin-cup",
-   "family": "신라면",
-   "name": "신라면 컵·큰사발",
-   "verdict": "check",
-   "why": "전자레인지 표시를 아직 확인하지 못했어요. 용기 옆면의 '전자레인지용' 글자를 보세요."
-  },
-  {
-   "id": "buldak-cup",
-   "family": "불닭볶음면",
-   "name": "불닭볶음면 큰컵 105g",
-   "verdict": "no",
-   "why": "상품 표기에 끓는 물 조리법만 있어요. 끓는 물을 붓고 4분 기다린 뒤 물을 버려요.",
-   "src": {
-    "name": "코스트코 상품 표기",
-    "url": "https://www.costco.co.kr/Foods/Processed-Food/PastaNoodles/Samyang-Buldak-Cup-Ramyun-105g-x-16/p/638431"
-   }
-  },
-  {
-   "id": "hetbahn",
-   "family": "햇반",
-   "name": "햇반 백미밥 210g",
-   "verdict": "ok",
-   "time": {
-    "700": 120
-   },
-   "prep": "점선까지만 포장을 벗겨요.",
-   "src": {
-    "name": "컬리 상품 표기",
-    "url": "https://www.kurly.com/goods/5099455"
-   }
-  },
-  {
-   "id": "hetbahn-grain",
-   "family": "햇반",
-   "name": "햇반 잡곡밥 210g",
-   "alias": [
-    "햇반잡곡밥"
-   ],
-   "verdict": "ok",
-   "time": {
-    "700": 120,
-    "1000": 90
-   },
-   "prep": "점선까지만 포장을 벗겨요.",
-   "src": {
-    "name": "코스트코 상품 표기",
-    "url": "https://www.costco.co.kr/Foods/Processed-Food/Instant-Food/Hetbahn-Grain-Cooked-Rice-210g-x-36/p/660624"
-   }
-  },
-  {
-   "id": "hetbahn-cup",
-   "family": "햇반 컵반",
-   "name": "햇반 컵반 황태국밥 170g",
-   "verdict": "ok",
-   "time": {
-    "700": 240,
-    "1000": 180
-   },
-   "prep": "밥, 소스, 건더기를 컵에 넣고 찬물을 230ml 부어요. 소스 봉지째 돌리면 안 돼요.",
-   "src": {
-    "name": "SSG 상품 표기",
-    "url": "https://www.ssg.com/item/itemView.ssg?itemId=1000011000375"
-   }
-  },
-  {
-   "id": "ottogi-s",
-   "family": "오뚜기밥",
-   "name": "오뚜기밥 작은밥 150g",
-   "verdict": "ok",
-   "time": {
-    "700": 120
-   },
-   "prep": "한 개만 돌릴 때 시간이에요.",
-   "src": {
-    "name": "코스트코 상품 표기",
-    "url": "https://www.costco.co.kr/Foods/p/630948"
-   }
-  },
-  {
-   "id": "ottogi-m",
-   "family": "오뚜기밥",
-   "name": "오뚜기밥 고시히카리 210g",
-   "verdict": "ok",
-   "time": {
-    "700": 150
-   },
-   "prep": "점선까지만 포장을 벗겨요.",
-   "src": {
-    "name": "코스트코 상품 표기",
-    "url": "https://www.costco.co.kr/Foods/p/614343"
-   }
-  },
-  {
-   "id": "ottogi-l",
-   "family": "오뚜기밥",
-   "name": "오뚜기밥 큰밥 300g",
-   "verdict": "ok",
-   "time": {
-    "700": 210
-   },
-   "prep": "점선까지만 포장을 벗겨요.",
-   "src": {
-    "name": "코스트코 상품 표기",
-    "url": "https://www.costco.co.kr/Foods/p/630947"
-   }
-  },
-  {
-   "id": "ottogi-cup",
-   "family": "오뚜기 컵밥",
-   "name": "오뚜기 컵밥 얼큰순후추돼지국밥 311.5g",
-   "verdict": "ok",
-   "time": {
-    "700": 120
-   },
-   "prep": "소스, 밥 순서로 컵에 넣고 오뚜기밥 용기로 덮어요.",
-   "src": {
-    "name": "컬리 상품 표기",
-    "url": "https://www.kurly.com/goods/1001450997"
-   }
-  },
-  {
-   "id": "yukgaejang",
-   "family": "육개장사발면",
-   "name": "육개장사발면",
-   "alias": [
-    "육개장 사발면"
-   ],
-   "verdict": "no",
-   "why": "용기가 PS(폴리스티렌)로 알려져 있어요. 식약처는 PS 컵라면을 돌리지 말라고 해요.",
-   "src": {
-    "name": "용기 재질 기사",
-    "url": "https://v.daum.net/v/UyLDal5JXm"
-   }
-  }
- ],
  "ranks": [
-  {
-   "rank": 1,
-   "name": "농심 신라면"
-  },
-  {
-   "rank": 2,
-   "name": "불닭볶음면"
-  },
-  {
-   "rank": 3,
-   "name": "햇반"
-  },
-  {
-   "rank": 4,
-   "name": "오뚜기밥"
-  },
-  {
-   "rank": 5,
-   "name": "CJ제일제당",
-   "company": true
-  },
-  {
-   "rank": 6,
-   "name": "GS25",
-   "company": true
-  },
-  {
-   "rank": 7,
-   "name": "노브랜드",
-   "company": true
-  },
-  {
-   "rank": 8,
-   "name": "CU",
-   "company": true
-  },
-  {
-   "rank": 9,
-   "name": "신라면 더 레드"
-  },
-  {
-   "rank": 10,
-   "name": "팔도 틈새라면 빨계떡"
-  },
-  {
-   "rank": 11,
-   "name": "짜파게티"
-  },
-  {
-   "rank": 12,
-   "name": "하림",
-   "company": true
-  },
-  {
-   "rank": 13,
-   "name": "세븐일레븐",
-   "company": true
-  },
-  {
-   "rank": 14,
-   "name": "오뚜기",
-   "company": true
-  },
-  {
-   "rank": 15,
-   "name": "농심 신라면 건면"
-  },
-  {
-   "rank": 16,
-   "name": "까르보불닭"
-  },
-  {
-   "rank": 17,
-   "name": "오뚜기 컵누들"
-  },
-  {
-   "rank": 18,
-   "name": "CJ 고메",
-   "company": true
-  },
-  {
-   "rank": 19,
-   "name": "사세",
-   "company": true
-  },
-  {
-   "rank": 20,
-   "name": "혜자로운 집밥 시리즈"
-  },
-  {
-   "rank": 21,
-   "name": "오뚜기 컵누들 매콤한맛"
-  },
-  {
-   "rank": 22,
-   "name": "오뚜기 열라면"
-  },
-  {
-   "rank": 23,
-   "name": "풀무원",
-   "company": true
-  },
-  {
-   "rank": 24,
-   "name": "쿠팡 곰곰",
-   "company": true
-  },
-  {
-   "rank": 25,
-   "name": "오뚜기 진라면"
-  },
-  {
-   "rank": 26,
-   "name": "틈새라면"
-  },
-  {
-   "rank": 27,
-   "name": "오뚜기 컵밥 시리즈"
-  },
-  {
-   "rank": 28,
-   "name": "열라면"
-  },
-  {
-   "rank": 29,
-   "name": "혜자로운 집밥 한상가득 도시락"
-  },
-  {
-   "rank": 30,
-   "name": "진라면 매운맛"
-  },
-  {
-   "rank": 31,
-   "name": "CJ 비비고 왕교자"
-  },
-  {
-   "rank": 32,
-   "name": "비비고",
-   "company": true
-  },
-  {
-   "rank": 33,
-   "name": "오뚜기 컵밥 10종 세트"
-  },
-  {
-   "rank": 34,
-   "name": "오프라이스 한촌 정통설렁탕"
-  },
-  {
-   "rank": 35,
-   "name": "오꾸밥 구운 주먹밥 12봉(6가지 맛)"
-  },
-  {
-   "rank": 36,
-   "name": "농심 누들핏 시리즈"
-  },
-  {
-   "rank": 37,
-   "name": "너구리"
-  },
-  {
-   "rank": 38,
-   "name": "오뚜기 3분 소스 10종"
-  },
-  {
-   "rank": 39,
-   "name": "쉐푸드",
-   "company": true
-  },
-  {
-   "rank": 40,
-   "name": "세븐일레븐 한도초과 바싹불고기&함박 도시락"
-  },
-  {
-   "rank": 41,
-   "name": "신라면 툼바"
-  },
-  {
-   "rank": 42,
-   "name": "한우물 참치김치 구운주먹밥"
-  },
-  {
-   "rank": 43,
-   "name": "동원F&B",
-   "company": true
-  },
-  {
-   "rank": 44,
-   "name": "오뚜기 가뿐한끼 곤누들 비빔국수"
-  },
-  {
-   "rank": 45,
-   "name": "컵누들 열라면"
-  },
-  {
-   "rank": 46,
-   "name": "진라면 순한맛"
-  },
-  {
-   "rank": 47,
-   "name": "풀무원 생면식감 순한맛"
-  },
-  {
-   "rank": 48,
-   "name": "CJ 햇반"
-  },
-  {
-   "rank": 49,
-   "name": "이마트24",
-   "company": true
-  },
-  {
-   "rank": 50,
-   "name": "오뚜기 3분 카레"
-  }
- ]
+  {"rank": 1, "name": "농심 신라면", "slug": "농심-신라면"},
+  {"rank": 2, "name": "불닭볶음면", "slug": "불닭볶음면"},
+  {"rank": 3, "name": "햇반", "slug": "햇반"},
+  {"rank": 4, "name": "오뚜기밥", "slug": "오뚜기밥"},
+  {"rank": 5, "name": "CJ제일제당", "slug": "cj제일제당"},
+  {"rank": 6, "name": "GS25", "slug": "gs25"},
+  {"rank": 7, "name": "노브랜드", "slug": "노브랜드"},
+  {"rank": 8, "name": "CU", "slug": "cu"},
+  {"rank": 9, "name": "신라면 더 레드", "slug": "신라면-더-레드"},
+  {"rank": 10, "name": "팔도 틈새라면 빨계떡", "slug": "팔도-틈새라면-빨계떡"},
+  {"rank": 11, "name": "짜파게티", "slug": "짜파게티"},
+  {"rank": 12, "name": "하림", "slug": "하림-식품-기업"},
+  {"rank": 13, "name": "세븐일레븐", "slug": "세븐일레븐"},
+  {"rank": 14, "name": "오뚜기", "slug": "오뚜기"},
+  {"rank": 15, "name": "농심 신라면 건면", "slug": "농심-신라면-건면"},
+  {"rank": 16, "name": "까르보불닭", "slug": "까르보불닭"},
+  {"rank": 17, "name": "오뚜기 컵누들", "slug": "오뚜기-컵누들"},
+  {"rank": 18, "name": "CJ 고메", "slug": "cj-고메"},
+  {"rank": 19, "name": "사세", "slug": "사세"},
+  {"rank": 20, "name": "혜자로운 집밥 시리즈", "slug": "혜자로운-집밥-시리즈"},
+  {"rank": 21, "name": "오뚜기 컵누들 매콤한맛", "slug": "오뚜기-컵누들-매콤한맛"},
+  {"rank": 22, "name": "오뚜기 열라면", "slug": "오뚜기-열라면"},
+  {"rank": 23, "name": "풀무원", "slug": "풀무원"},
+  {"rank": 24, "name": "쿠팡 곰곰", "slug": "쿠팡-곰곰"},
+  {"rank": 25, "name": "오뚜기 진라면", "slug": "오뚜기-진라면"},
+  {"rank": 26, "name": "틈새라면", "slug": "틈새라면"},
+  {"rank": 27, "name": "오뚜기 컵밥 시리즈", "slug": "오뚜기-컵밥-시리즈"},
+  {"rank": 28, "name": "열라면", "slug": "열라면"},
+  {"rank": 29, "name": "혜자로운 집밥 한상가득 도시락", "slug": "혜자로운-집밥-한상가득-도시락"},
+  {"rank": 30, "name": "진라면 매운맛", "slug": "진라면-매운맛"},
+  {"rank": 31, "name": "CJ 비비고 왕교자", "slug": "cj-비비고-왕교자"},
+  {"rank": 32, "name": "비비고", "slug": "비비고"},
+  {"rank": 33, "name": "오뚜기 컵밥 10종 세트", "slug": "오뚜기-컵밥-10종-세트"},
+  {"rank": 34, "name": "오프라이스 한촌 정통설렁탕", "slug": "오프라이스-한촌-정통설렁탕"},
+  {"rank": 35, "name": "오꾸밥 구운 주먹밥 12봉(6가지 맛)", "slug": "오꾸밥-구운-주먹밥-12봉-6가지-맛"},
+  {"rank": 36, "name": "농심 누들핏 시리즈", "slug": "농심-누들핏-시리즈"},
+  {"rank": 37, "name": "너구리", "slug": "너구리"},
+  {"rank": 38, "name": "오뚜기 3분 소스 10종", "slug": "오뚜기-3분-소스-10종"},
+  {"rank": 39, "name": "쉐푸드", "slug": "쉐푸드"},
+  {"rank": 40, "name": "세븐일레븐 한도초과 바싹불고기&함박 도시락", "slug": "세븐일레븐-한도초과-바싹불고기-함박-도시락"},
+  {"rank": 41, "name": "신라면 툼바", "slug": "신라면-툼바"},
+  {"rank": 42, "name": "한우물 참치김치 구운주먹밥", "slug": "한우물-참치김치-구운주먹밥"},
+  {"rank": 43, "name": "동원F&B", "slug": "동원f-b"},
+  {"rank": 44, "name": "오뚜기 가뿐한끼 곤누들 비빔국수", "slug": "오뚜기-가뿐한끼-곤누들-비빔국수"},
+  {"rank": 45, "name": "컵누들 열라면", "slug": "컵누들-열라면"},
+  {"rank": 46, "name": "진라면 순한맛", "slug": "진라면-순한맛"},
+  {"rank": 47, "name": "풀무원 생면식감 순한맛", "slug": "풀무원-생면식감-순한맛"},
+  {"rank": 48, "name": "CJ 햇반", "slug": "cj-햇반"},
+  {"rank": 49, "name": "이마트24", "slug": "이마트24"},
+  {"rank": 50, "name": "오뚜기 3분 카레", "slug": "오뚜기-3분-카레"}
+ ],
+ "packsAt": null,
+ "packs": {},
+ "report": {"date": "2026-12-31", "tested": 30, "found": 29, "pack": 28, "use": 0},
+ "sample": {"date": "2026-12-31", "total": 1092942, "rows": 200, "pack": 179, "use": 0},
+ "answers": null
 }

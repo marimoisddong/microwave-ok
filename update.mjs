@@ -1,0 +1,129 @@
+// 자료 받기: GenRank 순위와 AI 답변, 식품안전나라 신고 자료(포장재질)를 받아 data.json에 저장한다.
+// 한쪽이 실패해도 다른 쪽은 저장한다. 실패가 있으면 종료 코드 1로 끝나 GitHub Actions에 빨간 표시가 남는다.
+//   GENRANK_API_KEY=... FOODSAFETY_KEY=... node update.mjs
+import { readFile, writeFile, appendFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+import { norm } from './app.js';
+
+const { GENRANK_API_KEY: GENRANK, FOODSAFETY_KEY: FOOD } = process.env;
+const GENRANK_BASE = process.env.GENRANK_BASE_URL || 'https://www.genrank.com/api/v2';
+const FOOD_BASES = process.env.FOODSAFETY_BASE ? [process.env.FOODSAFETY_BASE] : ['https://openapi.foodsafetykorea.go.kr', 'http://openapi.foodsafetykorea.go.kr'];
+const FAST = Boolean(process.env.GENRANK_BASE_URL);
+const CATEGORY = 'products-food-instant';
+const QUESTIONS = ['food-instant-best-convenience-store-food', 'food-instant-best-spicy-ramen', 'food-instant-best-diet-meal', 'instant-meals-offer-value-money-ko', 'instant-noodles-ready-meals-ko', 'food-instant-transactional-solo-meal', 'food-instant-best-instant-rice', 'food-instant-best-frozen-meal-3'];
+
+const sleep = (ms) => new Promise((done) => setTimeout(done, FAST ? 0 : ms));
+const read = async (file) => JSON.parse(await readFile(file, 'utf8'));
+const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); // 한국 날짜
+export const hide = (text) => [GENRANK, FOOD].filter(Boolean).reduce((s, k) => s.replaceAll(k, '***').replaceAll(encodeURIComponent(k), '***'), String(text));
+
+// 새 측정 주가 저장된 주보다 오래됐으면 받지 않는다.
+export function checkWeek(received, saved) {
+  if (!received) throw new Error('응답에 측정 주가 없어요');
+  if (received < saved) throw new Error(`받은 주(${received})가 저장된 주(${saved})보다 오래됐어요`);
+  return received > saved ? `새 측정 주 ${received} (저장된 주 ${saved})` : `측정 주 그대로 (${received})`;
+}
+
+// ---------- 1. GenRank ----------
+async function genrank(path) {
+  for (let n = 1; ; n++) {
+    const res = await fetch(GENRANK_BASE + path, { headers: { Authorization: `Bearer ${GENRANK}` }, signal: AbortSignal.timeout(20000) });
+    if (res.ok) return res.json();
+    if (n >= 3 || (res.status !== 429 && res.status < 500)) throw new Error(`GenRank ${path.split('?')[0]} 응답 ${res.status}`);
+    await sleep(n * 10000);
+  }
+}
+
+// AI 답변 원문은 저장하지 않고, 용기를 말해 준 답변이 몇 개인지만 센다.
+export const countAnswers = (texts) => ({
+  n: texts.length,
+  wave: texts.filter((t) => /전자\s*레인지|전자\s*렌지/.test(t)).length,
+  watt: texts.filter((t) => /\d{3,4}\s*(W|와트)/i.test(t)).length,
+  cup: texts.filter((t) => /전자\s*레인지\s*(전용|용|가능|겸용|불가|금지)|용기\s*재질|폴리프로필렌|폴리스티렌/.test(t)).length,
+});
+
+async function updateRanks(data) {
+  const d = await genrank(`/categories/${CATEGORY}/rankings?language=ko&limit=50`);
+  if (!d.rankings?.length) throw new Error('GenRank 순위가 비어 있어요');
+  const message = checkWeek(d.week_start, data.week);
+  data.week = d.week_start;
+  data.ranks = d.rankings.map((r) => ({ rank: r.rank, name: r.name, slug: r.slug, prev: r.previous_rank ?? null }));
+  return message;
+}
+
+async function updateAnswers(data) {
+  const texts = [];
+  for (const q of QUESTIONS) {
+    const d = await genrank(`/questions/${q}/results?language=ko`);
+    if (d.week_start && d.week_start !== data.week) throw new Error(`${q}: 측정 주가 달라요`);
+    texts.push(...(d.responses || []).map((r) => r.response_text).filter(Boolean));
+    await sleep(6500); // 1분에 10번까지
+  }
+  if (!texts.length) throw new Error('AI 답변이 비어 있어요');
+  data.answers = { week: data.week, questions: QUESTIONS.length, ...countAnswers(texts) };
+  return `AI 답변 ${texts.length}개를 셌어요`;
+}
+
+// ---------- 2. 식품안전나라 I1250 (식품 품목제조보고) ----------
+const filled = (v) => { const s = String(v ?? '').trim(); return /^(-|\.|없음|해당\s*없음|null)?$/i.test(s) ? '' : s.replace(/\s+/g, ' '); };
+
+// 이름이 꼭 맞는 것, 아직 생산하는 것, 최근에 고친 것 순서로 두고 같은 재질은 하나만 남긴다.
+export function pickRows(rows, query) {
+  const hit = rows.filter((r) => norm(r.PRDLST_NM || '').includes(norm(query)));
+  const score = (r) => (norm(r.PRDLST_NM) === norm(query) ? 0 : 2) + (/^(예|Y)$/i.test(r.PRODUCTION || '') ? 1 : 0);
+  hit.sort((a, b) => score(a) - score(b) || String(b.LAST_UPDT_DTM).localeCompare(String(a.LAST_UPDT_DTM)));
+  const withPack = hit.filter((r) => filled(r.FRMLC_MTRQLT));
+  const unique = withPack.filter((r, i) => withPack.findIndex((x) => filled(x.FRMLC_MTRQLT) === filled(r.FRMLC_MTRQLT)) === i);
+  return { count: hit.length, use: hit.filter((r) => filled(r.USAGE) || filled(r.PRPOS)).length, rows: unique.slice(0, 5).map((r) => ({ name: r.PRDLST_NM.trim(), maker: filled(r.BSSH_NM), pack: filled(r.FRMLC_MTRQLT).slice(0, 120) })) };
+}
+
+export const queryOf = (name) => name.replace(/^(농심|오뚜기|CJ|팔도|오프라이스)\s+/, '').replace(/\(.*?\)|\d+봉|\d+종.*$|시리즈|세트/g, '').replace(/\s/g, '');
+
+let base;
+async function foodsafety(query) {
+  let last;
+  for (const b of base ? [base] : FOOD_BASES) {
+    try {
+      const res = await fetch(`${b}/api/${encodeURIComponent(FOOD)}/I1250/json/1/50/PRDLST_NM=${encodeURIComponent(query)}`, { signal: AbortSignal.timeout(20000) });
+      const text = await res.text();
+      let body; try { body = JSON.parse(text); } catch { throw new Error(`식품안전나라 응답이 JSON이 아니에요 (HTTP ${res.status})`); }
+      base = b;
+      const box = body.I1250 ?? body, code = box.RESULT?.CODE;
+      if (code === 'INFO-200') return [];
+      if (code !== 'INFO-000') throw new Error(`식품안전나라 ${code ?? ''} ${box.RESULT?.MSG ?? '알 수 없는 응답'}`);
+      return box.row ?? [];
+    } catch (e) { last = e; if (base) break; }
+  }
+  throw last;
+}
+
+async function updatePacks(data, labels) {
+  const names = data.ranks.filter((r) => !labels.companies.includes(r.name)).map((r) => queryOf(r.name));
+  const queries = [...new Set([...labels.products.map((p) => p.query).filter(Boolean), ...names])], packs = {};
+  let failed = 0, error;
+  for (const q of queries) {
+    try { packs[q] = pickRows(await foodsafety(q), q); } catch (e) { error = e; if (++failed >= 3) throw e; if (data.packs[q]) packs[q] = data.packs[q]; }
+    await sleep(300);
+  }
+  const all = Object.values(packs);
+  data.packs = packs; data.packsAt = today();
+  data.report = { date: today(), tested: queries.length, found: all.filter((p) => p.count).length, pack: all.filter((p) => p.rows.length).length, use: all.filter((p) => p.use).length };
+  return `신고 자료 ${queries.length}개를 찾아 포장재질 ${data.report.pack}개를 받았어요${failed ? ` (${failed}개는 지난 자료 유지: ${error.message})` : ''}`;
+}
+
+// ---------- 실행 ----------
+async function main() {
+  const data = await read('data.json'), labels = await read('labels.json'), lines = []; let bad = 0;
+  const step = async (name, key, job) => {
+    try { if (!key) throw new Error('키가 없어요. Settings > Secrets and variables > Actions를 보세요'); lines.push(`- ${name}: ${await job()}`); } catch (e) { bad++; const why = hide(e.cause?.code ? `${e.message} (${e.cause.code})` : e.message); lines.push(`- ${name}: 실패, 지난 자료를 그대로 써요. ${why}`); if (process.env.GITHUB_ACTIONS) console.log(`::warning title=${name}::${why}`); }
+  };
+  await step('GenRank 순위', GENRANK, () => updateRanks(data));
+  await step('GenRank AI 답변', GENRANK, () => updateAnswers(data));
+  await step('식품안전나라 포장재질', FOOD, () => updatePacks(data, labels));
+  const list = (v) => `[\n${v.map((x) => `  ${JSON.stringify(x)}`).join(',\n')}\n ]`, map = (v) => `{\n${Object.entries(v).map(([k, x]) => `  ${JSON.stringify(k)}: ${JSON.stringify(x)}`).join(',\n')}\n }`;
+  await writeFile('data.json', `{\n${Object.entries(data).map(([k, v]) => ` ${JSON.stringify(k)}: ${k === 'ranks' ? list(v) : k === 'packs' && Object.keys(v).length ? map(v) : JSON.stringify(v)}`).join(',\n')}\n}\n`);
+  const text = `## 자료 갱신: 측정 주 ${data.week}\n${lines.join('\n')}\n`; console.log(text);
+  if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, text);
+  if (bad) process.exitCode = 1;
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

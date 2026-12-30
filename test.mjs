@@ -1,14 +1,39 @@
-// 실행: node --test test.mjs
-import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { judge, timeFor, stage, familyLine, clock, say, resultView, rankView, led } from './app.js';
-const data = JSON.parse(readFileSync('data.json', 'utf8')), names = (t) => judge(t, data).map((p) => p.name);
+// 실행: node build.mjs && node --test test.mjs
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { judge, timeFor, stage, summary, clock, say, resultView, danger, slugOf, instead, led } from './app.js';
+import { checkWeek, countAnswers, pickRows, queryOf } from './update.mjs';
 
-test('신라면이라고만 하면 봉지, 블랙 큰컵, 컵을 나눠 보여 준다', () => { assert.deepEqual(judge('신라면', data).map((p) => p.verdict), ['no', 'ok', 'check']); assert.equal(familyLine('농심 신라면', data).verdict, 'mix'); });
-test('긴 이름을 짧은 이름으로 잘못 읽지 않는다', () => { assert.deepEqual(names('신라면 더 레드'), ['신라면 더 레드']); assert.equal(judge('신라면 툼바', data)[0].verdict, 'check'); assert.deepEqual(names('신라면 블랙'), ['신라면블랙 큰컵 101g']); assert.deepEqual(names('햇반 컵반'), ['햇반 컵반 황태국밥 170g']); });
-test('AI 답변을 통째로 붙여 넣어도 추천 항목만 읽는다', () => { const got = names('자취생에게 좋은 간편식이에요!\n1. **햇반**: 기본이죠\n2. 불닭볶음면 - 매워요\n3. 처음 보는 볶음밥 (냉동)\n맛있게 드세요.'); assert.ok(got.includes('햇반 백미밥 210g')); assert.ok(got.includes('불닭볶음면 큰컵 105g')); assert.ok(got.includes('처음 보는 볶음밥')); assert.equal(got.some((n) => /맛있게|자취생/.test(n)), false); });
-test('모르는 제품은 된다고 하지 않는다', () => assert.equal(judge('아무거나 도시락', data)[0].verdict, 'check'));
+const data = JSON.parse(readFileSync('dist/data.json', 'utf8')), names = (t) => judge(t, data).map((p) => p.name);
+const html = readdirSync('dist', { recursive: true }).filter((f) => f.endsWith('index.html')).map((f) => [f, readFileSync(`dist/${f}`, 'utf8')]);
+const home = html.find(([f]) => f === 'index.html')[1];
+
+test('신라면이라고만 하면 봉지, 블랙 사발, 컵을 나눠 보여 준다', () => { assert.deepEqual(judge('신라면', data).map((p) => p.verdict).slice(0, 2), ['no', 'ok']); assert.equal(summary('농심 신라면', data), 'mix'); });
+test('긴 이름을 짧은 이름으로 잘못 읽지 않는다', () => {
+  assert.deepEqual(names('신라면 더 레드'), ['신라면 더 레드']); assert.deepEqual(names('신라면 블랙'), ['신라면블랙 사발 101g']);
+  assert.deepEqual(names('신라면 툼바'), ['신라면 툼바 큰사발 113g', '신라면 툼바 봉지']); assert.ok(names('햇반 컵반').every((n) => n.startsWith('햇반 컵반')));
+});
+test('AI 답변을 통째로 붙여 넣어도 추천 항목만 읽는다', () => { const got = names('자취생에게 좋은 간편식이에요!\n1. **햇반**: 기본이죠\n2. 불닭볶음면 - 매워요\n3. 처음 보는 볶음밥 (냉동)\n맛있게 드세요.'); for (const n of ['햇반 백미밥 210g', '불닭볶음면 큰컵 105g', '처음 보는 볶음밥']) assert.ok(got.includes(n), n); assert.equal(got.some((n) => /맛있게|자취생/.test(n)), false); });
+test('모르는 제품은 된다고 하지 않고, 대신 돌릴 수 있는 것을 보여 준다', () => { assert.equal(judge('아무거나 도시락', data)[0].verdict, 'check'); assert.match(resultView(judge('아무거나 도시락', data), '700', data), /대신 바로 돌릴 수 있는 것/); assert.equal(instead('1000', data).length, 3); });
 test('표기에 없는 출력의 시간은 만들지 않는다', () => { const p = data.products.find((x) => x.id === 'hetbahn'); assert.equal(timeFor(p, '700'), 120); assert.equal(timeFor(p, '1000'), null); assert.match(resultView([p], '1000', data), /1000W 시간은 표기에 없어요/); });
-test('된다는 판정에는 시간과 출처가 모두 있다', () => { for (const p of data.products) { if (p.verdict === 'ok') assert.ok(Object.values(p.time).every((t) => t >= 60 && t <= 360) && p.prep, p.id); if (p.verdict !== 'check') assert.match(p.src.url, /^https:/); } });
-test('3초 전에 문 열라고 알린다', () => { assert.deepEqual([4, 3, 1, 0].map(stage), ['run', 'open', 'open', 'done']); assert.equal(clock(90), '1:30'); assert.equal(say(150), '2분 30초'); });
-test('순위에는 측정 주와 GenRank 링크가 있고 회사 이름이 없다', () => { const h = rankView(data); assert.match(h, /2026-12-27/); assert.match(h, /genrank\.com/); assert.doesNotMatch(h, />CU<|>GS25</); assert.doesNotMatch(h + led(0), /undefined|NaN/); });
+test('된다는 판정에는 시간과 출처가 있고, 20개가 넘는 제품에 근거가 있다', () => { for (const p of data.products) { if (p.verdict === 'ok') assert.ok(Object.values(p.time).every((t) => t >= 60 && t <= 360) && p.src, p.id); if (p.src) assert.match(p.src.url, /^https:/); if (p.time?.[700] && p.time?.[1000]) assert.ok(p.time[700] > p.time[1000], p.id); } assert.ok(data.products.filter((p) => p.src).length >= 20); assert.equal(new Set(data.products.map((p) => p.id)).size, data.products.length); });
+test('3초 전에 문 열라고 알린다', () => { assert.deepEqual([4, 3, 1, 0].map(stage), ['run', 'open', 'open', 'done']); assert.equal(clock(90), '1:30'); assert.equal(say(150), '2분 30초'); assert.match(led(0), /0초/); });
+test('위험한 재질만 경고한다', () => { for (const s of ['용기 PS', '폴리스티렌', '발포폴리스틸렌(EPS)', 'PSP']) assert.match(danger(s), /^PS/, s); for (const s of ['리드:알루미늄/PE', 'PET/AL/CPP']) assert.match(danger(s), /^알루미늄/, s); for (const s of ['용기 PP/EvOH/PP', '내면(PE또는PP)', '합성수지제', '폴리프로필렌', '내열PS']) assert.equal(danger(s), '', s); });
+test('새 측정 주는 받고 오래된 주는 거절한다', () => { assert.match(checkWeek('2027-01-03', '2026-12-27'), /새 측정 주/); assert.match(checkWeek('2026-12-27', '2026-12-27'), /그대로/); assert.throws(() => checkWeek('2026-12-20', '2026-12-27')); assert.throws(() => checkWeek(null, '2026-12-27')); });
+test('신고 자료는 꼭 맞는 이름을 앞에 두고 같은 재질은 합친다', () => { const row = (n, m, e = '아니오') => ({ PRDLST_NM: n, BSSH_NM: '(주)농심', FRMLC_MTRQLT: m, PRODUCTION: e, LAST_UPDT_DTM: '2026' }); const p = pickRows([row('신라면 큰사발', '종이'), row('신라면', 'PE'), row('신라면컵', '종이'), row('된장', 'PET'), row('신라면A', ' - ')], '신라면'); assert.equal(p.count, 4); assert.deepEqual(p.rows.map((r) => r.pack), ['PE', '종이']); assert.equal(queryOf('오뚜기 컵밥 10종 세트'), '컵밥'); assert.equal(queryOf('농심 신라면'), '신라면'); });
+test('AI 답변에서 전자레인지용이라고 말한 것만 센다', () => assert.deepEqual(countAnswers(['햇반이 좋아요', '전자레인지 2분이면 돼요', '전자레인지용 용기라 700W로 돌려요']), { n: 3, wave: 2, watt: 1, cup: 1 }));
+test('모든 페이지의 제목, 설명, 공유 그림이 서로 다르다', () => {
+  assert.ok(html.length > 60); const uniq = (re) => new Set(html.map(([f, h]) => h.match(re)?.[1] ?? assert.fail(f))).size;
+  for (const re of [/<title>(.*?)<\/title>/, /name="description" content="(.*?)"/, /rel="canonical" href="(.*?)"/, /og:image" content="(.*?)"/]) assert.equal(uniq(re), html.length, String(re));
+  for (const [f, h] of html) { const img = decodeURIComponent(h.match(/og:image" content="https:\/\/marimoisddong\.github\.io\/microwave-ok\/(.*?)"/)[1]); assert.ok(existsSync(`dist/${img}`), `${f} ${img}`); }
+});
+test('제품과 추천 이름마다 페이지가 있고 안쪽 링크가 모두 열린다', () => {
+  for (const n of [...data.products, ...data.ranks.filter((r) => !r.company)].map((x) => x.name)) assert.ok(existsSync(`dist/p/${slugOf(n)}/index.html`), n);
+  for (const [f, h] of html) for (const [, u] of h.matchAll(/(?:href|src)="(?!https?:|#)([^"]+)"/g)) { const at = new URL(u, `http://x/${f}`).pathname; assert.ok(existsSync(`dist${decodeURIComponent(at)}${at.endsWith('/') ? 'index.html' : ''}`), `${f} -> ${u}`); }
+});
+test('출처, 측정 주, GenRank 링크가 있고 빈 값이나 키가 새지 않는다', () => {
+  assert.match(home, new RegExp(`측정 주 ${data.week}`)); assert.ok((home.match(/genrank\.com\/ko-kr\/e\//g) || []).length >= 10); assert.doesNotMatch(home, />CU<|>GS25</);
+  for (const [f, h] of html) { assert.match(h, /GenRank\.com/, f); assert.doesNotMatch(h, /undefined|NaN|\[object|<!--|샘플 데이터|>\s*-\s*</, f); assert.doesNotMatch(h, /\p{Extended_Pictographic}/u, f); }
+  for (const f of ['app.js', 'data.json']) assert.doesNotMatch(readFileSync(`dist/${f}`, 'utf8'), /Bearer|serviceKey|openapi\.foodsafety/);
+});
 test('입력한 글은 태그로 실행되지 않는다', () => assert.doesNotMatch(resultView(judge('<img src=x onerror=1>', data), '700', data), /<img/));

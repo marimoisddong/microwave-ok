@@ -1,16 +1,17 @@
-// 전자레인지 돼요?  1) 판정  2) 화면  3) 삐 소리 3초 전 알림
+// 전자레인지 돼요?   1) 판정  2) 화면 조각  3) 삐 소리 3초 전 알림  4) 첫 화면 동작
 export const LEAD = 3; // 끝나기 몇 초 전에 알리나
-const VERDICT = { ok: '돌려도 돼요', no: '돌리지 마세요', check: '포장 확인' };
+export const VERDICT = { ok: '돌려도 돼요', move: '그릇에 옮겨요', no: '돌리지 마세요', check: '포장 확인', mix: '용기마다 달라요' };
 
 // ---------- 1. 판정 ----------
 export const norm = (s) => s.toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
+export const slugOf = (name) => name.replace(/[^0-9a-zA-Z가-힣.]+/g, '-').replace(/^-|-$/g, '');
 
 // 글에서 제품 이름을 찾는다. 긴 이름이 먼저라 "신라면 더 레드"를 "신라면"으로 잘못 읽지 않는다.
 export function findNames(text, data) {
   const known = [];
   for (const p of data.products) for (const n of [p.name, ...(p.alias || [])]) known.push({ key: norm(n), product: p.id });
-  for (const [family, names] of Object.entries(data.families)) for (const n of names) known.push({ key: norm(n), family });
-  for (const r of data.ranks) if (!r.company && !known.some((k) => k.key === norm(r.name))) known.push({ key: norm(r.name), unknown: r.name });
+  for (const [family, names] of Object.entries(data.families)) for (const n of [family, ...names]) known.push({ key: norm(n), family });
+  for (const r of data.ranks) if (!r.company && !known.some((k) => k.key === norm(r.name))) known.push({ key: norm(r.name), rank: r.name });
   known.sort((a, b) => b.key.length - a.key.length);
   const found = [];
   for (const raw of text.split(/\n|,|·/)) {
@@ -19,149 +20,188 @@ export function findNames(text, data) {
     // 번호나 글머리표가 붙은 줄은 추천 항목으로 본다. 한 줄만 적었으면 그 줄 자체가 제품 이름이다.
     const item = raw.match(/^\s*(?:\d+[.)]|[-*•])\s*(.+)$/)?.[1] ?? (text.trim().includes('\n') ? null : raw);
     const name = item?.replace(/\*/g, '').split(/[:(]| - | – /)[0].trim();
-    if (!hit && name && norm(name)) found.push({ key: norm(name), unknown: name.slice(0, 30) });
+    if (!hit && name && norm(name)) found.push({ key: norm(name), rank: name.slice(0, 30) });
   }
   return found.filter((f, i) => found.findIndex((g) => g.key === f.key) === i);
 }
 
-const notFound = (name) => ({ name, verdict: 'check', why: "아직 확인한 자료가 없어요. 용기에 '전자레인지용' 글자가 있는지 보세요." });
+const unknown = (name, data) => ({ name, verdict: 'check', text: "조리 표기를 아직 찾지 못했어요. 용기에 '전자레인지용' 글자가 있는지 보세요.", query: data.queries?.[name] });
 
 export function judge(text, data) {
   const out = [];
   for (const f of findNames(text, data)) {
     if (f.product) out.push(data.products.find((p) => p.id === f.product));
     else if (f.family) out.push(...data.products.filter((p) => p.family === f.family));
-    else out.push(notFound(f.unknown));
+    else out.push(unknown(f.rank, data));
   }
   return [...new Set(out)];
 }
 
-// 표기에 있는 출력의 시간만 쓴다. 다른 출력으로 계산해서 만들지 않는다.
-export const timeFor = (p, watt) => (p.verdict === 'ok' ? p.time?.[watt] ?? null : null);
+// 표기에 있는 출력(W)의 시간만 쓴다. 다른 출력으로 계산해서 만들지 않는다.
+export const timeFor = (p, watt) => p.time?.[watt] ?? null;
 export const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 export const say = (s) => [Math.floor(s / 60) && `${Math.floor(s / 60)}분`, s % 60 && `${s % 60}초`].filter(Boolean).join(' ');
 
-export function familyLine(name, data) {
-  const list = judge(name, data), kinds = new Set(list.map((p) => p.verdict));
-  return kinds.size > 1 ? { verdict: 'mix', label: '용기마다 달라요' } : { verdict: list[0].verdict, label: VERDICT[list[0].verdict] };
+export function summary(name, data) {
+  const kinds = new Set(judge(name, data).map((p) => p.verdict));
+  return kinds.size > 1 ? 'mix' : [...kinds][0];
+}
+
+// 업체가 신고한 포장재질에서 돌리면 위험한 재질을 찾는다. 재질만 보고 "돼요"라고 하지는 않는다.
+export function danger(pack) {
+  if (/폴리스[티타]|발포\s*PS|PSP|EPS|(^|[^A-Z])PS([^A-Z]|$)/i.test(pack) && !/내열/.test(pack)) return 'PS가 들어 있어요. 식약처가 PS 용기 라면은 돌리지 말라고 했어요.';
+  if (/알루미늄|알미늄|은박|금속|(^|[^A-Z])AL([^A-Z]|$)/i.test(pack)) return '알루미늄이 들어 있어요. 그 부분은 떼고 돌려야 해요.';
+  return '';
 }
 
 // 남은 시간으로 알림 단계를 정한다: 돌리는 중 -> 지금 여세요 -> 끝
 export const stage = (left) => (left > LEAD ? 'run' : left > 0 ? 'open' : 'done');
 
-// ---------- 2. 화면 ----------
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+// ---------- 2. 화면 조각 (build.mjs도 같이 쓴다) ----------
+export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const ICON = {
   ok: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5.5-6.5"/>',
+  move: '<path d="M4 12h16a8 8 0 0 1-5 7.5H9A8 8 0 0 1 4 12z"/><path d="M12 3v5m-2.500-2.500L12 8l2.500-2.500"/>',
   no: '<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',
   check: '<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
-  mix: '<path d="M5 8h10l-1.5 12h-7z"/><path d="M17 5h3v15h-3"/>',
+  mix: '<path d="M5 8h10l-1.500 12h-7z"/><path d="M17 5h3v15h-3"/>',
 };
-const mark = (v) => `<span class="mark ${v}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[v]}</svg>`;
-const out = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
+export const mark = (v) => `<span class="mark ${v}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[v]}</svg>${VERDICT[v]}</span>`;
+export const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
+export const entity = (r, data) => (r?.slug ? `https://www.genrank.com/ko-kr/e/${encodeURIComponent(r.slug)}` : data.category.url);
+
+export function timeView(p, watt) {
+  if (!p.time) return '';
+  const t = timeFor(p, watt), other = Object.keys(p.time)[0];
+  return t ? `<button class="go" data-sec="${t}" data-name="${esc(p.name)}"><b>${clock(t)}</b>맞추고 돌리기</button>`
+    : `<p class="miss">${watt}W 시간은 표기에 없어요. ${other}W는 ${say(p.time[other])}예요.</p>`;
+}
+
+export function packView(query, data) {
+  const pack = data.packs?.[query], row = pack?.rows[0];
+  if (!row) return '';
+  const warn = danger(row.pack);
+  return `<p class="pack">신고된 포장재질: ${esc(row.pack)} <span>(${esc(row.name)}, ${esc(row.maker)})</span>${warn ? ` <b>${warn}</b>` : ''}</p>`;
+}
+
+export function card(p, watt, data, root = '') {
+  const page = p.id ? `<a href="${root}p/${encodeURIComponent(slugOf(p.name))}/">${esc(p.name)}</a>` : esc(p.name);
+  return `<li><h3>${page}</h3>${mark(p.verdict)}<p>${esc(p.text)}</p>${timeView(p, watt)}${packView(p.query, data)}${p.src ? `<p class="src">근거: ${link(p.src.url, p.src.name)}, ${data.checked} 확인</p>` : ''}</li>`;
+}
+
+// 못 돌리는 것만 나왔을 때 바로 할 수 있는 다음 행동
+export const instead = (watt, data) => data.products.filter((p) => p.verdict === 'ok' && timeFor(p, watt)).slice(0, 40).sort((a, b) => timeFor(a, watt) - timeFor(b, watt)).slice(0, 3);
 
 export function resultView(list, watt, data) {
   const n = list.filter((p) => p.verdict === 'ok').length;
-  const rows = list.map((p) => {
-    const t = timeFor(p, watt), other = Object.keys(p.time || {})[0];
-    const time = p.verdict !== 'ok' ? '' : t
-      ? `<button class="go" data-sec="${t}" data-name="${esc(p.name)}"><b>${clock(t)}</b>맞추고 돌리기</button>`
-      : `<p class="miss">${watt}W 시간은 표기에 없어요. ${other}W는 ${say(p.time[other])}예요.</p>`;
-    return `<li class="${p.verdict}"><h3>${esc(p.name)}</h3>${mark(p.verdict)}${VERDICT[p.verdict]}</span><p>${esc(p.prep || p.why)}</p>${time}${p.src ? `<p class="src">근거: ${out(p.src.url, p.src.name)}, ${data.checked} 확인</p>` : ''}</li>`;
-  }).join('');
-  return `<h2 tabindex="-1">${list.length}개 중 ${n}개는 돌려도 돼요</h2><ul class="cards">${rows}</ul>`;
+  return `<h2 tabindex="-1">${n ? `${list.length}개 중 ${n}개는 그대로 돌려도 돼요` : '그대로 돌려도 되는 건 못 찾았어요'}</h2><ul class="cards">${list.map((p) => card(p, watt, data)).join('')}</ul>${n ? '' : `<h2 class="next">대신 바로 돌릴 수 있는 것</h2><ul class="cards">${instead(watt, data).map((p) => card(p, watt, data)).join('')}</ul>`}`;
 }
 
-export function rankView(data) {
-  const items = data.ranks.filter((r) => !r.company).slice(0, 10);
-  return `<h2>이번 주 AI가 많이 추천한 간편식</h2><ol>${items.map((r) => {
-    const f = familyLine(r.name, data);
-    return `<li><b>${r.rank}</b><button data-pick="${esc(r.name)}">${esc(r.name)}</button>${mark(f.verdict)}${f.label}</span></li>`;
-  }).join('')}</ol><p class="src">순위 출처: ${out(data.category.url, `GenRank.com ${data.category.name}`)}, 측정 주 ${data.week}. 회사와 편의점 이름은 뺐어요.</p>`;
+export function rankView(data, count = 10) {
+  return `<ol class="ranks">${data.ranks.filter((r) => !r.company).slice(0, count).map((r) => `<li><b>${r.rank}</b><span><a href="p/${encodeURIComponent(slugOf(r.name))}/" data-pick="${esc(r.name)}">${esc(r.name)}</a><small>${link(entity(r, data), 'GenRank 원본')}</small></span>${mark(summary(r.name, data))}</li>`).join('')}</ol>`;
 }
 
 // 전자레인지 시계처럼 보이는 숫자
-const SEG = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
-const BAR = { a: 'M3 2h14l-3 3H6z', b: 'M18 3v14l-3-2V6z', c: 'M18 19v14l-3-3v-9z', d: 'M3 34h14l-3-3H6z', e: 'M2 19v14l3-3v-9z', f: 'M2 3v14l3-2V6z', g: 'M4 18l2-1.5h8L16 18l-2 1.5H6z' };
+export const SEG = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
+export const BAR = { a: 'M3 2h14l-3 3H6z', b: 'M18 3v14l-3-2V6z', c: 'M18 19v14l-3-3v-9z', d: 'M3 34h14l-3-3H6z', e: 'M2 19v14l3-3v-9z', f: 'M2 3v14l3-2V6z', g: 'M4 18l2-1.500h8L16 18l-2 1.500H6z' };
 export const led = (s) => `<svg class="led" viewBox="0 0 ${clock(s).length * 22 - 12} 36" role="img" aria-label="남은 시간 ${say(s) || '0초'}">${[...clock(s)].reduce(([html, x], c) => (c === ':'
   ? [`${html}<path class="on" d="M${x + 2} 10h4v4h-4zM${x + 2} 23h4v4h-4z"/>`, x + 10]
   : [`${html}<g transform="translate(${x})">${Object.entries(BAR).map(([k, d]) => `<path class="${SEG[c].includes(k) ? 'on' : 'off'}" d="${d}"/>`).join('')}</g>`, x + 22]), ['', 0])[0]}</svg>`;
 
-// ---------- 3. 브라우저 ----------
-if (typeof document !== 'undefined') start();
+// ---------- 3. 삐 소리 3초 전 알림 (모든 페이지) ----------
+const $ = (s) => document.querySelector(s);
+const saved = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* 저장을 막은 브라우저 */ } } };
 
-async function start() {
-  const $ = (s) => document.querySelector(s), form = $('#ask'), result = $('#result'), note = $('#note'), dialog = $('#timer');
-  let data, list = [], total = 0, endAt = 0, tick, lock;
-  const watt = () => form.watt.value;
+function startTimer() {
+  const dialog = $('#timer'); let total = 0, endAt = 0, tick, lock;
+  const show = (sec) => { $('#led').innerHTML = led(sec); };
+  const keepOn = async () => { try { lock = await navigator.wakeLock?.request('screen'); } catch { /* 화면 켜 두기를 막은 기기 */ } };
+  const stop = () => { clearInterval(tick); lock?.release?.(); lock = null; };
 
-  async function load() {
-    note.hidden = true;
-    const slow = setTimeout(() => tell('자료를 불러오는 중이에요. 조금 느리네요.'), 2500);
-    try {
-      const res = await fetch('data.json', { signal: AbortSignal.timeout(8000) });
-      if (!res.ok) throw new Error(`서버 응답 ${res.status}`);
-      data = await res.json();
-      if (!data.products?.length) throw new Error('자료가 비어 있음');
-      note.hidden = true; $('#rank').innerHTML = rankView(data);
-    } catch (e) {
-      tell(navigator.onLine ? `자료를 불러오지 못했어요 (${e.name === 'TimeoutError' ? '응답 없음' : e.message}). 알림은 그대로 쓸 수 있어요.` : '인터넷이 끊겼어요. 알림은 그대로 쓸 수 있어요.', true);
-    } finally { clearTimeout(slow); }
-  }
-  function tell(text, retry) {
-    note.innerHTML = `${esc(text)}${retry ? ' <button type="button" id="retry">다시 불러오기</button>' : ''}`; note.hidden = false;
-    $('#retry')?.addEventListener('click', load);
-  }
-  const draw = () => { if (list.length) result.innerHTML = resultView(list, watt(), data); };
-  function ask(text) {
-    if (!data) return tell('자료가 아직 없어요.', true);
-    // 비워 두면 이번 주 순위에서 확인된 제품을 판정한다.
-    list = judge(text.trim() || data.ranks.filter((r) => !r.company).slice(0, 4).map((r) => r.name).join('\n'), data);
-    if (!list.length) { result.innerHTML = '<h2 tabindex="-1">제품 이름을 못 찾았어요</h2><p>"햇반"처럼 제품 이름만 적어 보세요.</p>'; } else draw();
-    result.querySelector('h2').focus({ preventScroll: true }); result.scrollIntoView({ behavior: 'smooth' });
-  }
-
-  form.addEventListener('submit', (e) => { e.preventDefault(); ask(form.text.value); });
-  form.addEventListener('change', (e) => { if (e.target.name === 'watt') draw(); });
   document.addEventListener('click', (e) => {
-    const go = e.target.closest('[data-sec]'), pick = e.target.closest('[data-pick]');
-    if (pick) { form.text.value = pick.dataset.pick; ask(pick.dataset.pick); }
-    if (go) openTimer(Number(go.dataset.sec), go.dataset.name);
-  });
-
-  function openTimer(sec, name) {
-    total = sec; dialog.dataset.stage = 'ready';
-    $('#what').textContent = name; $('#say').textContent = '전자레인지 시작과 같이 눌러요'; $('#led').innerHTML = led(sec);
+    const go = e.target.closest('[data-sec]'); if (!go) return;
+    total = Number(go.dataset.sec); dialog.dataset.stage = 'ready'; dialog.dataset.name = go.dataset.name;
+    $('#what').textContent = go.dataset.name; $('#say').textContent = '전자레인지 시작과 같이 눌러요'; show(total);
     $('#start').hidden = $('#adjust').hidden = false; dialog.showModal();
-  }
+  });
   $('#adjust').addEventListener('click', (e) => {
     const by = Number(e.target.dataset.by); if (!by) return;
-    total = Math.min(1200, Math.max(10, total + by)); $('#led').innerHTML = led(total);
+    total = Math.min(1200, Math.max(10, total + by)); show(total);
   });
-  const keepOn = async () => { try { lock = await navigator.wakeLock?.request('screen'); } catch { /* 화면 켜 두기를 막은 기기 */ } };
   $('#start').addEventListener('click', () => {
-    endAt = Date.now() + total * 1000; $('#start').hidden = $('#adjust').hidden = true; keepOn(); clearInterval(tick); tick = setInterval(step, 100); step();
+    endAt = Date.now() + total * 1000; $('#start').hidden = $('#adjust').hidden = true;
+    if (total > 10) saved.set('last', JSON.stringify({ sec: total, name: dialog.dataset.name }));
+    keepOn(); clearInterval(tick); tick = setInterval(step, 100); step();
   });
   function step() {
     const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000)), now = stage(left);
-    $('#led').innerHTML = led(left);
+    show(left);
     if (dialog.dataset.stage === now) return;
     dialog.dataset.stage = now;
     $('#say').textContent = { run: '소리 나기 3초 전에 화면이 번쩍여요', open: '지금 문 여세요', done: '끝났어요' }[now];
     if (now === 'open') navigator.vibrate?.([300, 150, 300, 150, 300]);
     if (now === 'done') stop();
   }
-  const stop = () => { clearInterval(tick); lock?.release?.(); lock = null; };
   dialog.addEventListener('close', () => { stop(); navigator.vibrate?.(0); });
   $('#close').addEventListener('click', () => dialog.close());
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && dialog.dataset.stage === 'run' && dialog.open) keepOn(); });
-  addEventListener('online', load);
-  // 첫 화면 시범: 5, 4, 3에서 불이 켜진다. 한 번만 하고, 움직임을 줄인 기기에서는 켜진 채로 둔다.
-  function demo(left = 5) {
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && dialog.open && dialog.dataset.stage === 'run') keepOn(); });
+}
+
+// ---------- 4. 첫 화면 ----------
+function startAsk() {
+  const form = $('#ask'), result = $('#result'), note = $('#note'); let data, list = [];
+  const watt = () => form.watt.value;
+
+  function tell(text, retry) {
+    note.innerHTML = `${esc(text)}${retry ? ' <button type="button" id="retry">다시 불러오기</button>' : ''}`; note.hidden = false;
+    $('#retry')?.addEventListener('click', load);
+  }
+  // 느린 응답, 서버 오류, 빈 자료, 끊긴 인터넷을 각각 화면에 알린다.
+  async function load() {
+    note.hidden = true;
+    const slow = setTimeout(() => tell('자료를 불러오는 중이에요. 조금 느리네요.'), 2500);
+    try {
+      const res = await fetch('data.json', { signal: AbortSignal.timeout(8000) });
+      if (!res.ok) throw new Error(`서버 응답 ${res.status}`);
+      const got = await res.json();
+      if (!got.products?.length || !got.ranks?.length) throw new Error('자료가 비어 있음');
+      data = got; note.hidden = true;
+    } catch (e) {
+      const why = e.name === 'TimeoutError' ? '응답 없음' : e instanceof SyntaxError ? '자료가 깨짐' : e instanceof TypeError ? '연결 실패' : e.message;
+      tell(navigator.onLine ? `자료를 불러오지 못했어요 (${why}). 3초 전 알림은 그대로 쓸 수 있어요.` : '인터넷이 끊겼어요. 3초 전 알림은 그대로 쓸 수 있어요.', true);
+    } finally { clearTimeout(slow); }
+  }
+
+  const draw = () => { if (list.length) result.innerHTML = resultView(list, watt(), data); };
+  function ask(text) {
+    if (!data) return tell('자료가 아직 없어요.', true);
+    // 비워 두면 이번 주 순위 앞 네 개를 판정한다.
+    list = judge(text.trim() || data.ranks.filter((r) => !r.company).slice(0, 4).map((r) => r.name).join('\n'), data);
+    if (list.length) draw(); else result.innerHTML = '<h2 tabindex="-1">제품 이름을 못 찾았어요</h2><p>"햇반"처럼 제품 이름만 적어 보세요.</p>';
+    result.querySelector('h2').focus({ preventScroll: true }); result.scrollIntoView({ behavior: 'smooth' });
+  }
+  form.addEventListener('submit', (e) => { e.preventDefault(); ask(form.text.value); });
+  form.addEventListener('change', (e) => { if (e.target.name === 'watt') { saved.set('watt', watt()); draw(); } });
+  document.addEventListener('click', (e) => {
+    const pick = e.target.closest('[data-pick]'); if (!pick || !data) return;
+    e.preventDefault(); form.text.value = pick.dataset.pick; ask(pick.dataset.pick);
+  });
+
+  if (saved.get('watt') === '1000') form.watt.value = '1000';
+  try { // 지난번에 돌린 것은 한 번에 다시
+    const last = JSON.parse(saved.get('last'));
+    if (last?.sec > 0) $('#again').innerHTML = `<button class="go" data-sec="${Number(last.sec)}" data-name="${esc(last.name)}"><b>${clock(Number(last.sec))}</b>${esc(last.name)} 또 돌리기</button>`;
+  } catch { /* 지난 기록이 없음 */ }
+
+  // 시범: 5, 4, 3에서 불이 켜진다. 한 번만 하고, 움직임을 줄인 기기에서는 켜진 채로 둔다.
+  function demo(left) {
     $('#demo').dataset.stage = stage(left); $('#demo-led').innerHTML = led(left);
     $('#demo-say').textContent = stage(left) === 'run' ? '돌리는 중' : '지금 문 여세요';
     if (left > LEAD) setTimeout(demo, 1000, left - 1);
   }
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) demo();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) demo(5);
+  addEventListener('online', load);
   load();
 }
+
+if (typeof document !== 'undefined') { startTimer(); if ($('#ask')) startAsk(); }
