@@ -2,7 +2,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { judge, timeFor, stage, summary, clock, say, resultView, danger, slugOf, instead, led } from './app.js';
-import { checkWeek, countAnswers, pickRows, queryOf } from './update.mjs';
+import { checkWeek, countAnswers, isOurs, pickRows, queryOf } from './update.mjs';
 
 const data = JSON.parse(readFileSync('dist/data.json', 'utf8')), names = (t) => judge(t, data).map((p) => p.name);
 const html = readdirSync('dist', { recursive: true }).filter((f) => f.endsWith('index.html')).map((f) => [f, readFileSync(`dist/${f}`, 'utf8')]);
@@ -10,7 +10,7 @@ const home = html.find(([f]) => f === 'index.html')[1];
 
 test('신라면이라고만 하면 봉지, 블랙 사발, 컵을 나눠 보여 준다', () => { assert.deepEqual(judge('신라면', data).map((p) => p.verdict).slice(0, 2), ['no', 'ok']); assert.equal(summary('농심 신라면', data), 'mix'); });
 test('긴 이름을 짧은 이름으로 잘못 읽지 않는다', () => {
-  assert.deepEqual(names('신라면 더 레드'), ['신라면 더 레드']); assert.deepEqual(names('신라면 블랙'), ['신라면블랙 사발 101g']);
+  assert.deepEqual(names('신라면 더 레드'), ['신라면 더 레드 큰사발 117g', '신라면 더 레드 봉지']); assert.deepEqual(names('까르보불닭'), ['까르보 불닭볶음면 큰컵 105g', '까르보불닭 봉지']); assert.deepEqual(names('신라면 블랙'), ['신라면블랙 사발 101g']);
   assert.deepEqual(names('신라면 툼바'), ['신라면 툼바 큰사발 113g', '신라면 툼바 봉지']); assert.ok(names('햇반 컵반').every((n) => n.startsWith('햇반 컵반')));
 });
 test('AI 답변을 통째로 붙여 넣어도 추천 항목만 읽는다', () => { const got = names('자취생에게 좋은 간편식이에요!\n1. **햇반**: 기본이죠\n2. 불닭볶음면 - 매워요\n3. 처음 보는 볶음밥 (냉동)\n맛있게 드세요.'); for (const n of ['햇반 백미밥 210g', '불닭볶음면 큰컵 105g', '처음 보는 볶음밥']) assert.ok(got.includes(n), n); assert.equal(got.some((n) => /맛있게|자취생/.test(n)), false); });
@@ -37,3 +37,6 @@ test('출처, 측정 주, GenRank 링크가 있고 빈 값이나 키가 새지 �
   for (const f of ['app.js', 'data.json']) assert.doesNotMatch(readFileSync(`dist/${f}`, 'utf8'), /Bearer|serviceKey|openapi\.foodsafety/);
 });
 test('입력한 글은 태그로 실행되지 않는다', () => assert.doesNotMatch(resultView(judge('<img src=x onerror=1>', data), '700', data), /<img/));
+test('AI가 추천한 이름은 표기를 찾은 제품으로 이어진다', () => { for (const [n, v] of [['신라면 더 레드', 'mix'], ['팔도 틈새라면 빨계떡', 'no'], ['까르보불닭', 'no'], ['오뚜기 컵누들', 'check']]) assert.equal(summary(n, data), v, n); });
+test('다른 회사 제품이나 스프만 신고한 자료는 쓰지 않는다', () => { assert.equal(isOurs('007펭너구리', '팔레트 브루어리', '너구리'), false); assert.equal(isOurs('라면볶이건더기스프', '상미식품', '라면볶이'), false); assert.equal(isOurs('신라면큰사발면', '(주)농심', '신라면큰사발'), true); for (const [q, p] of Object.entries(data.packs)) for (const r of p.rows) assert.ok(isOurs(r.name, r.maker, q), r.name); });
+test('AI 답변 점 그림의 개수가 자료와 같다', () => { const d = JSON.parse(readFileSync('data.json', 'utf8')).answers; if (!d) return; const h = html.find(([f]) => f.startsWith('found'))[1]; assert.equal((h.match(/<i[ >]/g) || []).length, d.n); assert.match(h, new RegExp(`data-lit="${d.cup}"`)); });

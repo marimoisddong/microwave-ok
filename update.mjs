@@ -68,9 +68,15 @@ async function updateAnswers(data) {
 const filled = (v) => { const s = String(v ?? '').trim(); return /^(-|\.|없음|해당\s*없음|null)?$/i.test(s) ? '' : s.replace(/\s+/g, ' '); };
 
 // 이름이 꼭 맞는 것, 아직 생산하는 것, 최근에 고친 것 순서로 두고 같은 재질은 하나만 남긴다.
+// 분말스프나 후레이크처럼 완제품이 아닌 신고와, 이름만 비슷한 다른 식품은 뺀다.
+const PART = /스프|후레이크|후레이|분말|소스|시즈닝|조미유|향미유|건더기|팝콘|볶이|김치$|어묵|칼국수|다이스|pack$|혼합분|전용분|씨즈닝|별첨|양념장/i;
+// 이름이 같아도 다른 회사가 만든 음식일 수 있다. 제품을 파는 회사가 신고한 것만 쓰고, 회사를 모르면 쓰지 않는다.
+const MAKERS = [[/신라면|짜파게티|육개장|너구리|누들핏/, /농심/], [/라면볶이|오뚜기|컵누들|열라면|진라면|3분카레|순후추/, /오뚜기/], [/햇반|스팸|비비고|미역국밥|황태국밥/, /씨제이|CJ/i], [/불닭/, /삼양/], [/틈새라면/, /팔도/], [/혜자로운집밥/, /./]];
+export const isOurs = (name, maker, query) => !(PART.test(name) && !PART.test(query)) && Boolean(MAKERS.find(([q]) => q.test(query))?.[1].test(maker || ''));
+export const closeTo = (name, query) => (norm(name) === norm(query) ? 0 : norm(name).startsWith(norm(query)) ? 1 : 2);
 export function pickRows(rows, query) {
-  const hit = rows.filter((r) => norm(r.PRDLST_NM || '').includes(norm(query)));
-  const score = (r) => (norm(r.PRDLST_NM) === norm(query) ? 0 : 2) + (/^(예|Y)$/i.test(r.PRODUCTION || '') ? 1 : 0);
+  const hit = rows.filter((r) => norm(r.PRDLST_NM || '').includes(norm(query)) && isOurs(r.PRDLST_NM, r.BSSH_NM, query));
+  const score = (r) => closeTo(r.PRDLST_NM, query) * 2 + (/^(예|Y)$/i.test(r.PRODUCTION || '') ? 1 : 0);
   hit.sort((a, b) => score(a) - score(b) || String(b.LAST_UPDT_DTM).localeCompare(String(a.LAST_UPDT_DTM)));
   const withPack = hit.filter((r) => filled(r.FRMLC_MTRQLT));
   const unique = withPack.filter((r, i) => withPack.findIndex((x) => filled(x.FRMLC_MTRQLT) === filled(r.FRMLC_MTRQLT)) === i);

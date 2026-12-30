@@ -11,10 +11,17 @@
 </head>
 <body>
 <header id="demo" data-stage="open">
-  <div>
+  <div class="inside">
     <h1>전자레인지 돼요?</h1>
-    <div id="demo-led"><svg class="led" viewBox="0 0 76 36" role="img" aria-label="남은 시간 3초"><g transform="translate(0)"><path class="on" d="M3 2h14l-3 3H6z"/><path class="on" d="M18 3v14l-3-2V6z"/><path class="on" d="M18 19v14l-3-3v-9z"/><path class="on" d="M3 34h14l-3-3H6z"/><path class="on" d="M2 19v14l3-3v-9z"/><path class="on" d="M2 3v14l3-2V6z"/><path class="off" d="M4 18l2-1.5h8L16 18l-2 1.5H6z"/></g><path class="on" d="M24 10h4v4h-4zM24 23h4v4h-4z"/><g transform="translate(32)"><path class="on" d="M3 2h14l-3 3H6z"/><path class="on" d="M18 3v14l-3-2V6z"/><path class="on" d="M18 19v14l-3-3v-9z"/><path class="on" d="M3 34h14l-3-3H6z"/><path class="on" d="M2 19v14l3-3v-9z"/><path class="on" d="M2 3v14l3-2V6z"/><path class="off" d="M4 18l2-1.5h8L16 18l-2 1.5H6z"/></g><g transform="translate(54)"><path class="on" d="M3 2h14l-3 3H6z"/><path class="on" d="M18 3v14l-3-2V6z"/><path class="on" d="M18 19v14l-3-3v-9z"/><path class="on" d="M3 34h14l-3-3H6z"/><path class="off" d="M2 19v14l3-3v-9z"/><path class="off" d="M2 3v14l3-2V6z"/><path class="on" d="M4 18l2-1.5h8L16 18l-2 1.5H6z"/></g></svg></div>
-    <div class="cue"><p><b id="demo-say">지금 문 여세요</b>용기째 돌려도 되는지 보고, 삐 소리 3초 전에 알려 줘요</p><button type="button" data-sec="10" data-name="10초 연습">10초 연습</button></div>
+    <div class="read"><div id="demo-led"><!--led--></div><p><b id="demo-say">지금 문 여세요</b>용기째 돌려도 되는지 보고, 삐&nbsp;소리 3초 전에 알려 줘요</p></div>
+    <button type="button" id="replay" aria-label="문 닫고 다시 보기"><!--food--></button>
+    <button type="button" class="try" data-sec="10" data-name="10초 연습">10초 연습</button>
+  </div>
+  <div class="door" aria-hidden="true">
+    <span class="h1">전자레인지 돼요?</span>
+    <div class="read"><div id="door-led"></div><p><b>돌리는 중</b></p></div>
+    <div class="peek"><!--food--></div>
+    <span class="handle"></span>
   </div>
 </header>
 <main>
@@ -52,10 +59,12 @@
 <dialog id="timer" data-stage="ready" aria-labelledby="say">
   <p id="what"></p>
   <div id="led"></div>
+  <div class="bar-done"></div>
+  <div id="plate"></div>
   <p id="say" aria-live="assertive"></p>
   <div id="adjust"><button type="button" data-by="-10">10초 빼기</button><button type="button" data-by="10">10초 더하기</button></div>
   <button type="button" id="start">같이 시작</button>
-  <p class="beep">문을 열 때도 소리가 나는 기종이 있어요. 낮에 한 번 연습해 보세요.</p>
+  <p class="beep" id="tip">문을 열 때도 소리가 나는 기종이 있어요. 낮에 한 번 연습해 보세요.</p>
   <button type="button" id="close">닫기</button>
 </dialog>
 <script type="module" src="app.js"></script>
