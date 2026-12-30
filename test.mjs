@@ -1,15 +1,15 @@
 // 실행: node build.mjs && node --test test.mjs
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { judge, timeFor, stage, summary, clock, say, resultView, danger, slugOf, instead, led, card, riseView, tileView, warnList, byHand, rankOf, brandView, cardsOf } from './app.js';
-import { checkWeek, countAnswers, countNames, isOurs, pickRows, queryOf } from './update.mjs';
+import { judge, timeFor, stage, summary, brandSplit, brandOfName, placeOf, clock, say, resultView, danger, slugOf, instead, led, card, riseView, tileView, warnList, byHand, rankOf, brandView, cardsOf } from './app.js';
+import { checkWeek, countAnswers, countNames, countQuestion, isOurs, pickRows, queryOf } from './update.mjs';
 import { beepCounter, toneOf } from './ear.js';
 
 const data = JSON.parse(readFileSync('dist/data.json', 'utf8')), names = (t) => judge(t, data).map((p) => p.name);
 const html = readdirSync('dist', { recursive: true }).filter((f) => f.endsWith('index.html')).map((f) => [f, readFileSync(`dist/${f}`, 'utf8')]);
 const home = html.find(([f]) => f === 'index.html')[1];
 
-test('신라면이라고만 하면 봉지, 컵, 큰사발을 나누고 블랙은 대신 돌릴 것으로만 권한다', () => { const got = judge('신라면', data); assert.ok(got.length >= 3); assert.ok(!got.some((p) => /블랙/.test(p.name))); assert.match(instead('1000', data, got)[0].name, /신라면/); assert.equal(rankOf(judge('신라면블랙', data)[0], data), undefined); assert.equal(summary('농심 신라면', data), 'no'); });
+test('신라면이라고만 하면 봉지, 컵, 큰사발을 나누고 블랙은 대신 돌릴 것으로만 권한다', () => { const got = judge('신라면', data); assert.ok(got.length >= 3); assert.ok(!got.some((p) => /블랙/.test(p.name))); assert.match(instead('1000', data, got)[0].name, /신라면/); assert.equal(rankOf(judge('신라면블랙', data)[0], data), undefined); assert.equal(summary('농심 신라면', data), 'mix'); });
 test('긴 이름을 짧은 이름으로 잘못 읽지 않는다', () => {
   assert.deepEqual(names('신라면 더 레드'), ['신라면 더 레드 큰사발 117g', '신라면 더 레드 봉지']); assert.deepEqual(names('까르보불닭'), ['까르보 불닭볶음면 큰컵 105g', '까르보불닭 봉지']); assert.deepEqual(names('신라면 블랙'), ['신라면블랙 사발 101g']);
   assert.deepEqual(names('신라면 툼바'), ['신라면 툼바 큰사발 113g', '신라면 툼바 봉지']); assert.ok(names('햇반 컵반').every((n) => n.startsWith('햇반 컵반')));
@@ -53,7 +53,7 @@ test('삐 소리는 한 번으로 세고, 웅 소리와 말소리는 넘긴다',
 test('이름마다 AI 답변 수를 세고, 더 레드나 까르보를 다른 제품으로 세지 않는다', () => {
   const r = (rank, name) => ({ rank, name, slug: name }), got = countNames(['신라면 더 레드가 매워요. 신라면 더 레드 추천', '까르보불닭볶음면은 전자레인지용 용기', '신라면과 햇반', '불닭볶음면'], { ...data, ranks: [r(1, '농심 신라면'), r(2, '불닭볶음면'), r(3, '신라면 더 레드'), r(4, '까르보불닭'), r(5, '햇반')] });
   assert.deepEqual(got.names, { '농심 신라면': { n: 1, cup: 0 }, 불닭볶음면: { n: 1, cup: 0 }, '신라면 더 레드': { n: 1, cup: 0 }, 까르보불닭: { n: 1, cup: 1 }, 햇반: { n: 1, cup: 0 } });
-  assert.deepEqual(got.warn, { n: 3, cup: 1 });
+  assert.deepEqual(got.warn, { n: 2, cup: 1, names: ['불닭볶음면', '까르보불닭'] });
 });
 test('판정 카드마다 근거와 GenRank 원본이 붙고, 빈 재질 자료는 싣지 않는다', () => { const html = card(judge('까르보불닭', data)[0], '700', data); assert.match(html, /costco/); assert.match(html, /AI 추천 \d+위.*genrank\.com/); assert.ok(Object.values(data.packs).every((p) => p.rows.length)); });
 test('지난주보다 많이 오른 순서로 셋까지만 보여 준다', () => { const r = (rank, name, prev, company) => ({ rank, name, prev, company, slug: name }); const html = riseView({ ...data, ranks: [r(1, '햇반', 2), r(2, '신라면', 30), r(3, '짜파게티', 1), r(4, 'CU', 90, true), r(5, '오뚜기밥', 11), r(6, '진라면', 9)] }); assert.deepEqual([...html.matchAll(/<b>\+(\d+)<\/b>/g)].map((m) => m[1]), ['28', '6', '3']); assert.equal(riseView({ ...data, ranks: [r(1, '햇반', 1)] }).includes('<h2>'), false); });
@@ -65,4 +65,36 @@ test('같은 신라면도 용기에 따라 갈리고, 봉지는 컵 판정에 �
   const [ok, no] = brandView(judge('신라면', data), data).split('class="no"'); for (const n of ['블랙', '더 레드', '제페토', '툼바']) assert.ok(ok.includes(n), n); for (const n of ['큰사발면', '건면사발', '신라면 컵']) assert.ok(no.includes(n), n); assert.ok(!/봉지<\/a>/.test(ok + no));
   const html = cardsOf(judge('신라면', data), '700', data); assert.ok(!html.split('봉지로 샀다면')[0].includes('신라면 봉지')); assert.ok(html.includes('봉지로 샀다면'));
   assert.ok(!instead('1000', data, judge('신라면', data)).some((p) => p.limited));
+});
+
+// ---------- v4 ----------
+const mark = (h) => h.match(/class="mark (\w+)"/)?.[1];
+test('브랜드 상자와 순위 줄이 같은 판정을 쓴다: 1위 신라면은 용기마다 달라요', () => {
+  assert.match(home, /class="split"><h2>같은 <a [^>]+>신라면<\/a>인데 \d+개는 되고 \d+개는 안 돼요/);
+  for (const r of data.ranks.filter((x) => !x.company)) { const b = brandOfName(r.name, data), s = b && brandSplit(b, data); if (s?.ok.length && s.no.length) assert.equal(summary(r.name, data), 'mix', r.name); }
+  const row = home.split('<ol class="ranks">')[1].split('</li>')[0]; assert.match(row, /농심 신라면/); assert.equal(mark(row), 'mix');
+  assert.equal(summary('신라면 더 레드', data), 'ok'); assert.ok(!warnList(data).some((x) => x.name === '농심 신라면'));
+});
+test('판정 결과 JSON이 화면 판정과 같다', () => {
+  const j = JSON.parse(readFileSync('dist/api/verdicts.json', 'utf8'));
+  assert.equal(j.products.length, data.products.length); assert.equal(j.week, data.week);
+  for (const p of j.products) { assert.equal(mark(readFileSync(`dist/p/${slugOf(p.name)}/index.html`, 'utf8').split('<header')[1]), p.verdict, p.name); for (const k of ['name', 'container', 'verdict', 'time', 'source', 'checked', 'page']) assert.ok(k in p, k); if (p.source?.url) assert.match(p.source.url, /^https:/); }
+  for (const n of j.names) { assert.equal(mark(readFileSync(`dist/p/${slugOf(n.name)}/index.html`, 'utf8').split('<header')[1]), n.verdict, n.name); const row = home.split(`data-pick="${n.name}"`)[1]; if (row) assert.equal(mark(row.split('</li>')[0]), n.verdict, n.name); }
+});
+test('순위 번호는 건너뛰지 않고, 용기 0개 문구는 위에 한 번만 나온다', () => {
+  const nums = [...home.split('<ol class="ranks">')[1].split('</ol>')[0].matchAll(/<li><b>(.*?)<\/b>/g)].map((m) => m[1]);
+  assert.deepEqual(nums, nums.map((_, i) => String(i + 1)));
+  assert.equal(placeOf('x', { ranks: [{ rank: 1, name: 'a' }, { rank: 2, name: 'b', company: true }, { rank: 3, name: 'x' }] }), '2');
+  assert.equal(placeOf('b', { ranks: [{ rank: 1, name: 'a' }, { rank: 1, name: 'b' }] }), '공동 1');
+  assert.ok((home.match(/용기를 말한 답변은 0개/g) || []).length <= 1);
+  for (const [f, h] of html) if (/(^|\/)no\//.test(f) || f === 'index.html') { assert.match(h, /조사 범위: GenRank 간편식 질문 8개에 AI가 한 답변 \d+개/, f); assert.equal((h.match(/genrank\.com\/ko-kr\/q\//g) || []).length >= 8, true, f); }
+});
+test('브랜드마다 페이지가 있고 sitemap에 들어간다', () => {
+  const map = readFileSync('dist/sitemap.xml', 'utf8');
+  for (const b of Object.keys(data.brands)) { assert.ok(existsSync(`dist/b/${slugOf(b)}/index.html`), b); assert.ok(map.includes(`/b/${encodeURIComponent(slugOf(b))}/`), b); }
+  for (const f of readdirSync('dist', { recursive: true }).filter((x) => /^q\//.test(x) && x.endsWith('index.html'))) assert.ok(map.includes(f.replace(/index\.html$/, '').split('/').map(encodeURIComponent).join('/')), f);
+});
+test('질문마다 답변 수와 많이 나온 이름을 센다', () => {
+  const r = (rank, name) => ({ rank, name, slug: name }), got = countQuestion(['햇반 전자레인지 2분', '불닭볶음면 맛있어요', '햇반과 불닭볶음면'], { ...data, ranks: [r(1, '햇반'), r(2, '불닭볶음면'), r(3, '짜파게티')] }, '질문');
+  assert.deepEqual(got, { title: '질문', n: 3, wave: 1, watt: 0, cup: 0, names: { 햇반: 2, 불닭볶음면: 2 } });
 });

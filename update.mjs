@@ -10,7 +10,7 @@ const GENRANK_BASE = process.env.GENRANK_BASE_URL || 'https://www.genrank.com/ap
 const FOOD_BASES = process.env.FOODSAFETY_BASE ? [process.env.FOODSAFETY_BASE] : ['https://openapi.foodsafetykorea.go.kr', 'http://openapi.foodsafetykorea.go.kr'];
 const FAST = Boolean(process.env.GENRANK_BASE_URL);
 const CATEGORY = 'products-food-instant';
-const QUESTIONS = ['food-instant-best-convenience-store-food', 'food-instant-best-spicy-ramen', 'food-instant-best-diet-meal', 'instant-meals-offer-value-money-ko', 'instant-noodles-ready-meals-ko', 'food-instant-transactional-solo-meal', 'food-instant-best-instant-rice', 'food-instant-best-frozen-meal-3'];
+export const QUESTIONS = ['food-instant-best-convenience-store-food', 'food-instant-best-spicy-ramen', 'food-instant-best-diet-meal', 'instant-meals-offer-value-money-ko', 'instant-noodles-ready-meals-ko', 'food-instant-transactional-solo-meal', 'food-instant-best-instant-rice', 'food-instant-best-frozen-meal-3'];
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, FAST ? 0 : ms));
 const read = async (file) => JSON.parse(await readFile(file, 'utf8'));
@@ -63,7 +63,13 @@ export function countNames(texts, data) {
     return [short(name), ...same.map(short).filter((k) => !ranked.has(k))];
   };
   const said = (name) => { const keys = keysOf(name); return (f) => keys.some((k) => f.has(k)); }, bad = names.filter((n) => summary(n, data) === 'no').map(said);
-  return { names: Object.fromEntries(names.map((n) => [n, count(said(n))])), warn: count((f) => bad.some((test) => test(f))) };
+  return { names: Object.fromEntries(names.map((n) => [n, count(said(n))])), warn: { ...count((f) => bad.some((test) => test(f))), names: names.filter((n) => summary(n, data) === 'no') } };
+}
+
+// 질문 하나의 답변 수와, 그 답변에 많이 나온 순위 이름 다섯 개
+export function countQuestion(texts, data, title = null) {
+  const { names } = countNames(texts, data), top = Object.entries(names).filter(([, c]) => c.n).sort((a, b) => b[1].n - a[1].n).slice(0, 5);
+  return { title, ...countAnswers(texts), names: Object.fromEntries(top.map(([n, c]) => [n, c.n])) };
 }
 
 async function updateRanks(data) {
@@ -76,15 +82,17 @@ async function updateRanks(data) {
 }
 
 async function updateAnswers(data, labels) {
-  const texts = [];
+  const texts = [], byQuestion = {}, all = { ...data, ...labels, ranks: data.ranks.map((r) => ({ ...r, company: labels.companies.includes(r.name) })) };
   for (const q of QUESTIONS) {
     const d = await genrank(`/questions/${q}/results?language=ko`);
     if (d.week_start && d.week_start !== data.week) throw new Error(`${q}: 측정 주가 달라요`);
-    texts.push(...(d.responses || []).map((r) => r.response_text).filter(Boolean));
+    const mine = (d.responses || []).map((r) => r.response_text).filter(Boolean);
+    texts.push(...mine);
+    byQuestion[q] = countQuestion(mine, all, [d.title, d.question?.title, d.question?.text, d.question].find((x) => typeof x === 'string') || null);
     await sleep(6500); // 1분에 10번까지
   }
   if (!texts.length) throw new Error('AI 답변이 비어 있어요');
-  data.answers = { week: data.week, questions: QUESTIONS.length, ...countAnswers(texts), ...countNames(texts, { ...data, ...labels, ranks: data.ranks.map((r) => ({ ...r, company: labels.companies.includes(r.name) })) }) };
+  data.answers = { week: data.week, questions: QUESTIONS.length, ...countAnswers(texts), ...countNames(texts, all), byQuestion };
   return `AI 답변 ${texts.length}개를 셌어요`;
 }
 

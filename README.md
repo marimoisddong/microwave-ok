@@ -44,6 +44,9 @@ GENRANK_API_KEY=... FOODSAFETY_KEY=... node update.mjs   # 자료 새로 받기
 | [`/ok/`](https://marimoisddong.github.io/microwave-ok/ok/) | 기다릴 시간으로 고르는 시간표 |
 | [`/found/`](https://marimoisddong.github.io/microwave-ok/found/) | AI 답변 48개에서 찾은 사실 |
 | [`/p/까르보불닭/`](https://marimoisddong.github.io/microwave-ok/p/%EA%B9%8C%EB%A5%B4%EB%B3%B4%EB%B6%88%EB%8B%AD/) 등 | 순위에 오른 이름과 제품마다 한 페이지, `build.mjs`가 매주 새로 만듦 |
+| [`/b/신라면/`](https://marimoisddong.github.io/microwave-ok/b/%EC%8B%A0%EB%9D%BC%EB%A9%B4/), `/b/짜파게티/` | 같은 브랜드인데 용기마다 갈리는 판정 |
+| `/q/{질문}/` | GenRank 질문마다 AI 답변 수와 용기를 말한 답변 수 (자료 갱신 때 질문별로 센 뒤부터 생김) |
+| [`/api/verdicts.json`](https://marimoisddong.github.io/microwave-ok/api/verdicts.json) | 화면과 같은 판정 결과: 제품명, 용기, 판정, 조리 시간, 근거 링크, 확인 날짜 |
 
 ## 호출하는 API
 
@@ -78,6 +81,9 @@ GENRANK_API_KEY=... FOODSAFETY_KEY=... node update.mjs   # 자료 새로 받기
 3. **돌리지 마세요**: 컵이나 사발에 '조리불가' 표시가 있거나 끓는 물 조리법만 적힌 것, 표기를 못 찾았고 신고된 재질이 모두 PS인 것.
    봉지라면은 봉지째는 모두 안 되므로 "그릇에 옮겨요"로 따로 적고, 컵과 사발 판정에 섞지 않습니다.
 4. **포장 확인**: 표기를 찾지 못한 것. 재질만 보고 "돼요"라고 하지 않습니다.
+5. **용기마다 달라요**: "신라면"처럼 브랜드 전체를 부르는 이름인데 그 브랜드의 컵과 사발이 되는 것과 안 되는 것으로 갈리면, 첫 화면 브랜드 상자와 같은 자료로 이렇게 적습니다.
+
+순위 번호는 회사와 편의점 이름을 빼고 다시 매깁니다. GenRank 원본 순위는 줄마다 링크와 함께 적습니다.
 
 화면에서는 **조리법 근거**(제조사 표기)와 **업체가 신고한 포장재질**(식품안전나라)을 따로 적습니다. 신고 재질은 손에 든 용기와 다를 수 있어서 경고로만 씁니다.
 
