@@ -156,5 +156,12 @@ async function start() {
   $('#close').addEventListener('click', () => dialog.close());
   document.addEventListener('visibilitychange', () => { if (!document.hidden && dialog.dataset.stage === 'run' && dialog.open) keepOn(); });
   addEventListener('online', load);
+  // 첫 화면 시범: 5, 4, 3에서 불이 켜진다. 한 번만 하고, 움직임을 줄인 기기에서는 켜진 채로 둔다.
+  function demo(left = 5) {
+    $('#demo').dataset.stage = stage(left); $('#demo-led').innerHTML = led(left);
+    $('#demo-say').textContent = stage(left) === 'run' ? '돌리는 중' : '지금 문 여세요';
+    if (left > LEAD) setTimeout(demo, 1000, left - 1);
+  }
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) demo();
   load();
 }
