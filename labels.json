@@ -19,7 +19,11 @@
   "신라면 건면": ["농심 신라면 건면", "신라면 건면"],
   "까르보불닭": ["까르보불닭", "까르보불닭볶음면"],
   "틈새라면": ["팔도 틈새라면 빨계떡", "틈새라면 빨계떡", "틈새라면"],
-  "컵누들": ["오뚜기 컵누들", "오뚜기 컵누들 매콤한맛", "컵누들"]
+  "컵누들": ["오뚜기 컵누들", "오뚜기 컵누들 매콤한맛", "컵누들", "컵누들 열라면"],
+  "너구리": ["너구리", "농심 너구리"],
+  "열라면": ["오뚜기 열라면", "열라면"],
+  "누들핏": ["농심 누들핏 시리즈", "누들핏"],
+  "생면식감": ["풀무원 생면식감 순한맛", "생면식감"]
  },
  "companies": ["CJ제일제당", "GS25", "노브랜드", "CU", "하림", "하림 (식품 기업)", "세븐일레븐", "오뚜기", "CJ 고메", "사세", "풀무원", "쿠팡 곰곰", "비비고", "쉐푸드", "동원F&B", "이마트24", "농심", "삼양식품", "팔도", "CJ", "오프라이스"],
  "products": [
@@ -57,7 +61,7 @@
   {"id": "ottogi-m", "family": "오뚜기밥", "name": "오뚜기밥 고시히카리 210g", "verdict": "ok", "query": "오뚜기밥고시히카리", "time": {"700": 150}, "text": "점선까지만 포장을 벗겨요.", "src": {"name": "코스트코 상품 표기", "url": "https://www.costco.co.kr/Foods/p/614343"}},
   {"id": "ottogi-l", "family": "오뚜기밥", "name": "오뚜기밥 큰밥 300g", "verdict": "ok", "query": "오뚜기밥큰밥", "time": {"700": 210}, "text": "점선까지만 포장을 벗겨요.", "src": {"name": "코스트코 상품 표기", "url": "https://www.costco.co.kr/Foods/p/630947"}},
   {"id": "ottogi-cup", "family": "오뚜기 컵밥", "name": "오뚜기 컵밥 얼큰순후추돼지국밥 311.5g", "verdict": "ok", "query": "순후추돼지국밥", "time": {"700": 120}, "text": "소스, 밥 순서로 컵에 넣고 오뚜기밥 용기로 덮어요.", "src": {"name": "컬리 상품 표기", "url": "https://www.kurly.com/goods/1001450997"}},
-  {"id": "curry", "family": "3분 카레", "name": "오뚜기 3분 카레 약간매운맛 200g", "verdict": "move", "alias": ["3분 카레", "3분카레"], "query": "3분카레약간매운맛", "time": {"700": 120, "1000": 60}, "text": "밥 위에 붓고 덮개나 랩을 씌워 돌려요. 뜨거운 밥 기준이에요.", "src": {"name": "다이소몰 상품 표기", "url": "https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=104529031"}},
+  {"id": "curry", "family": "3분 카레", "name": "오뚜기 3분 카레 약간매운맛 200g", "verdict": "move", "alias": ["3분 카레", "3분카레"], "query": "3분카레약간매운맛", "time": {"700": 120, "1000": 60}, "text": "밥 위에 붓고 덮개나 랩을 씌워 돌려요. 봉지째 돌리라고 적힌 제품도 있으니 봉지 뒷면을 먼저 보세요.", "src": {"name": "다이소몰 상품 표기", "url": "https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=104529031"}},
   {"id": "seolleongtang", "family": "설렁탕", "name": "비비고 설렁탕 500g", "verdict": "move", "alias": ["비비고 설렁탕"], "query": "비비고설렁탕", "time": {"700": 270}, "text": "전자레인지용 그릇에 붓고 랩을 씌워 돌려요.", "src": {"name": "컬리 상품 표기", "url": "https://www.kurly.com/goods/1001362207"}},
   {"id": "hanchon", "family": "한촌설렁탕", "name": "한촌설렁탕 설렁탕집 설렁탕", "verdict": "move", "query": "한촌설렁탕", "text": "전자레인지용 그릇에 5분쯤 데우라고 해요. 몇 W인지는 표기에 없어요.", "src": {"name": "윙잇 상품 표기", "url": "https://www.wingeat.com/item/hanchonsullungtang"}},
   {"id": "mandu-steam", "family": "비비고 왕교자", "name": "비비고 찐 왕교자 175g", "verdict": "ok", "alias": ["찐 왕교자"], "query": "찐왕교자", "time": {"1000": 150}, "text": "1번 선을 뜯어 물을 조금 넣고 다시 잠근 뒤 봉지째 돌려요.", "src": {"name": "헤럴드경제 보도", "url": "https://biz.heraldcorp.com/article/2049148"}},
@@ -65,6 +69,14 @@
   {"id": "hanwoomul", "family": "한우물 구운주먹밥", "name": "한우물 구운주먹밥 100g", "verdict": "ok", "alias": ["구운주먹밥", "구운 주먹밥"], "query": "참치김치구운주먹밥", "time": {"700": 150, "1000": 120}, "text": "얼린 채로 속포장 끝을 조금 뜯고 한 개만 돌릴 때 시간이에요.", "src": {"name": "코스트코 상품 표기", "url": "https://www.costco.co.kr/Foods/Frozen-Foods/Fried-Rice/Hanwoomul-Riceball-Mix-100gx30/p/636448"}},
   {"id": "pulmuone-rice", "family": "풀무원 구운주먹밥", "name": "풀무원 구운주먹밥 100g", "verdict": "ok", "alias": ["풀무원 구운주먹밥"], "query": "풀무원구운주먹밥", "time": {"700": 120, "1000": 100}, "text": "얼린 채로 낱개 포장 끝을 조금 뜯고 한 개만 돌릴 때 시간이에요.", "src": {"name": "컬리 상품 표기", "url": "https://www.kurly.com/goods/1000179732"}},
   {"id": "odeundeun", "family": "오든든 구운주먹밥", "name": "오든든 구운주먹밥 100g", "verdict": "ok", "query": "오든든구운주먹밥", "time": {"700": 150, "1000": 120}, "text": "얼린 채로 낱개 포장 끝을 조금 뜯고 한 개만 돌릴 때 시간이에요.", "src": {"name": "컬리 상품 표기", "url": "https://www.kurly.com/goods/5093481"}},
-  {"id": "onthego", "family": "온더고 덮밥", "name": "온더고 제육김치덮밥 290g", "verdict": "ok", "alias": ["온더고"], "query": "제육김치덮밥", "time": {"700": 300, "1000": 270}, "text": "종이상자만 벗기고 비닐은 뜯지 않은 채 얼린 상태로 돌려요.", "src": {"name": "아워홈몰 공식 표기", "url": "https://mall.ourhome.co.kr/mall/product/detail.do?goods_id=S000000002429"}}
+  {"id": "onthego", "family": "온더고 덮밥", "name": "온더고 제육김치덮밥 290g", "verdict": "ok", "alias": ["온더고"], "query": "제육김치덮밥", "time": {"700": 300, "1000": 270}, "text": "종이상자만 벗기고 비닐은 뜯지 않은 채 얼린 상태로 돌려요.", "src": {"name": "아워홈몰 공식 표기", "url": "https://mall.ourhome.co.kr/mall/product/detail.do?goods_id=S000000002429"}},
+  {"id": "neoguri-big", "family": "너구리", "name": "너구리 큰사발", "verdict": "no", "alias": ["너구리 큰사발"], "query": "너구리큰사발", "text": "제조사 조리법에 끓는 물만 있어요. 끓는 물 400ml를 붓고 4분 기다려요.", "src": {"name": "농심 너구리 공식 페이지", "url": "https://brand.nongshim.com/neoguri/product/index"}},
+  {"id": "neoguri-cup", "family": "너구리", "name": "너구리컵", "verdict": "no", "alias": ["너구리컵"], "query": "너구리컵", "text": "제조사 조리법에 끓는 물만 있어요. 끓는 물을 붓고 3분 기다려요.", "src": {"name": "농심 너구리 공식 페이지", "url": "https://brand.nongshim.com/neoguri/product/index"}},
+  {"id": "neoguri-bag", "family": "너구리", "name": "너구리 봉지", "verdict": "no", "text": "봉지째 돌리면 안 돼요. 포장을 벗기고 전자레인지용 그릇에 옮겨야 해요.", "src": {"name": "식약처 안내 보도", "url": "https://www.fnnews.com/news/201905290929587661"}},
+  {"id": "yeul-cup", "family": "열라면", "name": "오뚜기 열라면 용기 105g", "verdict": "no", "query": "열라면용기", "text": "상품 표기에 끓는 물 조리법만 있어요. 끓는 물을 붓고 4분 기다려요.", "src": {"name": "코스트코 상품 표기", "url": "https://www.costco.co.kr/Foods/Processed-Food/PastaNoodles/Ottogi-Yeol-Ramen-Bowl-105g-x-12/p/687114"}},
+  {"id": "yeul-bag", "family": "열라면", "name": "열라면 봉지", "verdict": "no", "text": "봉지째 돌리면 안 돼요. 포장을 벗기고 전자레인지용 그릇에 옮겨야 해요.", "src": {"name": "식약처 안내 보도", "url": "https://www.fnnews.com/news/201905290929587661"}},
+  {"id": "noodlefit", "family": "누들핏", "name": "농심 누들핏 사발면맛", "verdict": "no", "query": "누들핏", "text": "제조사 조리법에 끓는 물만 있어요. 끓는 물 180ml를 붓고 3분 기다려요.", "src": {"name": "농심 누들핏 공식 페이지", "url": "https://brand.nongshim.com/noodlefit/main/index"}},
+  {"id": "raw-bag", "family": "생면식감", "name": "풀무원 생면식감 봉지", "verdict": "no", "text": "봉지째 돌리면 안 돼요. 포장을 벗기고 전자레인지용 그릇에 옮겨야 해요.", "src": {"name": "식약처 안내 보도", "url": "https://www.fnnews.com/news/201905290929587661"}},
+  {"id": "meatball", "family": "3분 미트볼", "name": "오뚜기 3분 미트볼 150g", "verdict": "move", "alias": ["3분 미트볼"], "query": "3분미트볼", "time": {"700": 60}, "text": "전자레인지용 그릇에 붓고 랩을 씌워 돌려요.", "src": {"name": "미트볼 상품 표기", "url": "https://www.sayweee.com/ko/product/Ottogi-Meatball/2037667"}}
  ]
 }

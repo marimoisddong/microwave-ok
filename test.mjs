@@ -1,8 +1,9 @@
 // 실행: node build.mjs && node --test test.mjs
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { judge, timeFor, stage, summary, clock, say, resultView, danger, slugOf, instead, led } from './app.js';
-import { checkWeek, countAnswers, isOurs, pickRows, queryOf } from './update.mjs';
+import { judge, timeFor, stage, summary, clock, say, resultView, danger, slugOf, instead, led, card, riseView } from './app.js';
+import { checkWeek, countAnswers, countNames, isOurs, pickRows, queryOf } from './update.mjs';
+import { beepCounter, toneOf } from './ear.js';
 
 const data = JSON.parse(readFileSync('dist/data.json', 'utf8')), names = (t) => judge(t, data).map((p) => p.name);
 const html = readdirSync('dist', { recursive: true }).filter((f) => f.endsWith('index.html')).map((f) => [f, readFileSync(`dist/${f}`, 'utf8')]);
@@ -40,3 +41,15 @@ test('입력한 글은 태그로 실행되지 않는다', () => assert.doesNotMa
 test('AI가 추천한 이름은 표기를 찾은 제품으로 이어진다', () => { for (const [n, v] of [['신라면 더 레드', 'mix'], ['팔도 틈새라면 빨계떡', 'no'], ['까르보불닭', 'no'], ['오뚜기 컵누들', 'check']]) assert.equal(summary(n, data), v, n); });
 test('다른 회사 제품이나 스프만 신고한 자료는 쓰지 않는다', () => { assert.equal(isOurs('007펭너구리', '팔레트 브루어리', '너구리'), false); assert.equal(isOurs('라면볶이건더기스프', '상미식품', '라면볶이'), false); assert.equal(isOurs('신라면큰사발면', '(주)농심', '신라면큰사발'), true); for (const [q, p] of Object.entries(data.packs)) for (const r of p.rows) assert.ok(isOurs(r.name, r.maker, q), r.name); });
 test('AI 답변 점 그림의 개수가 자료와 같다', () => { const d = JSON.parse(readFileSync('data.json', 'utf8')).answers; if (!d) return; const h = html.find(([f]) => f.startsWith('found'))[1]; assert.equal((h.match(/<i[ >]/g) || []).length, d.n); assert.match(h, new RegExp(`data-lit="${d.cup}"`)); });
+test('삐 소리는 한 번으로 세고, 웅 소리와 말소리는 넘긴다', () => {
+  const hz = 23.4, sound = (peaks, floor = -90) => Float32Array.from({ length: 1024 }, (_, i) => floor + (i * 7 % 5) + peaks.reduce((s, [f, up]) => Math.max(s, up - Math.abs(i * hz - f) / 3), 0));
+  assert.ok(Math.abs(toneOf(sound([[2000, 50]]), hz) - 2000) < 40);
+  assert.equal(toneOf(sound([[120, 60]]), hz), 0); assert.equal(toneOf(sound([]), hz), 0);
+  assert.equal(toneOf(sound([[1000, 46], [1200, 50], [1400, 47], [1600, 44]]), hz), 0, '목소리');
+  let n = 0; const hear = beepCounter(() => { n++; });
+  for (const t of [2000, 2000, 2000, 2000, 2000, 2000, 0, 0]) hear(t); assert.equal(n, 1);
+  for (const t of [1500, 1620, 1740, 1860, 1980, 2100, 0]) hear(t); assert.equal(n, 1);
+});
+test('이름마다 AI 답변 수를 센다', () => { assert.deepEqual(countNames(['신라면은 전자레인지용 용기', '햇반 추천', '신라면 추천'], ['농심 신라면', '햇반']), { '농심 신라면': { n: 2, cup: 1 }, 햇반: { n: 1, cup: 0 } }); });
+test('판정 카드마다 근거와 GenRank 원본이 붙고, 빈 재질 자료는 싣지 않는다', () => { const html = card(judge('까르보불닭', data)[0], '700', data); assert.match(html, /costco/); assert.match(html, /AI 추천 \d+위.*genrank\.com/); assert.ok(Object.values(data.packs).every((p) => p.rows.length)); });
+test('지난주보다 많이 오른 순서로 셋까지만 보여 준다', () => { const r = (rank, name, prev, company) => ({ rank, name, prev, company, slug: name }); const html = riseView({ ...data, ranks: [r(1, '햇반', 2), r(2, '신라면', 30), r(3, '짜파게티', 1), r(4, 'CU', 90, true), r(5, '오뚜기밥', 11), r(6, '진라면', 9)] }); assert.deepEqual([...html.matchAll(/<b>\+(\d+)<\/b>/g)].map((m) => m[1]), ['28', '6', '3']); assert.equal(riseView({ ...data, ranks: [r(1, '햇반', 1)] }).includes('<h2>'), false); });

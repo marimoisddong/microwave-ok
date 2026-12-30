@@ -42,6 +42,12 @@ export const countAnswers = (texts) => ({
   cup: texts.filter((t) => /전자\s*레인지\s*(전용|용|가능|겸용|불가|금지)|용기\s*재질|폴리프로필렌|폴리스티렌/.test(t)).length,
 });
 
+// 순위에 오른 이름마다, 그 이름이 나온 답변 수와 그중 용기를 말한 답변 수
+export const countNames = (texts, names) => Object.fromEntries(names.map((name) => {
+  const hit = texts.filter((t) => norm(t).includes(norm(queryOf(name))));
+  return [name, { n: hit.length, cup: countAnswers(hit).cup }];
+}));
+
 async function updateRanks(data) {
   const d = await genrank(`/categories/${CATEGORY}/rankings?language=ko&limit=50`);
   if (!d.rankings?.length) throw new Error('GenRank 순위가 비어 있어요');
@@ -60,7 +66,7 @@ async function updateAnswers(data) {
     await sleep(6500); // 1분에 10번까지
   }
   if (!texts.length) throw new Error('AI 답변이 비어 있어요');
-  data.answers = { week: data.week, questions: QUESTIONS.length, ...countAnswers(texts) };
+  data.answers = { week: data.week, questions: QUESTIONS.length, ...countAnswers(texts), by: countNames(texts, data.ranks.map((r) => r.name)) };
   return `AI 답변 ${texts.length}개를 셌어요`;
 }
 

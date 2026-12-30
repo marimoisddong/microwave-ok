@@ -1,10 +1,10 @@
 # 전자레인지 돼요?
 
-새벽 1시, AI가 추천한 간편식을 **그 용기 그대로 돌려도 되는지** 확인하고, **삐 소리가 나기 3초 전에 폰이 먼저** 알려 주는 웹 서비스입니다. AI는 "신라면"이라고만 말하지만 봉지인지, 컵인지에 따라 답이 다릅니다.
+새벽 1시, AI가 추천한 간편식을 **그 용기 그대로 돌려도 되는지** 확인하고, **삐 소리가 나기 3초 전에 폰이 먼저** 알려 주는 웹 서비스입니다. 폰이 전자레인지 버튼 소리를 직접 듣고 같이 세기 시작하고, 끝에 삐 소리가 안 났는지도 듣습니다. AI는 "신라면"이라고만 말하지만 봉지인지, 컵인지에 따라 답이 다릅니다.
 
 https://marimoisddong.github.io/microwave-ok/
 
-| 첫 화면: 3초 전에 문이 열린다 | 용기마다 다른 판정 | 돌리는 중 |
+| 첫 화면: 3초 전에 문이 열린다 | 용기마다 다른 판정 | 버튼 소리를 듣고 같이 세는 중 |
 |---|---|---|
 | ![첫 화면](docs/home.png) | ![판정 결과](docs/result.png) | ![돌리는 중](docs/run.png) |
 
@@ -25,12 +25,31 @@ GENRANK_API_KEY=... FOODSAFETY_KEY=... node update.mjs   # 자료 새로 받기
 
 키는 환경 변수와 GitHub Secrets로만 받습니다. 저장소와 화면에는 없습니다.
 
+## 소리를 듣는 방법
+
+`ear.js`가 마이크 소리를 0.02초마다 나눠 보고, 1~5kHz에서 한 음만 26dB 넘게 솟아 70ms 이상 이어지면 '삐'로 셉니다. 여러 음이 나란히 솟는 목소리와 웅 하는 소리는 넘깁니다.
+
+1. 시간을 맞추느라 여러 번 누르면 마지막 소리부터 다시 셉니다.
+2. 3초 전에 화면이 번쩍입니다. 듣는 동안에는 진동을 끕니다.
+3. 끝난 뒤 2.5초까지 삐 소리가 없으면 "안 났어요"로 기록합니다.
+
+소리는 폰 안에서만 살피고 녹음하거나 보내지 않습니다. 마이크를 막아도 "직접 같이 시작"으로 똑같이 쓸 수 있습니다. 기종마다 소리가 달라서 낮에 10초 연습을 권합니다.
+
+## 페이지
+
+| 주소 | 내용 |
+|---|---|
+| [`/`](https://marimoisddong.github.io/microwave-ok/) | 판정, 이번 주 순위, 3초 전 알림 |
+| [`/ok/`](https://marimoisddong.github.io/microwave-ok/ok/) | 기다릴 시간으로 고르는 시간표 |
+| [`/found/`](https://marimoisddong.github.io/microwave-ok/found/) | AI 답변 48개에서 찾은 사실 |
+| [`/p/까르보불닭/`](https://marimoisddong.github.io/microwave-ok/p/%EA%B9%8C%EB%A5%B4%EB%B3%B4%EB%B6%88%EB%8B%AD/) 등 | 순위에 오른 이름과 제품마다 한 페이지, `build.mjs`가 매주 새로 만듦 |
+
 ## 호출하는 API
 
 | API | 쓰는 곳 |
 |---|---|
 | GenRank `GET /api/v2/categories/products-food-instant/rankings?language=ko&limit=50` | 이번 주 추천 순위, 판정할 이름, 제품별 페이지 |
-| GenRank `GET /api/v2/questions/{slug}/results?language=ko` (간편식 질문 8개) | AI 답변 중 전자레인지용인지 말한 개수 |
+| GenRank `GET /api/v2/questions/{slug}/results?language=ko` (간편식 질문 8개) | AI 답변 중 전자레인지용인지 말한 개수, 제품 이름마다 나온 답변 수 |
 | 식품안전나라 `I1250` 식품 품목제조보고 | 제품을 파는 회사가 신고한 포장재질, 위험한 재질(PS, 알루미늄) 경고 |
 
 출처: [GenRank.com](https://www.genrank.com/ko-kr/c/products-food-instant), [식품안전나라](https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I1250)
@@ -42,18 +61,23 @@ GENRANK_API_KEY=... FOODSAFETY_KEY=... node update.mjs   # 자료 새로 받기
 | `index.html`, `style.css` | 첫 화면 틀과 디자인 (색: 겉면 `enamel`, 유리창 `glass`, 전구 `bulb`) |
 | `app.js` | 판정 `judge()`, 다음 행동 `instead()`, 3초 전 알림과 안 들킨 기록 `startTimer()`, 느림·오류·빈 자료·끊김 안내 `load()` |
 | `art.js` | 그릇 모양 고르기 `shapeOf()`, 음식 그림과 점 그림 (인라인 SVG) |
+| `ear.js` | 전자레인지 삐 소리 찾기 `toneOf()`, 듣기 `listen()` |
 | `labels.json` | 출처를 확인한 제품별 조리 표기 |
 | `data.json` | 측정 주, 순위, 신고된 포장재질 (자동 갱신) |
 | `update.mjs` | 자료 받기, 새 측정 주 확인 `checkWeek()` |
 | `build.mjs`, `og.mjs` | 제품마다 한 페이지, 페이지별 제목·설명·공유 그림 `meta()`, sitemap |
 | `.github/workflows/deploy.yml` | 월·화 20:17(한국 시간) 자동 갱신과 배포 |
 
+매주 `deploy.yml`이 `update.mjs`로 두 API를 부르고, 바뀐 `data.json`을 main에 커밋한 뒤 페이지를 다시 만들어 `gh-pages`에 올립니다. 순위가 바뀌면 판정하는 이름과 페이지도 같이 바뀝니다.
+
 ## 판정 기준
 
 1. **돌려도 돼요**: 제품 표기에 전자레인지 시간이 있는 것만. 표기에 없는 출력(W)의 시간은 계산해서 채우지 않습니다.
 2. **그릇에 옮겨요**: 표기나 안내가 전자레인지용 그릇에 옮기라고 한 것.
-3. **돌리지 마세요**: 봉지째 돌리는 것, 끓는 물 조리법만 적힌 것, 용기 재질이 PS인 것.
+3. **돌리지 마세요**: 봉지째 돌리는 것, 끓는 물 조리법만 적힌 것, 표기를 못 찾았고 신고된 재질이 모두 PS인 것.
 4. **포장 확인**: 표기를 찾지 못한 것. 재질만 보고 "돼요"라고 하지 않습니다.
+
+화면에서는 **조리법 근거**(제조사 표기)와 **업체가 신고한 포장재질**(식품안전나라)을 따로 적습니다. 신고 재질은 손에 든 용기와 다를 수 있어서 경고로만 씁니다.
 
 이름만 같은 다른 회사 제품, 스프나 소스만 신고한 자료는 `isOurs()`에서 걸러 냅니다.
 
