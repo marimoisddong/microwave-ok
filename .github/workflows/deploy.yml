@@ -1,0 +1,49 @@
+name: 자료 갱신과 배포
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+  schedule:
+    - cron: '17 11 * * 1,2'   # 월·화 20:17 (한국 시간). 식품안전나라는 06~19시에 300번까지만 부를 수 있다
+permissions: { contents: write }
+concurrency: { group: pages, cancel-in-progress: false }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: GenRank와 식품안전나라 자료 받기
+        id: update
+        if: github.event_name != 'push'
+        continue-on-error: true
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+          FOODSAFETY_KEY: ${{ secrets.FOODSAFETY_KEY }}
+        run: node update.mjs
+      - run: node build.mjs
+      - run: node --test test.mjs
+      - name: 바뀐 자료를 main에 저장
+        if: github.event_name != 'push'
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add data.json
+          git diff --cached --quiet || { git commit -m "주간 자료 갱신"; git push; }
+      - name: gh-pages 브랜치에 올리기
+        env: { TOKEN: '${{ github.token }}' }
+        run: |
+          URL="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git clone -q --depth 1 -b gh-pages "$URL" /tmp/site 2>/dev/null || { git init -q -b gh-pages /tmp/site; git -C /tmp/site remote add origin "$URL"; }
+          find /tmp/site -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r dist/. /tmp/site/
+          cd /tmp/site
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -A
+          git diff --cached --quiet || { git commit -qm "deploy: 사이트 갱신"; git push -q origin gh-pages; }
+      - name: 자료를 못 받았으면 빨간불로 알리기
+        if: steps.update.outcome == 'failure'
+        run: |
+          echo "사이트는 지난 자료로 배포했어요. 자료 받기 단계의 요약을 보세요."
+          exit 1
