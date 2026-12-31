@@ -135,7 +135,7 @@ test('판정 카드에 그 이름이 나온 GenRank AI 답변 수가 붙는다',
 // ---------- v6 ----------
 test('같은 제품을 합친 목록이어도 /no/에 "답변 몇 개 중 몇 개" 문장이 나온다', () => {
   const h = html.find(([f]) => /^no\//.test(f))[1], w = JSON.parse(readFileSync('data.json', 'utf8')).answers?.warn;
-  if (w?.names) assert.match(h, new RegExp(`AI 답변 \\d+개 중 <b>${w.n}개</b>에 아래 제품이 나왔어요`));
+  if (w?.names) assert.match(h.replace(/<\/?(b|span)[^>]*>/g, ''), new RegExp(`AI 답변 \\d+개 중 ${w.n}개에 아래 제품이 나왔어요`));
 });
 test('첫 HTML에 이번 주 1~4위 판정이 미리 들어 있고, 판정마다 보내기 버튼이 있다', () => {
   const r = home.split('id="result"')[1].split('</section>')[0];
@@ -146,4 +146,10 @@ test('첫 HTML에 이번 주 1~4위 판정이 미리 들어 있고, 판정마다
 test('질문별로 용기를 말한 답변이 없었던 질문 수를 첫 화면에 보여 준다', () => {
   const q = Object.values(JSON.parse(readFileSync('data.json', 'utf8')).answers?.byQuestion || {}); if (!q.length) return;
   assert.ok(home.includes(`<b>${q.length}개 중 ${q.filter((x) => !x.cup).length}개</b>는 용기를 말한 답변이 하나도 없었어요`));
+});
+test('결과 맨 위에 판정 도장이 찍히고, 숫자는 첫 HTML에 마지막 값으로 들어 있다', () => {
+  const r = home.split('id="result"')[1].split('</section>')[0], m = r.match(/class="stamp [a-z]+"[^>]*><div class="read-out"><b data-count="(\d+)">(\d+)<\/b><span>\/(\d+)<\/span>/);
+  assert.ok(m); assert.equal(m[1], m[2]); assert.ok(Number(m[2]) <= Number(m[3]));
+  for (const [f, h] of html) for (const [, a, b] of h.matchAll(/data-count="(\d+)">(\d+)</g)) assert.equal(a, b, f);
+  const css = readFileSync('style.css', 'utf8').split('}\n').slice(1).join(''); assert.doesNotMatch(css, /(margin|padding|gap)[^;{}]*\b(4|8|12|16|24|32)px/); assert.doesNotMatch(css, /font-size: (17|15|14)px/);
 });

@@ -154,9 +154,16 @@ export function brandView(list, data, root = '', watt = '1000') {
   }).join('');
 }
 
+// 판정 도장: 전자레인지 표시창처럼 큰 숫자 하나와 판정별 개수. 결과 화면 맨 위에 찍힌다.
+const ORDER = ['ok', 'move', 'mix', 'check', 'no'];
+export const count = (n) => `<b data-count="${n}">${n}</b>`;
+export function stamp(main) {
+  const n = (v) => main.filter((p) => p.verdict === v).length, top = ORDER.find(n);
+  return `<div class="stamp ${n('ok') ? 'ok' : top}" aria-hidden="true"><div class="read-out">${count(n('ok'))}<span>/${main.length}</span></div><p>그대로 돌려도 되는 용기</p><ul>${ORDER.filter(n).map((v) => `<li><i class="${v}"></i>${VERDICT[v]} ${n(v)}</li>`).join('')}</ul></div>`;
+}
 export function resultView(list, watt, data) {
   const main = cupsOf(list), n = main.filter((p) => p.verdict === 'ok').length;
-  return `<h2 tabindex="-1">${n ? `${main.length}개 중 ${n}개는 그대로 돌려도 돼요` : '그대로 돌려도 되는 건 못 찾았어요'}</h2>${cardsOf(list, watt, data)}${brandView(list, data, '', watt)}${n ? '' : `<h2 class="next">대신 바로 돌릴 수 있는 것</h2><ul class="cards">${instead(watt, data, list).map((p) => card(p, watt, data)).join('')}</ul>`}`;
+  return `${stamp(main)}<h2 tabindex="-1">${n ? `${main.length}개 중 ${n}개는 그대로 돌려도 돼요` : '그대로 돌려도 되는 건 못 찾았어요'}</h2>${cardsOf(list, watt, data)}${brandView(list, data, '', watt)}${n ? '' : `<h2 class="next">대신 바로 돌릴 수 있는 것</h2><ul class="cards">${instead(watt, data, list).map((p) => card(p, watt, data)).join('')}</ul>`}`;
 }
 
 // 지난주와 달라진 순위, AI 답변에서 센 개수. 자료가 없으면 아무것도 쓰지 않는다.
@@ -171,7 +178,7 @@ export function rankView(data, count = 10) {
 // AI가 추천한 이름 하나가 칸 하나. 순위가 바뀌면 칸과 숫자도 바뀐다.
 export function tileView(data) {
   const kinds = data.ranks.filter((r) => !r.company).map((r) => summary(r.name, data)), count = (v) => kinds.filter((k) => k === v).length, order = ['ok', 'move', 'mix', 'check', 'no'];
-  return `<p class="lead">AI가 추천한 ${kinds.length}개 중 용기 그대로 돌려도 되는 건 <b>${count('ok')}개</b></p><div class="tiles" role="img" aria-label="${order.map((v) => `${VERDICT[v]} ${count(v)}개`).join(', ')}">${order.flatMap((v) => Array(count(v)).fill(`<i class="${v}"></i>`)).join('')}</div><p class="keys">${order.filter(count).map((v) => `<span><i class="${v}"></i>${VERDICT[v]} ${count(v)}</span>`).join('')}</p>`;
+  return `<p class="lead">AI가 추천한 ${kinds.length}개 중 용기 그대로 돌려도 되는 건 <b><span data-count="${count('ok')}">${count('ok')}</span>개</b></p><div class="tiles" role="img" aria-label="${order.map((v) => `${VERDICT[v]} ${count(v)}개`).join(', ')}">${order.flatMap((v) => Array(count(v)).fill(`<i class="${v}"></i>`)).join('')}</div><p class="keys">${order.filter(count).map((v) => `<span><i class="${v}"></i>${VERDICT[v]} ${count(v)}</span>`).join('')}</p>`;
 }
 
 // AI가 추천했는데 용기째 돌리면 안 되는 이름. 같은 제품을 부르는 이름은 순위가 높은 쪽만 남긴다.
@@ -329,6 +336,15 @@ function startStory() {
   document.querySelectorAll('.story [data-lit]').forEach((s) => seen.observe(s));
 }
 
+// 숫자 올라가기: 화면에 들어오면 0부터 그 숫자까지 센다. HTML에는 처음부터 마지막 숫자가 들어 있다.
+function startCount() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  const run = (el) => { const to = Number(el.dataset.count), t0 = performance.now(); if (!to) return; const tick = (t) => { const k = Math.min(1, (t - t0) / 700); el.textContent = Math.round(to * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); };
+  const seen = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) { seen.unobserve(e.target); run(e.target); } });
+  const watch = () => document.querySelectorAll('[data-count]:not([data-seen])').forEach((el) => { el.dataset.seen = 1; seen.observe(el); });
+  watch(); new MutationObserver(watch).observe(document.body, { childList: true, subtree: true });
+}
+
 // 공유: 폰이면 공유 창을, 아니면 링크와 문장을 복사한다.
 function startShare() {
   document.addEventListener('click', async (e) => {
@@ -338,4 +354,4 @@ function startShare() {
   });
 }
 
-if (typeof document !== 'undefined') { startTimer(); startShare(); if ($('#ask')) startAsk(); if ($('#wait')) startWait(); if ($('.story')) startStory(); }
+if (typeof document !== 'undefined') { startTimer(); startShare(); startCount(); if ($('#ask')) startAsk(); if ($('#wait')) startWait(); if ($('.story')) startStory(); }
