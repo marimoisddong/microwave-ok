@@ -4,6 +4,8 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { judge, timeFor, stage, summary, brandSplit, brandOfName, placeOf, clock, say, resultView, danger, slugOf, instead, led, card, riseView, tileView, warnList, byHand, rankOf, brandView, cardsOf } from './app.js';
 import { checkWeek, countAnswers, countNames, countQuestion, isOurs, pickRows, queryOf } from './update.mjs';
 import { beepCounter, toneOf } from './ear.js';
+import { loadData, MESSAGE } from './net.js';
+import { QUESTIONS, QUESTION_TITLES } from './update.mjs';
 
 const data = JSON.parse(readFileSync('dist/data.json', 'utf8')), names = (t) => judge(t, data).map((p) => p.name);
 const html = readdirSync('dist', { recursive: true }).filter((f) => f.endsWith('index.html')).map((f) => [f, readFileSync(`dist/${f}`, 'utf8')]);
@@ -104,3 +106,28 @@ test('JSON의 브랜드 이름은 판정에 쓴 제품을 모두 담고, 받침�
   assert.ok(readFileSync('dist/b/신라면/index.html', 'utf8').includes('같은 신라면이라도')); assert.ok(readFileSync('dist/b/짜파게티/index.html', 'utf8').includes('같은 짜파게티라도'));
   assert.match(home, /같은 <a [^>]+>신라면<\/a>인데 3개는 되고 3개는 안 돼요/); assert.equal((home.match(/조사 범위:/g) || []).length, 1);
 });
+
+// ---------- v5 ----------
+test('느린 응답, 응답 없음, 서버 오류, 깨진 자료, 빈 자료, 끊긴 인터넷을 각각 다른 문장으로 알린다', async () => {
+  const ok = { products: [{}], ranks: [{}] }, res = (body, status = 200) => ({ ok: status < 400, status, json: async () => { if (body === 'bad') throw new SyntaxError('x'); return body; } });
+  const kind = async (opts) => { try { await loadData(opts); return 'ok'; } catch (e) { return [e.kind, e.message]; } };
+  let slow = 0; assert.equal(await kind({ fetch: () => new Promise((done) => setTimeout(() => done(res(ok)), 30)), slowMs: 5, onSlow: () => slow++ }), 'ok'); assert.equal(slow, 1);
+  assert.deepEqual(await kind({ fetch: async () => { throw Object.assign(new Error('t'), { name: 'TimeoutError' }); } }), ['timeout', MESSAGE.timeout]);
+  assert.deepEqual(await kind({ fetch: async () => res(ok, 500) }), ['server', MESSAGE.server(500)]);
+  assert.deepEqual(await kind({ fetch: async () => res('bad') }), ['broken', MESSAGE.broken]);
+  assert.deepEqual(await kind({ fetch: async () => res({ products: [], ranks: [] }) }), ['empty', MESSAGE.empty]);
+  assert.deepEqual(await kind({ fetch: async () => { throw new TypeError('f'); }, online: () => false }), ['offline', MESSAGE.offline]);
+  assert.deepEqual(await kind({ fetch: async () => { throw new TypeError('f'); }, online: () => true }), ['failed', MESSAGE.failed]);
+  for (const m of Object.values(MESSAGE)) assert.match(typeof m === 'function' ? m(500) : m, /요\.$/);
+  assert.match(home, /id="note" role="status"/); assert.ok(existsSync('dist/net.js'));
+});
+test('질문 원문 링크에 실제 질문 제목을 쓰고, 정기 갱신 일정을 적는다', () => {
+  for (const q of QUESTIONS) { assert.ok(QUESTION_TITLES[q], q); assert.ok(home.includes(`>${QUESTION_TITLES[q]}</a>`), q); }
+  assert.doesNotMatch(home, />질문 \d<\/a>/);
+  for (const [f, h] of html) assert.match(h, /매주 월·화 20:17/, f);
+});
+test('되는 용기를 못 찾은 이름은 용기마다 달라요가 아니라 포장 확인이다', () => {
+  for (const n of ['진라면 매운맛', '오뚜기 진라면']) assert.equal(summary(n, data), 'check', n);
+  assert.equal(summary('농심 신라면', data), 'mix'); assert.equal(summary('팔도 틈새라면 빨계떡', data), 'move');
+});
+test('판정 카드에 그 이름이 나온 GenRank AI 답변 수가 붙는다', () => { assert.match(card(judge('까르보불닭', data)[0], '700', data), /GenRank AI 답변 \d+개에 나옴/); });

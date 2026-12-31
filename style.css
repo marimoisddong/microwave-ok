@@ -11,13 +11,17 @@
   --no: #a3211b;
   --move: #7a4a00;
   --paper: #fff6e3;
+  /* 글자 크기: 본문 17, 설명 15, 출처 14, 소제목 23, 판정 결과 34~46. 390px 폰 기준으로 정했다 */
+  --text: 17px; --hint: 15px; --small: 14px;
+  /* 둥근 모서리: 카드 14, 버튼 8. 누르는 곳은 모두 높이 44px 이상 */
+  --round-card: 14px; --round-btn: 8px; --tap: 44px;
 }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 body {
   background: var(--enamel);
   color: var(--ink);
-  font: 17px/1.55 Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", system-ui, sans-serif;
+  font: var(--text)/1.55 "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", system-ui, sans-serif;
   word-break: keep-all;
   overflow-wrap: anywhere;
 }

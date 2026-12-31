@@ -10,6 +10,17 @@ const GENRANK_BASE = process.env.GENRANK_BASE_URL || 'https://www.genrank.com/ap
 const FOOD_BASES = process.env.FOODSAFETY_BASE ? [process.env.FOODSAFETY_BASE] : ['https://openapi.foodsafetykorea.go.kr', 'http://openapi.foodsafetykorea.go.kr'];
 const FAST = Boolean(process.env.GENRANK_BASE_URL);
 const CATEGORY = 'products-food-instant';
+// GenRank 질문 페이지의 제목 (2026-12-27 측정 주 페이지에서 확인). API 응답에 제목이 오면 그쪽을 쓴다.
+export const QUESTION_TITLES = {
+  'food-instant-best-convenience-store-food': '편의점 도시락 맛있는 거 추천해 줘',
+  'food-instant-best-spicy-ramen': '요즘 제일 인기 많은 매운 라면 추천해 줘',
+  'food-instant-best-diet-meal': '다이어트할 때 먹기 좋은 저칼로리 라면 추천해 줘',
+  'instant-meals-offer-value-money-ko': '가성비 좋은 간편식은?',
+  'instant-noodles-ready-meals-ko': '가장 맛있는 라면과 간편식은?',
+  'food-instant-transactional-solo-meal': '자취생이 쟁여두기 좋은 가성비 간편식 추천해 줘',
+  'food-instant-best-instant-rice': '즉석밥 브랜드 중에 어디가 제일 맛있어?',
+  'food-instant-best-frozen-meal-3': '에어프라이어에 돌려 먹기 좋은 냉동식품 브랜드 추천해 줘',
+};
 export const QUESTIONS = ['food-instant-best-convenience-store-food', 'food-instant-best-spicy-ramen', 'food-instant-best-diet-meal', 'instant-meals-offer-value-money-ko', 'instant-noodles-ready-meals-ko', 'food-instant-transactional-solo-meal', 'food-instant-best-instant-rice', 'food-instant-best-frozen-meal-3'];
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, FAST ? 0 : ms));

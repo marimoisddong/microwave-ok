@@ -3,7 +3,7 @@ import { readFile, writeFile, mkdir, rm, cp } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { esc, link, mark, entity, judge, summary, slugOf, clock, say, timeView, led, rankView, danger, card, instead, VERDICT, said, riseView, tileView, warnList, byHand, cardsOf, brandView, srcOf, cupsOf, placeOf, rankLink, brandSplit, brandOfName, containerOf, rado } from './app.js';
 import { drawOg } from './og.mjs';
-import { queryOf, isOurs, closeTo, QUESTIONS } from './update.mjs';
+import { queryOf, isOurs, closeTo, QUESTIONS, QUESTION_TITLES } from './update.mjs';
 import { food, dots, shapeOf } from './art.js';
 
 const SITE = 'https://marimoisddong.github.io/microwave-ok';
@@ -46,13 +46,13 @@ function meta({ path, title, desc, verdict = 'ok', seconds = 3, ld }) {
 }
 
 // ---------- 화면 조각 ----------
-const footer = `<footer>간편식 순위와 AI 답변 출처: ${link('https://www.genrank.com/ko-kr', 'GenRank.com')}, ${wk}. 포장재질: ${link('https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I1250', '식품안전나라 품목제조보고')}${data.packsAt ? `, ${data.packsAt} 확인` : ''}. 조리 시간은 제품 표기에 적힌 것만 보여 줘요. 표기가 바뀌었을 수 있으니 용기의 '전자레인지용' 글자를 꼭 같이 보세요. <a href="${SITE}/api/verdicts.json">판정 결과 JSON</a>, ${link('https://github.com/marimoisddong/microwave-ok', '코드 보기')}</footer>`;
+const footer = `<footer>간편식 순위와 AI 답변 출처: ${link('https://www.genrank.com/ko-kr', 'GenRank.com')}, ${wk}. 포장재질: ${link('https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I1250', '식품안전나라 품목제조보고')}${data.packsAt ? `, ${data.packsAt} 확인` : ''}. 조리 시간은 제품 표기에 적힌 것만 보여 줘요. 표기가 바뀌었을 수 있으니 용기의 '전자레인지용' 글자를 꼭 같이 보세요. 자료는 매주 월·화 20:17(한국 시간)에 ${link('https://github.com/marimoisddong/microwave-ok/blob/main/.github/workflows/deploy.yml', 'GitHub Actions')}로 GenRank API를 다시 읽어 새 측정 주가 있으면 갱신해요. <a href="${SITE}/api/verdicts.json">판정 결과 JSON</a>, ${link('https://github.com/marimoisddong/microwave-ok', '코드 보기')}</footer>`;
 const num = (n) => n.toLocaleString('ko-KR');
 const s = data.sample;
 const fact = `<h2>포장재질은 신고돼 있는데, 돌리는 법은 없어요</h2><dl><div><dt>포장재질이 적힌 제품</dt><dd>${s.pack}<small> / ${s.rows}개</small></dd></div><div><dt>용법이 적힌 제품</dt><dd>${s.use}<small> / ${s.rows}개</small></dd></div></dl><p>업체가 신고한 식품 ${num(s.total)}개에서 ${s.rows}개를 무작위로 봤어요. 그래서 용기 표기를 하나씩 찾아 붙였어요.</p>`;
 const a = data.answers;
 // 개수를 셀 때 본 범위와 질문마다의 GenRank 원문. 질문 페이지가 있으면 그쪽으로도 잇는다.
-const qUrl = (q) => `https://www.genrank.com/ko-kr/q/${encodeURIComponent(q)}`, qTitle = (q, i) => a?.byQuestion?.[q]?.title || `질문 ${i + 1}`;
+const qUrl = (q) => `https://www.genrank.com/ko-kr/q/${encodeURIComponent(q)}`, qTitle = (q, i) => a?.byQuestion?.[q]?.title || QUESTION_TITLES[q] || `질문 ${i + 1}`;
 const scope = (root = '') => (a ? `<p class="src scope">조사 범위: GenRank 간편식 질문 ${a.questions}개에 AI가 한 답변 ${a.n}개, ${wk} 한 주. 질문 원문: ${QUESTIONS.map((q, i) => `${link(qUrl(q), qTitle(q, i))}${a.byQuestion?.[q] ? ` (<a href="${root}q/${encodeURIComponent(q)}/">셈</a>)` : ''}`).join(', ')}.</p>` : '');
 const answerFact = a ? `<h2>AI 답변 ${a.n}개 중 ${a.cup}개만 전자레인지용인지 말해요</h2>${dots(a.n, a.cup)}<p>점 하나가 AI 답변 하나예요. 몇 W로 돌리는지 말한 답변은 ${a.watt}개였어요. 조사 범위는 위 순위 아래에 적었어요.</p>` : '';
 // 순위 목록 위에 한 번만: 목록 속 이름이 나온 답변 중 용기를 말한 답변 수
@@ -151,7 +151,7 @@ await out('api/verdicts.json', JSON.stringify(json, null, 1));
 
 // ---------- 나머지 파일 ----------
 await out('data.json', JSON.stringify({ week, checked: data.checked, category: data.category, families: data.families, brands: data.brands, queries: data.queries, answers: data.answers, products: data.products, ranks, packs: Object.fromEntries(Object.entries(data.packs).filter(([, p]) => p.rows.length)) }));
-for (const f of ['app.js', 'art.js', 'ear.js', 'style.css', 'icon.svg']) await cp(f, `dist/${f}`);
+for (const f of ['app.js', 'art.js', 'ear.js', 'net.js', 'style.css', 'icon.svg']) await cp(f, `dist/${f}`);
 for (const p of pages) await out(p.image, drawOg(p.verdict, p.seconds));
 await out('app.webmanifest', JSON.stringify({ name: '전자레인지 돼요?', short_name: '전자레인지', start_url: './', display: 'standalone', background_color: '#ffb638', theme_color: '#ffb638', icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml' }] }));
 await out('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
