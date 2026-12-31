@@ -14,6 +14,12 @@ https://marimoisddong.github.io/microwave-ok/
 
 모두 실제 화면을 390×844에서 찍었습니다.
 
+| 첫 화면 (v5) | 용기째 돌리면 안 되는 것 (v5) | 신라면 브랜드별 비교 (v5) | 신라면 판정 결과 (v5) |
+|---|---|---|---|
+| ![첫 화면 모바일](docs/mobile-home.png) | ![안 되는 것 목록 모바일](docs/mobile-no.png) | ![신라면 브랜드별 비교 모바일](docs/mobile-brand-shinramyeon.png) | ![신라면 판정 결과 모바일](docs/mobile-result.png) |
+
+위 v5 모바일 캡처 4장은 라이브(`/`, `/no/`, `/b/신라면/`, 첫 화면에서 "신라면" 판정)를 390×844 뷰포트에서 2배(780×1688)로 찍었습니다.
+
 ## 실행
 
 ```
@@ -104,6 +110,7 @@ GENRANK_API_KEY=... FOODSAFETY_KEY=... node update.mjs   # 자료 새로 받기
 - **누르는 곳:** 모든 버튼과 링크 줄이 44px 이상이고, 시작 버튼은 58~68px입니다.
 - **배치:** 폰에서는 한 줄, 900px 이상에서는 판정과 순위를 두 단으로 나눕니다.
 - **그림:** 그릇 모양 다섯 가지와 7세그먼트 시계를 `art.js`, `app.js`에서 SVG로 직접 그립니다. 이모지와 외부 아이콘은 쓰지 않습니다.
+- **캡처:** v5 화면 4장은 390×844에서 `docs/mobile-home.png`(첫 화면), `docs/mobile-no.png`(`/no/`), `docs/mobile-brand-shinramyeon.png`(`/b/신라면/`), `docs/mobile-result.png`(신라면 판정 결과)로 찍었습니다.
 
 ## 판정 기준
 
