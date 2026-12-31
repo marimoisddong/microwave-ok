@@ -1,6 +1,7 @@
 // 전자레인지 돼요?   1) 판정  2) 화면 조각  3) 삐 소리 3초 전 알림  4) 첫 화면 동작
 import { food, shapeOf } from './art.js';
 import { listen } from './ear.js';
+import { loadData, MESSAGE } from './net.js';
 
 export const LEAD = 3; // 끝나기 몇 초 전에 알리나
 export const VERDICT = { ok: '돌려도 돼요', move: '그릇에 옮겨요', no: '돌리지 마세요', check: '포장 확인', mix: '용기마다 달라요' };
@@ -63,7 +64,9 @@ export function summary(name, data) {
   const brand = brandOfName(name, data), split = brand && brandSplit(brand, data);
   if (split?.ok.length && split.no.length) return 'mix';
   const kinds = new Set(cupsOf(judge(name, data)).map((p) => p.verdict));
-  return kinds.size > 1 ? 'mix' : [...kinds][0];
+  if (kinds.size < 2) return [...kinds][0];
+  // 되는 용기(돌려도 돼요, 그릇에 옮겨요)가 하나도 없으면 "용기마다 달라요"가 아니라 "포장 확인"이다.
+  return kinds.has('ok') || kinds.has('move') ? 'mix' : kinds.has('check') ? 'check' : 'no';
 }
 
 // 회사와 편의점 이름을 뺀 뒤의 순서. 번호가 비지 않고, 같은 순위면 "공동"을 붙인다.
@@ -125,7 +128,7 @@ export const rankOf = (p, data) => data.ranks.find((r) => !r.company && (r.name 
 
 export function card(p, watt, data, root = '') {
   const rank = rankOf(p, data), page = p.id ? `<a href="${root}p/${encodeURIComponent(slugOf(p.name))}/">${esc(p.name)}</a>` : esc(p.name);
-  return `<li>${food(shapeOf(p.name), false)}<h3>${page}</h3>${mark(p.verdict)}<p>${esc(p.text)}</p>${timeView(p, watt)}${byHand(p)}${packView(p.query, data)}${srcOf(p, data)}${rank ? `<p class="src">AI 추천 ${placeOf(rank.name, data)}위, ${rankLink(rank, data)}</p>` : ''}</li>`;
+  return `<li>${food(shapeOf(p.name), false)}<h3>${page}</h3>${mark(p.verdict)}<p>${esc(p.text)}</p>${timeView(p, watt)}${byHand(p)}${packView(p.query, data)}${srcOf(p, data)}${rank ? `<p class="src">AI 추천 ${placeOf(rank.name, data)}위, ${rankLink(rank, data)}${data.answers?.names?.[rank.name]?.n ? `, 이번 주 GenRank AI 답변 ${data.answers.names[rank.name].n}개에 나옴` : ''}</p>` : ''}</li>`;
 }
 
 // 못 돌리는 것만 나왔을 때 바로 할 수 있는 다음 행동
@@ -269,20 +272,10 @@ function startAsk() {
     note.innerHTML = `${esc(text)}${retry ? ' <button type="button" id="retry">다시 불러오기</button>' : ''}`; note.hidden = false;
     $('#retry')?.addEventListener('click', load);
   }
-  // 느린 응답, 서버 오류, 빈 자료, 끊긴 인터넷을 각각 화면에 알린다.
+  // 느린 응답, 서버 오류, 빈 자료, 끊긴 인터넷을 각각 화면에 알린다. 판단은 net.js의 loadData()가 한다.
   async function load() {
     note.hidden = true;
-    const slow = setTimeout(() => tell('자료를 불러오는 중이에요. 조금 느리네요.'), 2500);
-    try {
-      const res = await fetch('data.json', { signal: AbortSignal.timeout(8000) });
-      if (!res.ok) throw new Error(`서버 응답 ${res.status}`);
-      const got = await res.json();
-      if (!got.products?.length || !got.ranks?.length) throw new Error('자료가 비어 있음');
-      data = got; note.hidden = true;
-    } catch (e) {
-      const why = e.name === 'TimeoutError' ? '응답 없음' : e instanceof SyntaxError ? '자료가 깨짐' : e instanceof TypeError ? '연결 실패' : e.message;
-      tell(navigator.onLine ? `자료를 불러오지 못했어요 (${why}). 3초 전 알림은 그대로 쓸 수 있어요.` : '인터넷이 끊겼어요. 3초 전 알림은 그대로 쓸 수 있어요.', true);
-    } finally { clearTimeout(slow); }
+    try { data = await loadData({ onSlow: () => tell(MESSAGE.slow) }); note.hidden = true; } catch (e) { tell(e.message, true); }
   }
 
   const draw = () => { if (list.length) result.innerHTML = resultView(list, watt(), data); };

@@ -973,8 +973,8 @@
    "brand": null,
    "place": "14",
    "genrankRank": 25,
-   "verdict": "mix",
-   "verdictText": "용기마다 달라요",
+   "verdict": "check",
+   "verdictText": "포장 확인",
    "products": [
     "진라면 큰컵",
     "진라면 매운맛 소컵 65g",
@@ -1044,8 +1044,8 @@
    "brand": null,
    "place": "19",
    "genrankRank": 30,
-   "verdict": "mix",
-   "verdictText": "용기마다 달라요",
+   "verdict": "check",
+   "verdictText": "포장 확인",
    "products": [
     "진라면 큰컵",
     "진라면 매운맛 소컵 65g",
@@ -1224,8 +1224,8 @@
    "brand": null,
    "place": "32",
    "genrankRank": 46,
-   "verdict": "mix",
-   "verdictText": "용기마다 달라요",
+   "verdict": "check",
+   "verdictText": "포장 확인",
    "products": [
     "진라면 큰컵",
     "진라면 매운맛 소컵 65g",
