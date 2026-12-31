@@ -98,6 +98,10 @@ const ICON = {
   check: '<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   mix: '<path d="M5 8h10l-1.500 12h-7z"/><path d="M17 5h3v15h-3"/>',
 };
+// 판정을 친구에게 보내는 한 줄. 공유 버튼과 공유 그림 제목이 같이 쓴다.
+export const SHARE = { ok: '이거 그대로 전자레인지 돌려도 된대!', move: '이거 그릇에 옮겨서 돌려야 한대!', no: '이거 전자레인지 돌리면 안 된대!', check: "이거 포장에 '전자레인지용' 있는지 봐야 한대!", mix: '이거 용기마다 돌려도 되는지 다르대!' };
+export const shareLine = (name, v) => `${name.replace(/ \d+(\.\d+)?g$/, '')}, ${SHARE[v]}`;
+export const shareButton = (name, v, path) => `<button type="button" class="share" data-share="${esc(shareLine(name, v))}" data-path="${esc(path)}">"${esc(SHARE[v].replace(/!$/, ''))}" 보내기</button>`;
 export const mark = (v) => `<span class="mark ${v}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[v]}</svg>${VERDICT[v]}</span>`;
 export const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
 export const entity = (r, data) => (r?.slug ? `https://www.genrank.com/ko-kr/e/${encodeURIComponent(r.slug)}` : data.category.url);
@@ -127,8 +131,8 @@ export const byHand = (p) => (!p.time && !p.bag && !p.water && ['check', 'move']
 export const rankOf = (p, data) => data.ranks.find((r) => !r.company && (r.name === p.name || (data.families[p.family] || []).includes(r.name)));
 
 export function card(p, watt, data, root = '') {
-  const rank = rankOf(p, data), page = p.id ? `<a href="${root}p/${encodeURIComponent(slugOf(p.name))}/">${esc(p.name)}</a>` : esc(p.name);
-  return `<li>${food(shapeOf(p.name), false)}<h3>${page}</h3>${mark(p.verdict)}<p>${esc(p.text)}</p>${timeView(p, watt)}${byHand(p)}${packView(p.query, data)}${srcOf(p, data)}${rank ? `<p class="src">AI 추천 ${placeOf(rank.name, data)}위, ${rankLink(rank, data)}${data.answers?.names?.[rank.name]?.n ? `, 이번 주 GenRank AI 답변 ${data.answers.names[rank.name].n}개에 나옴` : ''}</p>` : ''}</li>`;
+  const rank = rankOf(p, data), path = `${root}p/${encodeURIComponent(slugOf(p.name))}/`, page = p.id ? `<a href="${path}">${esc(p.name)}</a>` : esc(p.name);
+  return `<li>${food(shapeOf(p.name), false)}<h3>${page}</h3>${mark(p.verdict)}<p>${esc(p.text)}</p>${timeView(p, watt)}${byHand(p)}${p.id ? shareButton(p.name, p.verdict, path) : ''}${packView(p.query, data)}${srcOf(p, data)}${rank ? `<p class="src">AI 추천 ${placeOf(rank.name, data)}위, ${rankLink(rank, data)}${data.answers?.names?.[rank.name]?.n ? `, 이번 주 GenRank AI 답변 ${data.answers.names[rank.name].n}개에 나옴` : ''}</p>` : ''}</li>`;
 }
 
 // 못 돌리는 것만 나왔을 때 바로 할 수 있는 다음 행동
@@ -150,9 +154,16 @@ export function brandView(list, data, root = '', watt = '1000') {
   }).join('');
 }
 
+// 판정 도장: 전자레인지 표시창처럼 큰 숫자 하나와 판정별 개수. 결과 화면 맨 위에 찍힌다.
+const ORDER = ['ok', 'move', 'mix', 'check', 'no'];
+export const count = (n) => `<b data-count="${n}">${n}</b>`;
+export function stamp(main) {
+  const n = (v) => main.filter((p) => p.verdict === v).length, top = ORDER.find(n);
+  return `<div class="stamp ${n('ok') ? 'ok' : top}" aria-hidden="true"><div class="read-out">${count(n('ok'))}<span>/${main.length}</span></div><p>그대로 돌려도 되는 용기</p><ul>${ORDER.filter(n).map((v) => `<li><i class="${v}"></i>${VERDICT[v]} ${n(v)}</li>`).join('')}</ul></div>`;
+}
 export function resultView(list, watt, data) {
   const main = cupsOf(list), n = main.filter((p) => p.verdict === 'ok').length;
-  return `<h2 tabindex="-1">${n ? `${main.length}개 중 ${n}개는 그대로 돌려도 돼요` : '그대로 돌려도 되는 건 못 찾았어요'}</h2>${cardsOf(list, watt, data)}${brandView(list, data, '', watt)}${n ? '' : `<h2 class="next">대신 바로 돌릴 수 있는 것</h2><ul class="cards">${instead(watt, data, list).map((p) => card(p, watt, data)).join('')}</ul>`}`;
+  return `${stamp(main)}<h2 tabindex="-1">${n ? `${main.length}개 중 ${n}개는 그대로 돌려도 돼요` : '그대로 돌려도 되는 건 못 찾았어요'}</h2>${cardsOf(list, watt, data)}${brandView(list, data, '', watt)}${n ? '' : `<h2 class="next">대신 바로 돌릴 수 있는 것</h2><ul class="cards">${instead(watt, data, list).map((p) => card(p, watt, data)).join('')}</ul>`}`;
 }
 
 // 지난주와 달라진 순위, AI 답변에서 센 개수. 자료가 없으면 아무것도 쓰지 않는다.
@@ -167,7 +178,7 @@ export function rankView(data, count = 10) {
 // AI가 추천한 이름 하나가 칸 하나. 순위가 바뀌면 칸과 숫자도 바뀐다.
 export function tileView(data) {
   const kinds = data.ranks.filter((r) => !r.company).map((r) => summary(r.name, data)), count = (v) => kinds.filter((k) => k === v).length, order = ['ok', 'move', 'mix', 'check', 'no'];
-  return `<p class="lead">AI가 추천한 ${kinds.length}개 중 용기 그대로 돌려도 되는 건 <b>${count('ok')}개</b></p><div class="tiles" role="img" aria-label="${order.map((v) => `${VERDICT[v]} ${count(v)}개`).join(', ')}">${order.flatMap((v) => Array(count(v)).fill(`<i class="${v}"></i>`)).join('')}</div><p class="keys">${order.filter(count).map((v) => `<span><i class="${v}"></i>${VERDICT[v]} ${count(v)}</span>`).join('')}</p>`;
+  return `<p class="lead">AI가 추천한 ${kinds.length}개 중 용기 그대로 돌려도 되는 건 <b><span data-count="${count('ok')}">${count('ok')}</span>개</b></p><div class="tiles" role="img" aria-label="${order.map((v) => `${VERDICT[v]} ${count(v)}개`).join(', ')}">${order.flatMap((v) => Array(count(v)).fill(`<i class="${v}"></i>`)).join('')}</div><p class="keys">${order.filter(count).map((v) => `<span><i class="${v}"></i>${VERDICT[v]} ${count(v)}</span>`).join('')}</p>`;
 }
 
 // AI가 추천했는데 용기째 돌리면 안 되는 이름. 같은 제품을 부르는 이름은 순위가 높은 쪽만 남긴다.
@@ -325,4 +336,22 @@ function startStory() {
   document.querySelectorAll('.story [data-lit]').forEach((s) => seen.observe(s));
 }
 
-if (typeof document !== 'undefined') { startTimer(); if ($('#ask')) startAsk(); if ($('#wait')) startWait(); if ($('.story')) startStory(); }
+// 숫자 올라가기: 화면에 들어오면 0부터 그 숫자까지 센다. HTML에는 처음부터 마지막 숫자가 들어 있다.
+function startCount() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  const run = (el) => { const to = Number(el.dataset.count), t0 = performance.now(); if (!to) return; const tick = (t) => { const k = Math.min(1, (t - t0) / 700); el.textContent = Math.round(to * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); };
+  const seen = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) { seen.unobserve(e.target); run(e.target); } });
+  const watch = () => document.querySelectorAll('[data-count]:not([data-seen])').forEach((el) => { el.dataset.seen = 1; seen.observe(el); });
+  watch(); new MutationObserver(watch).observe(document.body, { childList: true, subtree: true });
+}
+
+// 공유: 폰이면 공유 창을, 아니면 링크와 문장을 복사한다.
+function startShare() {
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-share]'); if (!b) return;
+    const url = new URL(b.dataset.path, document.baseURI).href, text = `${b.dataset.share} 전자레인지 돼요?에서 확인했어`;
+    try { if (navigator.share) await navigator.share({ title: '전자레인지 돼요?', text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); b.textContent = '링크를 복사했어요'; } } catch { /* 공유 창을 닫음 */ }
+  });
+}
+
+if (typeof document !== 'undefined') { startTimer(); startShare(); startCount(); if ($('#ask')) startAsk(); if ($('#wait')) startWait(); if ($('.story')) startStory(); }
