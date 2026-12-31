@@ -131,3 +131,19 @@ test('되는 용기를 못 찾은 이름은 용기마다 달라요가 아니라 
   assert.equal(summary('농심 신라면', data), 'mix'); assert.equal(summary('팔도 틈새라면 빨계떡', data), 'move');
 });
 test('판정 카드에 그 이름이 나온 GenRank AI 답변 수가 붙는다', () => { assert.match(card(judge('까르보불닭', data)[0], '700', data), /GenRank AI 답변 \d+개에 나옴/); });
+
+// ---------- v6 ----------
+test('같은 제품을 합친 목록이어도 /no/에 "답변 몇 개 중 몇 개" 문장이 나온다', () => {
+  const h = html.find(([f]) => /^no\//.test(f))[1], w = JSON.parse(readFileSync('data.json', 'utf8')).answers?.warn;
+  if (w?.names) assert.match(h, new RegExp(`AI 답변 \\d+개 중 <b>${w.n}개</b>에 아래 제품이 나왔어요`));
+});
+test('첫 HTML에 이번 주 1~4위 판정이 미리 들어 있고, 판정마다 보내기 버튼이 있다', () => {
+  const r = home.split('id="result"')[1].split('</section>')[0];
+  assert.match(r, /이번 주 AI 추천 1~4위를 미리 판정했어요/); assert.ok((r.match(/class="mark /g) || []).length >= 4);
+  assert.match(r, /data-share="[^"]+, 이거 전자레인지 돌리면 안 된대!"/);
+  for (const [f, h] of html.filter(([f]) => /^p\//.test(f))) { assert.match(h, /class="share"/, f); assert.match(h, /og:title" content="[^"]+, 이거 [^"]+[다대]!"/, f); }
+});
+test('질문별로 용기를 말한 답변이 없었던 질문 수를 첫 화면에 보여 준다', () => {
+  const q = Object.values(JSON.parse(readFileSync('data.json', 'utf8')).answers?.byQuestion || {}); if (!q.length) return;
+  assert.ok(home.includes(`<b>${q.length}개 중 ${q.filter((x) => !x.cup).length}개</b>는 용기를 말한 답변이 하나도 없었어요`));
+});

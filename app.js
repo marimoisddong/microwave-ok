@@ -98,6 +98,10 @@ const ICON = {
   check: '<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   mix: '<path d="M5 8h10l-1.500 12h-7z"/><path d="M17 5h3v15h-3"/>',
 };
+// 판정을 친구에게 보내는 한 줄. 공유 버튼과 공유 그림 제목이 같이 쓴다.
+export const SHARE = { ok: '이거 그대로 전자레인지 돌려도 된대!', move: '이거 그릇에 옮겨서 돌려야 한대!', no: '이거 전자레인지 돌리면 안 된대!', check: "이거 포장에 '전자레인지용' 있는지 봐야 한대!", mix: '이거 용기마다 돌려도 되는지 다르대!' };
+export const shareLine = (name, v) => `${name.replace(/ \d+(\.\d+)?g$/, '')}, ${SHARE[v]}`;
+export const shareButton = (name, v, path) => `<button type="button" class="share" data-share="${esc(shareLine(name, v))}" data-path="${esc(path)}">"${esc(SHARE[v].replace(/!$/, ''))}" 보내기</button>`;
 export const mark = (v) => `<span class="mark ${v}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[v]}</svg>${VERDICT[v]}</span>`;
 export const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
 export const entity = (r, data) => (r?.slug ? `https://www.genrank.com/ko-kr/e/${encodeURIComponent(r.slug)}` : data.category.url);
@@ -127,8 +131,8 @@ export const byHand = (p) => (!p.time && !p.bag && !p.water && ['check', 'move']
 export const rankOf = (p, data) => data.ranks.find((r) => !r.company && (r.name === p.name || (data.families[p.family] || []).includes(r.name)));
 
 export function card(p, watt, data, root = '') {
-  const rank = rankOf(p, data), page = p.id ? `<a href="${root}p/${encodeURIComponent(slugOf(p.name))}/">${esc(p.name)}</a>` : esc(p.name);
-  return `<li>${food(shapeOf(p.name), false)}<h3>${page}</h3>${mark(p.verdict)}<p>${esc(p.text)}</p>${timeView(p, watt)}${byHand(p)}${packView(p.query, data)}${srcOf(p, data)}${rank ? `<p class="src">AI 추천 ${placeOf(rank.name, data)}위, ${rankLink(rank, data)}${data.answers?.names?.[rank.name]?.n ? `, 이번 주 GenRank AI 답변 ${data.answers.names[rank.name].n}개에 나옴` : ''}</p>` : ''}</li>`;
+  const rank = rankOf(p, data), path = `${root}p/${encodeURIComponent(slugOf(p.name))}/`, page = p.id ? `<a href="${path}">${esc(p.name)}</a>` : esc(p.name);
+  return `<li>${food(shapeOf(p.name), false)}<h3>${page}</h3>${mark(p.verdict)}<p>${esc(p.text)}</p>${timeView(p, watt)}${byHand(p)}${p.id ? shareButton(p.name, p.verdict, path) : ''}${packView(p.query, data)}${srcOf(p, data)}${rank ? `<p class="src">AI 추천 ${placeOf(rank.name, data)}위, ${rankLink(rank, data)}${data.answers?.names?.[rank.name]?.n ? `, 이번 주 GenRank AI 답변 ${data.answers.names[rank.name].n}개에 나옴` : ''}</p>` : ''}</li>`;
 }
 
 // 못 돌리는 것만 나왔을 때 바로 할 수 있는 다음 행동
@@ -325,4 +329,13 @@ function startStory() {
   document.querySelectorAll('.story [data-lit]').forEach((s) => seen.observe(s));
 }
 
-if (typeof document !== 'undefined') { startTimer(); if ($('#ask')) startAsk(); if ($('#wait')) startWait(); if ($('.story')) startStory(); }
+// 공유: 폰이면 공유 창을, 아니면 링크와 문장을 복사한다.
+function startShare() {
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-share]'); if (!b) return;
+    const url = new URL(b.dataset.path, document.baseURI).href, text = `${b.dataset.share} 전자레인지 돼요?에서 확인했어`;
+    try { if (navigator.share) await navigator.share({ title: '전자레인지 돼요?', text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); b.textContent = '링크를 복사했어요'; } } catch { /* 공유 창을 닫음 */ }
+  });
+}
+
+if (typeof document !== 'undefined') { startTimer(); startShare(); if ($('#ask')) startAsk(); if ($('#wait')) startWait(); if ($('.story')) startStory(); }

@@ -1,7 +1,7 @@
 // data.json + labels.json -> dist/ 정적 사이트 (첫 화면, 제품마다 한 페이지, 목록, 공유 그림, sitemap)
 import { readFile, writeFile, mkdir, rm, cp } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { esc, link, mark, entity, judge, summary, slugOf, clock, say, timeView, led, rankView, danger, card, instead, VERDICT, said, riseView, tileView, warnList, byHand, cardsOf, brandView, srcOf, cupsOf, placeOf, rankLink, brandSplit, brandOfName, containerOf, rado } from './app.js';
+import { esc, link, mark, entity, judge, summary, slugOf, clock, say, timeView, led, rankView, danger, card, instead, VERDICT, said, riseView, tileView, warnList, byHand, cardsOf, brandView, srcOf, cupsOf, placeOf, rankLink, brandSplit, brandOfName, containerOf, rado, resultView, shareLine, shareButton } from './app.js';
 import { drawOg } from './og.mjs';
 import { queryOf, isOurs, closeTo, QUESTIONS, QUESTION_TITLES } from './update.mjs';
 import { food, dots, shapeOf } from './art.js';
@@ -24,7 +24,7 @@ const names = ranks.filter((r) => !r.company), week = data.week;
 // 제품 dist/p/{이름}/index.html -> https://marimoisddong.github.io/microwave-ok/p/{이름}/
 const pages = [];
 const url = (path) => `${SITE}/${path.split('/').map(encodeURIComponent).join('/')}`;
-function meta({ path, title, desc, verdict = 'ok', seconds = 3, ld }) {
+function meta({ path, title, desc, verdict = 'ok', seconds = 3, ld, share }) {
   const image = `og/${path ? path.replace(/\/$/, '').replace(/\//g, '-') : 'home'}.png`;
   pages.push({ path, title, desc, image, verdict, seconds });
   return [
@@ -34,7 +34,7 @@ function meta({ path, title, desc, verdict = 'ok', seconds = 3, ld }) {
     '<meta property="og:type" content="website">',
     '<meta property="og:locale" content="ko_KR">',
     '<meta property="og:site_name" content="전자레인지 돼요?">',
-    `<meta property="og:title" content="${esc(title)}">`,
+    `<meta property="og:title" content="${esc(share || title)}">`,
     `<meta property="og:description" content="${esc(desc)}">`,
     `<meta property="og:url" content="${url(path)}">`,
     `<meta property="og:image" content="${url(image)}">`,
@@ -54,7 +54,8 @@ const a = data.answers;
 // 개수를 셀 때 본 범위와 질문마다의 GenRank 원문. 질문 페이지가 있으면 그쪽으로도 잇는다.
 const qUrl = (q) => `https://www.genrank.com/ko-kr/q/${encodeURIComponent(q)}`, qTitle = (q, i) => a?.byQuestion?.[q]?.title || QUESTION_TITLES[q] || `질문 ${i + 1}`;
 const scope = (root = '') => (a ? `<p class="src scope">조사 범위: GenRank 간편식 질문 ${a.questions}개에 AI가 한 답변 ${a.n}개, ${wk} 한 주. 질문 원문: ${QUESTIONS.map((q, i) => `${link(qUrl(q), qTitle(q, i))}${a.byQuestion?.[q] ? ` (<a href="${root}q/${encodeURIComponent(q)}/">셈</a>)` : ''}`).join(', ')}.</p>` : '');
-const answerFact = a ? `<h2>AI 답변 ${a.n}개 중 ${a.cup}개만 전자레인지용인지 말해요</h2>${dots(a.n, a.cup)}<p>점 하나가 AI 답변 하나예요. 몇 W로 돌리는지 말한 답변은 ${a.watt}개였어요. 조사 범위는 위 순위 아래에 적었어요.</p>` : '';
+const qs = Object.values(a?.byQuestion || {}).filter((q) => q.n);
+const answerFact = a ? `<h2>AI 답변 ${a.n}개 중 ${a.cup}개만 전자레인지용인지 말해요</h2>${dots(a.n, a.cup)}<p>점 하나가 AI 답변 하나예요. 몇 W로 돌리는지 말한 답변은 ${a.watt}개였어요.${qs.length ? ` 질문별로 보면 <b>${qs.length}개 중 ${qs.filter((q) => !q.cup).length}개</b>는 용기를 말한 답변이 하나도 없었어요.` : ''} 조사 범위는 위 순위 아래에 적었어요.</p>${qs.length ? `<div class="links">${QUESTIONS.filter((q) => a.byQuestion?.[q]?.n).map((q, i) => `<a href="q/${encodeURIComponent(q)}/">${esc(qTitle(q, i))} <small>용기 ${a.byQuestion[q].cup}개 / 답변 ${a.byQuestion[q].n}개</small></a>`).join('')}</div>` : ''}` : '';
 // 순위 목록 위에 한 번만: 목록 속 이름이 나온 답변 중 용기를 말한 답변 수
 const cupLine = (list) => { if (!a) return ''; const zero = list.every((r) => !a.names?.[r.name]?.cup); return `<p class="lead">${zero ? '아래 이름이 나온 AI 답변 중 용기를 말한 답변은 0개예요.' : `AI 답변 ${a.n}개 중 용기를 말한 답변은 ${a.cup}개예요.`} <small>답변 ${a.n}개, ${wk} 한 주</small></p>`; };
 
@@ -85,6 +86,8 @@ await out('index.html', fill(template, {
   meta: meta({ path: '', title: '전자레인지 돼요? 삐 소리 3초 전에 알려 주는 간편식 판정', desc: `AI가 추천한 라면과 간편식을 그 용기 그대로 돌려도 되는지 확인하고, 삐 소리 나기 3초 전에 폰으로 알려 줘요. ${week} 주차 순위.`, ld: { '@context': 'https://schema.org', '@type': 'WebApplication', name: '전자레인지 돼요?', url: `${SITE}/`, applicationCategory: 'LifestyleApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' } } }),
   led: led(3), food: food('cup'),
   rank: `${tileView(data)}${warn.length ? `<div class="links"><a href="no/">추천됐지만 용기째 돌리면 안 되는 것 ${warn.length}개</a></div>` : ''}${brandView(judge('신라면', data), data)}${cupLine(names.slice(0, 10))}${rankView(data) + riseView(data)}<p class="src">순위 출처: ${link(data.category.url, `GenRank.com ${data.category.name}`)}, ${wk}. 매주 화요일 저녁에 바뀌어요. 회사와 편의점 이름은 빼고 다시 번호를 매겨서 GenRank 원본 순위와 번호가 달라요.</p>${scope()}`,
+  // 첫 HTML에 이번 주 1~4위 판정을 미리 그려 둔다. 이름을 넣으면 그 자리가 바뀐다.
+  result: `<p class="hint">이번 주 AI 추천 1~4위를 미리 판정했어요. 위에 이름을 넣으면 바뀌어요.</p>${resultView(judge(names.slice(0, 4).map((r) => r.name).join('\n'), data), '700', data)}`,
   fact: answerFact || fact,
   links: `<div class="links"><a href="ok/">돌려도 되는 간편식과 시간표</a><a href="found/">자료에서 찾은 사실</a>${Object.keys(data.brands).map((b) => `<a href="b/${encodeURIComponent(slugOf(b))}/">${esc(b)} 용기별 판정</a>`).join('')}</div>`,
   footer,
@@ -94,8 +97,8 @@ await out('index.html', fill(template, {
 for (const p of data.products) {
   const path = `p/${slugOf(p.name)}/`, t = p.time ? Object.entries(p.time).map(([w, x]) => `${w}W ${say(x)}`).join(', ') : '';
   const others = p.verdict === 'ok' ? data.products.filter((x) => x.family === p.family && x !== p) : instead('700', data, [p]);
-  await out(`${path}index.html`, sub('../../', meta({ path, title: `${p.name} 전자레인지 ${p.verdict === 'ok' ? `돼요? ${t}` : VERDICT[p.verdict]}`, desc: `${p.name}: ${VERDICT[p.verdict]}. ${t ? `${t}. ` : ''}${p.text}`, verdict: p.verdict, seconds: p.time ? Object.values(p.time)[0] : 0, ld: crumbs(p.name, path) }),
-    `${esc(p.name)}, 전자레인지 돼요?`, `<p>${esc(p.text)}</p>${p.time ? `<h2 class="next">표기에 적힌 시간</h2>${Object.keys(p.time).map((w) => `<p>우리 집이 ${w}W라면</p>${timeView(p, w)}`).join('')}` : ''}${byHand(p)}${srcOf(p, data) || '<p class="src">조리 표기를 찾으면 여기에 출처와 함께 올려요.</p>'}${packTable(p.query)}${p.bag ? '' : relative(brandView([p], data, '../../'))}${others.length ? `<h2 class="next">${p.verdict === 'ok' ? '같은 이름의 다른 용기' : '대신 바로 돌릴 수 있는 것'}</h2><ul class="cards">${relative(others.map((x) => card(x, '700', { ...data, packs: {} }, '../../')).join(''))}</ul>` : ''}`, p.verdict, `${mark(p.verdict)}<div class="show">${p.time ? led(Object.values(p.time)[0]) : ''}${food(shapeOf(p.name))}</div>`));
+  await out(`${path}index.html`, sub('../../', meta({ path, title: `${p.name} 전자레인지 ${p.verdict === 'ok' ? `돼요? ${t}` : VERDICT[p.verdict]}`, desc: `${p.name}: ${VERDICT[p.verdict]}. ${t ? `${t}. ` : ''}${p.text}`, verdict: p.verdict, seconds: p.time ? Object.values(p.time)[0] : 0, ld: crumbs(p.name, path), share: shareLine(p.name, p.verdict) }),
+    `${esc(p.name)}, 전자레인지 돼요?`, `<p>${esc(p.text)}</p>${p.time ? `<h2 class="next">표기에 적힌 시간</h2>${Object.keys(p.time).map((w) => `<p>우리 집이 ${w}W라면</p>${timeView(p, w)}`).join('')}` : ''}${byHand(p)}${srcOf(p, data) || '<p class="src">조리 표기를 찾으면 여기에 출처와 함께 올려요.</p>'}${packTable(p.query)}${p.bag ? '' : relative(brandView([p], data, '../../'))}${others.length ? `<h2 class="next">${p.verdict === 'ok' ? '같은 이름의 다른 용기' : '대신 바로 돌릴 수 있는 것'}</h2><ul class="cards">${relative(others.map((x) => card(x, '700', { ...data, packs: {} }, '../../')).join(''))}</ul>` : ''}`, p.verdict, `${mark(p.verdict)}<div class="show">${p.time ? led(Object.values(p.time)[0]) : ''}${food(shapeOf(p.name))}</div>${shareButton(p.name, p.verdict, './')}`));
 }
 
 // ---------- AI가 추천한 이름마다 한 페이지 ----------
@@ -103,14 +106,14 @@ for (const r of names) {
   const path = `p/${slugOf(r.name)}/`, list = judge(r.name, data), v = summary(r.name, data);
   if (pages.some((x) => x.path === path)) continue;
   const lines = list.map((p) => `${p.name} ${VERDICT[p.verdict]}`).join(', ');
-  await out(`${path}index.html`, sub('../../', meta({ path, title: `${r.name} 전자레인지 돌려도 돼요? AI 추천 ${placeOf(r.name, data)}위`, desc: `AI가 추천한 간편식 ${placeOf(r.name, data)}위 ${r.name}. ${v === 'check' ? '조리 표기를 아직 찾지 못해 포장을 확인해야 해요' : lines}. ${week} 주차.`, verdict: v, seconds: 0, ld: crumbs(r.name, path) }),
-    `${esc(r.name)}, 전자레인지 돼요?`, `<p>이번 주 AI가 많이 추천한 간편식 ${placeOf(r.name, data)}위예요. ${rankLink(r, data)}, ${wk}.</p>${said(r.name, data)}${brandOfName(r.name, data) ? `<p><a href="../../b/${encodeURIComponent(slugOf(brandOfName(r.name, data)))}/">${esc(brandOfName(r.name, data))} 용기별 판정 모두 보기</a></p>` : ''}<h2 class="next">용기별로 보면</h2>${relative(cardsOf(list, '700', data, '../../') + brandView(list, data, '../../'))}${packTable(data.queries[r.name])}${list.some((p) => p.verdict === 'ok') ? '' : `<h2 class="next">대신 바로 돌릴 수 있는 것</h2><ul class="cards">${relative(instead('700', data, list).map((x) => card(x, '700', { ...data, packs: {} }, '../../')).join(''))}</ul>`}`, v, `${mark(v)}<div class="show">${[...new Set(list.map((p) => shapeOf(p.name)))].slice(0, 3).map((x) => food(x)).join('')}</div>`));
+  await out(`${path}index.html`, sub('../../', meta({ path, title: `${r.name} 전자레인지 돌려도 돼요? AI 추천 ${placeOf(r.name, data)}위`, desc: `AI가 추천한 간편식 ${placeOf(r.name, data)}위 ${r.name}. ${v === 'check' ? '조리 표기를 아직 찾지 못해 포장을 확인해야 해요' : lines}. ${week} 주차.`, verdict: v, seconds: 0, ld: crumbs(r.name, path), share: shareLine(r.name, v) }),
+    `${esc(r.name)}, 전자레인지 돼요?`, `<p>이번 주 AI가 많이 추천한 간편식 ${placeOf(r.name, data)}위예요. ${rankLink(r, data)}, ${wk}.</p>${said(r.name, data)}${brandOfName(r.name, data) ? `<p><a href="../../b/${encodeURIComponent(slugOf(brandOfName(r.name, data)))}/">${esc(brandOfName(r.name, data))} 용기별 판정 모두 보기</a></p>` : ''}<h2 class="next">용기별로 보면</h2>${relative(cardsOf(list, '700', data, '../../') + brandView(list, data, '../../'))}${packTable(data.queries[r.name])}${list.some((p) => p.verdict === 'ok') ? '' : `<h2 class="next">대신 바로 돌릴 수 있는 것</h2><ul class="cards">${relative(instead('700', data, list).map((x) => card(x, '700', { ...data, packs: {} }, '../../')).join(''))}</ul>`}`, v, `${mark(v)}<div class="show">${[...new Set(list.map((p) => shapeOf(p.name)))].slice(0, 3).map((x) => food(x)).join('')}</div>${shareButton(r.name, v, './')}`));
 }
 
 // ---------- 추천됐지만 돌리면 안 되는 것 (순위와 AI 답변에서 매주 자동으로) ----------
 if (warn.length) {
   // 저장된 '한 답변에라도 나온 수'는 그때 목록과 지금 목록이 같을 때만 쓴다. 판정이 바뀌면 다음 갱신 때 다시 센다.
-  const counted = data.answers?.warn, hit = counted?.names && counted.names.join() === warn.map((x) => x.name).join() ? counted : null, top = [...warn].sort((x, y) => (y.n || 0) - (x.n || 0))[0], zero = warn.every((x) => !x.cup);
+  const counted = data.answers?.warn, hit = counted?.names && counted.names.join() === names.filter((x) => summary(x.name, data) === 'no').map((x) => x.name).join() ? counted : null, top = [...warn].sort((x, y) => (y.n || 0) - (x.n || 0))[0], zero = warn.every((x) => !x.cup);
   await out('no/index.html', sub('../', meta({ path: 'no/', title: `AI가 추천했지만 용기째 돌리면 안 되는 간편식 ${warn.length}개`, desc: `${warn.slice(0, 4).map((x) => x.name).join(', ')} 등. ${week} 주차 GenRank 순위와 AI 답변에서 뽑았어요.`, verdict: 'no', seconds: 0, ld: crumbs('추천됐지만 돌리면 안 되는 것', 'no/') }),
     '추천됐지만, 용기째 돌리면 안 돼요', `${hit?.n ? `<p class="lead">AI 답변 ${data.answers.n}개 중 <b>${hit.n}개</b>에 아래 제품이 나왔어요. 그중 용기를 말해 준 답변은 <b>${hit.cup}개</b>예요.</p>${dots(data.answers.n, hit.n)}<p>불 켜진 점이 그 답변이에요. 가장 많이 나온 건 ${esc(top.name)}, ${top.n}개 답변이에요.</p>` : `<p class="lead">컵이나 사발째 돌리면 안 되는 것 ${warn.length}개예요.${a && zero ? ' 이 제품이 나온 AI 답변 중 용기를 말해 준 답변은 <b>0개</b>예요.' : ''} 봉지라면은 당연히 안 되니 세지 않았어요.</p>`}${scope('../')}<ul class="warns">${warn.map((x) => `<li><a href="../p/${encodeURIComponent(slugOf(x.name))}/">${esc(x.name)}</a><small>${rankLink(x, data)}</small>${x.n ? `<div class="count" style="--n:${x.n / data.answers.n}"><b>${x.n}</b> 답변에 나옴</div>` : ''}${cupsOf(judge(x.name, data)).map((p) => `<p><b>${esc(p.name)}</b> ${esc(p.text)}</p>${srcOf(p, data)}`).join('')}</li>`).join('')}</ul><p class="src">${hit?.n ? `막대는 AI 답변 ${data.answers.n}개 가운데 이름이 나온 비율이에요. ` : ''}매주 순위와 답변이 바뀌면 목록도 바뀌어요. ${wk}.</p><h2 class="next">대신 바로 돌릴 수 있는 것</h2><ul class="cards">${instead('700', data).map((x) => card(x, '700', { ...data, packs: {} }, '../')).join('')}</ul>`, 'no'));
 }

@@ -293,3 +293,8 @@ dialog[data-stage=hear] #adjust { display: none; }
 .bags { margin: 14px 0; padding: 12px 14px; border: 1.5px dashed #7d9488; border-radius: 12px; font-size: 15px; }
 .bags h3 { font-size: 16px; margin: 0 0 4px; }
 .split h2 { text-wrap: balance; }
+/* 판정을 친구에게 보내기 */
+.share { display: inline-flex; align-items: center; min-height: var(--tap); margin-top: 8px; padding: 0 14px; border: 1.5px solid currentColor; border-radius: 999px; background: none; font-size: var(--hint); font-weight: 700; }
+.cards .share { grid-column: 1 / -1; justify-self: start; }
+.band .share { margin-top: 14px; }
+.links small { font-weight: 400; color: var(--soft); margin-left: 6px; }
