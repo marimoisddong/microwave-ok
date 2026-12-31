@@ -20,6 +20,12 @@ https://marimoisddong.github.io/microwave-ok/
 
 위 v5 모바일 캡처 4장은 라이브(`/`, `/no/`, `/b/신라면/`, 첫 화면에서 "신라면" 판정)를 390×844 뷰포트에서 2배(780×1688)로 찍었습니다.
 
+| 판정 도장 (v6) | 도장 숫자 카운터와 보내기 (v6) | 10초 연습, 3초 전 알림 (v6) |
+|---|---|---|
+| ![판정 도장 모바일](docs/mobile-stamp.png) | ![판정 도장 데모](docs/demo-stamp.gif) | ![10초 연습 데모](docs/demo-timer.gif) |
+
+위 v6 캡처는 라이브(`/`)에서 390×844로 찍었습니다. `mobile-stamp.png`는 2배(780×1688) 정지 화면으로 이번 주 AI 추천 1~4위 판정 도장(5/8)이 보입니다. `demo-stamp.gif`는 빈 채로 "돌려도 돼요?"를 눌러 도장 숫자가 0→5로 오르고 "보내기"가 "링크를 복사했어요"로 바뀌는 5.8초, `demo-timer.gif`는 10초 연습 → 직접 같이 시작 → 0:03 "지금 문 여세요" → "2.4초 전, 안 들켰어요"까지 10.1초입니다. GIF 두 개는 390×844 1배, 10fps입니다.
+
 ## 실행
 
 ```
@@ -113,7 +119,7 @@ GENRANK_API_KEY=... FOODSAFETY_KEY=... node update.mjs   # 자료 새로 받기
 - **숫자 올라가기:** 사실 숫자(답변 48개, 17개 등)는 화면에 들어올 때 0부터 셉니다. HTML에는 처음부터 마지막 숫자가 들어 있고, 움직임을 줄인 기기에서는 세지 않습니다.
 - **배치:** 폰에서는 한 줄, 900px 이상에서는 판정과 순위를 두 단으로 나눕니다.
 - **그림:** 그릇 모양 다섯 가지와 7세그먼트 시계를 `art.js`, `app.js`에서 SVG로 직접 그립니다. 이모지와 외부 아이콘은 쓰지 않습니다.
-- **캡처:** v5 화면 4장은 390×844에서 `docs/mobile-home.png`(첫 화면), `docs/mobile-no.png`(`/no/`), `docs/mobile-brand-shinramyeon.png`(`/b/신라면/`), `docs/mobile-result.png`(신라면 판정 결과)로 찍었습니다.
+- **캡처:** v5 화면 4장은 390×844에서 `docs/mobile-home.png`(첫 화면), `docs/mobile-no.png`(`/no/`), `docs/mobile-brand-shinramyeon.png`(`/b/신라면/`), `docs/mobile-result.png`(신라면 판정 결과)로 찍었습니다. v6은 `docs/mobile-stamp.png`(판정 도장 카드, 2배 780×1688)와 움직임 GIF `docs/demo-stamp.gif`(도장 숫자 0→5와 보내기), `docs/demo-timer.gif`(10초 연습과 3초 전 알림)를 더했습니다.
 
 ## 판정 기준
 
