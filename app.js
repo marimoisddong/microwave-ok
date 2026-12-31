@@ -49,10 +49,32 @@ export const say = (s) => [Math.floor(s / 60) && `${Math.floor(s / 60)}분`, s %
 
 // 봉지째는 모두 안 되니까, 컵이나 사발이 있는 이름은 컵과 사발만으로 판정한다.
 export const cupsOf = (list) => { const cups = list.filter((p) => !p.bag); return cups.length ? cups : list; };
+// 브랜드 상자와 순위 줄이 같이 쓰는 판정 자료: 브랜드에 속한 컵과 사발을 되는 것과 안 되는 것으로 나눈다.
+// 지금 살 수 없을 수도 있는 한정판은 개수에서 빼고 따로 둔다.
+export function brandSplit(brand, data) {
+  const fams = data.brands?.[brand] || [], cups = data.products.filter((p) => fams.includes(p.family) && !p.bag), all = cups.filter((p) => !p.limited);
+  return { all, ok: all.filter((p) => p.verdict === 'ok'), no: all.filter((p) => p.verdict === 'no'), limited: cups.filter((p) => p.limited) };
+}
+// 받침이 있으면 "이라도", 없으면 "라도"
+export const rado = (w) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return `${w}${c >= 0 && c < 11172 && c % 28 ? '이라도' : '라도'}`; };
+// "신라면"처럼 브랜드 전체를 부르는 이름이면 그 브랜드를 돌려준다. "신라면 더 레드"는 브랜드가 아니라 제품이다.
+export const brandOfName = (name, data) => { const fams = [...new Set(judge(name, data).map((p) => p.family))]; return fams.length === 1 && data.brands?.[fams[0]] ? fams[0] : null; };
 export function summary(name, data) {
+  const brand = brandOfName(name, data), split = brand && brandSplit(brand, data);
+  if (split?.ok.length && split.no.length) return 'mix';
   const kinds = new Set(cupsOf(judge(name, data)).map((p) => p.verdict));
   return kinds.size > 1 ? 'mix' : [...kinds][0];
 }
+
+// 회사와 편의점 이름을 뺀 뒤의 순서. 번호가 비지 않고, 같은 순위면 "공동"을 붙인다.
+export function placeOf(name, data) {
+  const all = data.ranks.filter((r) => !r.company), me = all.find((r) => r.name === name);
+  if (!me) return '';
+  const n = 1 + all.filter((r) => r.rank < me.rank).length;
+  return `${all.filter((r) => r.rank === me.rank).length > 1 ? '공동 ' : ''}${n}`;
+}
+// 그릇 종류는 이름과 봉지 표시로만 적는다.
+export const containerOf = (p) => (p.bag ? '봉지' : /사발/.test(p.name) ? '사발' : /컵/.test(p.name) ? '컵' : /봉지/.test(p.name) ? '봉지' : '용기');
 
 // 업체가 신고한 포장재질에서 돌리면 위험한 재질을 찾는다. 재질만 보고 "돼요"라고 하지는 않는다.
 export function danger(pack) {
@@ -76,6 +98,7 @@ const ICON = {
 export const mark = (v) => `<span class="mark ${v}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[v]}</svg>${VERDICT[v]}</span>`;
 export const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
 export const entity = (r, data) => (r?.slug ? `https://www.genrank.com/ko-kr/e/${encodeURIComponent(r.slug)}` : data.category.url);
+export const rankLink = (r, data) => link(entity(r, data), `GenRank 원본 ${r.rank}위`);
 
 export function timeView(p, watt) {
   if (!p.time) return '';
@@ -102,7 +125,7 @@ export const rankOf = (p, data) => data.ranks.find((r) => !r.company && (r.name 
 
 export function card(p, watt, data, root = '') {
   const rank = rankOf(p, data), page = p.id ? `<a href="${root}p/${encodeURIComponent(slugOf(p.name))}/">${esc(p.name)}</a>` : esc(p.name);
-  return `<li>${food(shapeOf(p.name), false)}<h3>${page}</h3>${mark(p.verdict)}<p>${esc(p.text)}</p>${timeView(p, watt)}${byHand(p)}${packView(p.query, data)}${srcOf(p, data)}${rank ? `<p class="src">AI 추천 ${rank.rank}위, ${link(entity(rank, data), 'GenRank 원본')}</p>` : ''}</li>`;
+  return `<li>${food(shapeOf(p.name), false)}<h3>${page}</h3>${mark(p.verdict)}<p>${esc(p.text)}</p>${timeView(p, watt)}${byHand(p)}${packView(p.query, data)}${srcOf(p, data)}${rank ? `<p class="src">AI 추천 ${placeOf(rank.name, data)}위, ${rankLink(rank, data)}</p>` : ''}</li>`;
 }
 
 // 못 돌리는 것만 나왔을 때 바로 할 수 있는 다음 행동
@@ -118,9 +141,9 @@ export function cardsOf(list, watt, data, root = '') {
 // 같은 브랜드인데 용기에 따라 되는 것과 안 되는 것이 갈리면 나란히 보여 준다.
 export function brandView(list, data, root = '', watt = '1000') {
   return Object.entries(data.brands).filter(([, fams]) => list.some((p) => fams.includes(p.family))).map(([brand, fams]) => {
-    const all = data.products.filter((p) => fams.includes(p.family) && !p.bag), side = (v) => all.filter((p) => p.verdict === v), ok = side('ok'), no = side('no');
+    const { ok, no, limited } = brandSplit(brand, data);
     const item = (p) => `<li>${food(shapeOf(p.name), false)}<a href="${root}p/${encodeURIComponent(slugOf(p.name))}/">${esc(p.name.replace(/ \d+g$/, ''))}</a><small>${p.time ? `${timeFor(p, watt) ? `${watt}W ${say(timeFor(p, watt))}` : ''}${p.limited ? ', 한정판' : ''}` : '끓는 물만'}</small></li>`;
-    return ok.length && no.length ? `<section class="split"><h2>같은 ${esc(brand)}인데 ${ok.length}개는 되고 ${no.length}개는 안 돼요</h2><div><div class="ok">${mark('ok')}<ul>${ok.map(item).join('')}</ul></div><div class="no">${mark('no')}<ul>${no.map(item).join('')}</ul></div></div><p class="hint">컵과 사발만 견줬어요. 봉지째는 모두 안 돼요.</p></section>` : '';
+    return ok.length && no.length ? `<section class="split"><h2>같은 <a href="${root}b/${encodeURIComponent(slugOf(brand))}/">${esc(brand)}</a>인데 ${ok.length}개는 되고 ${no.length}개는 안 돼요</h2><div><div class="ok">${mark('ok')}<ul>${ok.map(item).join('')}</ul></div><div class="no">${mark('no')}<ul>${no.map(item).join('')}</ul></div></div><p class="hint">컵과 사발만 견줬어요. 봉지째는 모두 안 돼요.${limited.length ? ` ${limited.map((p) => esc(p.name.replace(/ \d+g$/, ''))).join(', ')}도 되지만 한정판이라 개수에서 뺐어요.` : ''}</p></section>` : '';
   }).join('');
 }
 
@@ -130,11 +153,12 @@ export function resultView(list, watt, data) {
 }
 
 // 지난주와 달라진 순위, AI 답변에서 센 개수. 자료가 없으면 아무것도 쓰지 않는다.
-const moved = (r) => (!r.prev ? ', 이번 주 처음' : r.prev !== r.rank ? `, 지난주 ${r.prev}위` : '');
-export const said = (name, data) => { const c = data.answers?.names?.[name]; return c?.n ? `<small>AI 답변 ${c.n}개에 나왔고, 용기를 말한 답변은 ${c.cup}개예요</small>` : ''; };
+const moved = (r) => (!r.prev ? ', 이번 주 처음' : r.prev !== r.rank ? `, 지난주 원본 ${r.prev}위` : '');
+// 용기를 말한 답변이 0개라는 말은 목록 위에 한 번만 적고, 줄에는 있을 때만 적는다.
+export const said = (name, data) => { const c = data.answers?.names?.[name]; return c?.n ? `<small>AI 답변 ${c.n}개에 나왔어요${c.cup ? `, 용기를 말한 답변 ${c.cup}개` : ''}</small>` : ''; };
 
 export function rankView(data, count = 10) {
-  return `<ol class="ranks">${data.ranks.filter((r) => !r.company).slice(0, count).map((r) => `<li><b>${r.rank}</b><span><a href="p/${encodeURIComponent(slugOf(r.name))}/" data-pick="${esc(r.name)}">${esc(r.name)}</a><small>${link(entity(r, data), 'GenRank 원본')}${moved(r)}</small>${said(r.name, data)}</span>${mark(summary(r.name, data))}</li>`).join('')}</ol>`;
+  return `<ol class="ranks">${data.ranks.filter((r) => !r.company).slice(0, count).map((r) => `<li><b>${placeOf(r.name, data)}</b><span><a href="p/${encodeURIComponent(slugOf(r.name))}/" data-pick="${esc(r.name)}">${esc(r.name)}</a><small>${rankLink(r, data)}${moved(r)}</small>${said(r.name, data)}</span>${mark(summary(r.name, data))}</li>`).join('')}</ol>`;
 }
 
 // AI가 추천한 이름 하나가 칸 하나. 순위가 바뀌면 칸과 숫자도 바뀐다.
@@ -153,7 +177,7 @@ export function warnList(data) {
 export function riseView(data) {
   const all = data.ranks.filter((r) => !r.company), known = all.filter((r) => summary(r.name, data) !== 'check').length;
   const up = all.filter((r) => r.prev > r.rank).sort((a, b) => (b.prev - b.rank) - (a.prev - a.rank)).slice(0, 3);
-  return `${up.length ? `<h2>지난주보다 많이 오른 것</h2><ul class="ranks rose">${up.map((r) => `<li><b>+${r.prev - r.rank}</b><span><a href="p/${encodeURIComponent(slugOf(r.name))}/" data-pick="${esc(r.name)}">${esc(r.name)}</a><small>${r.prev}위에서 ${r.rank}위로, ${link(entity(r, data), 'GenRank 원본')}</small></span>${mark(summary(r.name, data))}</li>`).join('')}</ul>` : ''}<p class="hint">라면은 컵과 사발 기준이에요. 봉지째는 모두 안 돼요. 순위 속 제품 ${all.length}개 중 ${known}개는 조리 표기를 찾았고, ${all.length - known}개는 아직 포장을 봐야 해요.</p>`;
+  return `${up.length ? `<h2>지난주보다 많이 오른 것</h2><ul class="ranks rose">${up.map((r) => `<li><b>+${r.prev - r.rank}</b><span><a href="p/${encodeURIComponent(slugOf(r.name))}/" data-pick="${esc(r.name)}">${esc(r.name)}</a><small>GenRank 원본 ${r.prev}위에서 ${r.rank}위로, ${link(entity(r, data), '원본 보기')}</small></span>${mark(summary(r.name, data))}</li>`).join('')}</ul>` : ''}<p class="hint">라면은 컵과 사발 기준이에요. 봉지째는 모두 안 돼요. 순위 속 제품 ${all.length}개 중 ${known}개는 조리 표기를 찾았고, ${all.length - known}개는 아직 포장을 봐야 해요.</p>`;
 }
 
 // 전자레인지 시계처럼 보이는 숫자

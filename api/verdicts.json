@@ -1,0 +1,1282 @@
+{
+ "week": "2026-12-27",
+ "checked": "2026-12-31",
+ "source": {
+  "ranks": "https://www.genrank.com/ko-kr/c/products-food-instant",
+  "answers": [
+   "https://www.genrank.com/ko-kr/q/food-instant-best-convenience-store-food",
+   "https://www.genrank.com/ko-kr/q/food-instant-best-spicy-ramen",
+   "https://www.genrank.com/ko-kr/q/food-instant-best-diet-meal",
+   "https://www.genrank.com/ko-kr/q/instant-meals-offer-value-money-ko",
+   "https://www.genrank.com/ko-kr/q/instant-noodles-ready-meals-ko",
+   "https://www.genrank.com/ko-kr/q/food-instant-transactional-solo-meal",
+   "https://www.genrank.com/ko-kr/q/food-instant-best-instant-rice",
+   "https://www.genrank.com/ko-kr/q/food-instant-best-frozen-meal-3"
+  ]
+ },
+ "products": [
+  {
+   "name": "신라면 봉지",
+   "container": "봉지",
+   "verdict": "move",
+   "verdictText": "그릇에 옮겨요",
+   "time": null,
+   "source": {
+    "name": "식약처 안내 보도",
+    "url": "https://www.fnnews.com/news/201905290929587661"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%8B%A0%EB%9D%BC%EB%A9%B4-%EB%B4%89%EC%A7%80/"
+  },
+  {
+   "name": "신라면블랙 사발 101g",
+   "container": "사발",
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "time": {
+    "700": 160,
+    "1000": 120
+   },
+   "source": {
+    "name": "푸드QR 제품 정보",
+    "url": "https://foodqr.kr/01/08801043041447"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%8B%A0%EB%9D%BC%EB%A9%B4%EB%B8%94%EB%9E%99-%EC%82%AC%EB%B0%9C-101g/"
+  },
+  {
+   "name": "신라면 컵",
+   "container": "컵",
+   "verdict": "no",
+   "verdictText": "돌리지 마세요",
+   "time": null,
+   "source": {
+    "name": "농심 공식 제품 정보",
+    "url": "https://www.nongshim.com/qr/index?codeId=3537"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%8B%A0%EB%9D%BC%EB%A9%B4-%EC%BB%B5/"
+  },
+  {
+   "name": "신라면 큰사발면 114g",
+   "container": "사발",
+   "verdict": "no",
+   "verdictText": "돌리지 마세요",
+   "time": null,
+   "source": {
+    "name": "용기 옆면 표기 직접 확인",
+    "url": null
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%8B%A0%EB%9D%BC%EB%A9%B4-%ED%81%B0%EC%82%AC%EB%B0%9C%EB%A9%B4-114g/"
+  },
+  {
+   "name": "신라면 툼바 큰사발 113g",
+   "container": "사발",
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "time": {
+    "700": 160,
+    "1000": 120
+   },
+   "source": {
+    "name": "농심 툼바 공식 페이지",
+    "url": "https://brand.nongshim.com/shintoomba/main/index"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%8B%A0%EB%9D%BC%EB%A9%B4-%ED%88%BC%EB%B0%94-%ED%81%B0%EC%82%AC%EB%B0%9C-113g/"
+  },
+  {
+   "name": "신라면 툼바 봉지",
+   "container": "봉지",
+   "verdict": "move",
+   "verdictText": "그릇에 옮겨요",
+   "time": null,
+   "source": {
+    "name": "식약처 안내 보도",
+    "url": "https://www.fnnews.com/news/201905290929587661"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%8B%A0%EB%9D%BC%EB%A9%B4-%ED%88%BC%EB%B0%94-%EB%B4%89%EC%A7%80/"
+  },
+  {
+   "name": "신라면 더 레드 큰사발 117g",
+   "container": "사발",
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "time": {
+    "700": 150,
+    "1000": 120
+   },
+   "source": {
+    "name": "농심 더 레드 공식 페이지",
+    "url": "https://brand.nongshim.com/shinthered/main/index?searchProdCode=1221"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%8B%A0%EB%9D%BC%EB%A9%B4-%EB%8D%94-%EB%A0%88%EB%93%9C-%ED%81%B0%EC%82%AC%EB%B0%9C-117g/"
+  },
+  {
+   "name": "신라면 제페토 큰사발 117g",
+   "container": "사발",
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "time": {
+    "700": 150,
+    "1000": 120
+   },
+   "source": {
+    "name": "용기 옆면 표기 직접 확인",
+    "url": null
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%8B%A0%EB%9D%BC%EB%A9%B4-%EC%A0%9C%ED%8E%98%ED%86%A0-%ED%81%B0%EC%82%AC%EB%B0%9C-117g/"
+  },
+  {
+   "name": "신라면 더 레드 봉지",
+   "container": "봉지",
+   "verdict": "move",
+   "verdictText": "그릇에 옮겨요",
+   "time": null,
+   "source": {
+    "name": "식약처 안내 보도",
+    "url": "https://www.fnnews.com/news/201905290929587661"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%8B%A0%EB%9D%BC%EB%A9%B4-%EB%8D%94-%EB%A0%88%EB%93%9C-%EB%B4%89%EC%A7%80/"
+  },
+  {
+   "name": "신라면 건면 봉지",
+   "container": "봉지",
+   "verdict": "move",
+   "verdictText": "그릇에 옮겨요",
+   "time": null,
+   "source": {
+    "name": "식약처 안내 보도",
+    "url": "https://www.fnnews.com/news/201905290929587661"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%8B%A0%EB%9D%BC%EB%A9%B4-%EA%B1%B4%EB%A9%B4-%EB%B4%89%EC%A7%80/"
+  },
+  {
+   "name": "신라면 건면사발 77g",
+   "container": "사발",
+   "verdict": "no",
+   "verdictText": "돌리지 마세요",
+   "time": null,
+   "source": {
+    "name": "농심 공식 상세표, 품목보고번호 2007014900270",
+    "url": null
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%8B%A0%EB%9D%BC%EB%A9%B4-%EA%B1%B4%EB%A9%B4%EC%82%AC%EB%B0%9C-77g/"
+  },
+  {
+   "name": "불닭볶음면 큰컵 105g",
+   "container": "컵",
+   "verdict": "no",
+   "verdictText": "돌리지 마세요",
+   "time": null,
+   "source": {
+    "name": "코스트코 상품 표기",
+    "url": "https://www.costco.co.kr/Foods/Processed-Food/PastaNoodles/Samyang-Buldak-Cup-Ramyun-105g-x-16/p/638431"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EB%B6%88%EB%8B%AD%EB%B3%B6%EC%9D%8C%EB%A9%B4-%ED%81%B0%EC%BB%B5-105g/"
+  },
+  {
+   "name": "불닭볶음면 봉지",
+   "container": "봉지",
+   "verdict": "move",
+   "verdictText": "그릇에 옮겨요",
+   "time": null,
+   "source": {
+    "name": "식약처 안내 보도",
+    "url": "https://www.fnnews.com/news/201905290929587661"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EB%B6%88%EB%8B%AD%EB%B3%B6%EC%9D%8C%EB%A9%B4-%EB%B4%89%EC%A7%80/"
+  },
+  {
+   "name": "까르보 불닭볶음면 큰컵 105g",
+   "container": "컵",
+   "verdict": "no",
+   "verdictText": "돌리지 마세요",
+   "time": null,
+   "source": {
+    "name": "코스트코 상품 표기",
+    "url": "https://www.costco.co.kr/Foods/Processed-Food/PastaNoodles/Samyang-Carbo-Buldak-Cup-Ramyun-105g-x-16/p/615854"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EA%B9%8C%EB%A5%B4%EB%B3%B4-%EB%B6%88%EB%8B%AD%EB%B3%B6%EC%9D%8C%EB%A9%B4-%ED%81%B0%EC%BB%B5-105g/"
+  },
+  {
+   "name": "까르보불닭 봉지",
+   "container": "봉지",
+   "verdict": "move",
+   "verdictText": "그릇에 옮겨요",
+   "time": null,
+   "source": {
+    "name": "식약처 안내 보도",
+    "url": "https://www.fnnews.com/news/201905290929587661"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EA%B9%8C%EB%A5%B4%EB%B3%B4%EB%B6%88%EB%8B%AD-%EB%B4%89%EC%A7%80/"
+  },
+  {
+   "name": "짜파게티 큰사발 123g",
+   "container": "사발",
+   "verdict": "no",
+   "verdictText": "돌리지 마세요",
+   "time": null,
+   "source": {
+    "name": "코스트코 상품 표기",
+    "url": "https://www.costco.co.kr/Foods/Processed-Food/PastaNoodles/Nongshim-Chapagetti-Bid-Bowl-Noodle-123g-x-16/p/675727"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%A7%9C%ED%8C%8C%EA%B2%8C%ED%8B%B0-%ED%81%B0%EC%82%AC%EB%B0%9C-123g/"
+  },
+  {
+   "name": "짜파게티 더 블랙 사발",
+   "container": "사발",
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "time": {
+    "700": 220,
+    "1000": 180
+   },
+   "source": {
+    "name": "농심 짜파게티 공식 페이지",
+    "url": "https://brand.nongshim.com/chapagetti/product/index?13="
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%A7%9C%ED%8C%8C%EA%B2%8C%ED%8B%B0-%EB%8D%94-%EB%B8%94%EB%9E%99-%EC%82%AC%EB%B0%9C/"
+  },
+  {
+   "name": "짜파게티 봉지",
+   "container": "봉지",
+   "verdict": "move",
+   "verdictText": "그릇에 옮겨요",
+   "time": null,
+   "source": {
+    "name": "식약처 안내 보도",
+    "url": "https://www.fnnews.com/news/201905290929587661"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%A7%9C%ED%8C%8C%EA%B2%8C%ED%8B%B0-%EB%B4%89%EC%A7%80/"
+  },
+  {
+   "name": "진라면 큰컵",
+   "container": "컵",
+   "verdict": "check",
+   "verdictText": "포장 확인",
+   "time": null,
+   "source": {
+    "name": "비즈워치 보도",
+    "url": "https://news.bizwatch.co.kr/article/consumer/2018/03/30/0011"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%A7%84%EB%9D%BC%EB%A9%B4-%ED%81%B0%EC%BB%B5/"
+  },
+  {
+   "name": "진라면 매운맛 소컵 65g",
+   "container": "컵",
+   "verdict": "no",
+   "verdictText": "돌리지 마세요",
+   "time": null,
+   "source": {
+    "name": "용기 표기 직접 확인",
+    "url": null
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%A7%84%EB%9D%BC%EB%A9%B4-%EB%A7%A4%EC%9A%B4%EB%A7%9B-%EC%86%8C%EC%BB%B5-65g/"
+  },
+  {
+   "name": "진라면 봉지",
+   "container": "봉지",
+   "verdict": "move",
+   "verdictText": "그릇에 옮겨요",
+   "time": null,
+   "source": {
+    "name": "식약처 안내 보도",
+    "url": "https://www.fnnews.com/news/201905290929587661"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%A7%84%EB%9D%BC%EB%A9%B4-%EB%B4%89%EC%A7%80/"
+  },
+  {
+   "name": "틈새라면 빨계떡 봉지",
+   "container": "봉지",
+   "verdict": "move",
+   "verdictText": "그릇에 옮겨요",
+   "time": null,
+   "source": {
+    "name": "식약처 안내 보도",
+    "url": "https://www.fnnews.com/news/201905290929587661"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%ED%8B%88%EC%83%88%EB%9D%BC%EB%A9%B4-%EB%B9%A8%EA%B3%84%EB%96%A1-%EB%B4%89%EC%A7%80/"
+  },
+  {
+   "name": "오뚜기 컵누들 매콤한맛",
+   "container": "컵",
+   "verdict": "check",
+   "verdictText": "포장 확인",
+   "time": null,
+   "source": {
+    "name": "용기 표기 직접 확인",
+    "url": null
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%98%A4%EB%9A%9C%EA%B8%B0-%EC%BB%B5%EB%88%84%EB%93%A4-%EB%A7%A4%EC%BD%A4%ED%95%9C%EB%A7%9B/"
+  },
+  {
+   "name": "진짬뽕 용기 115g",
+   "container": "용기",
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "time": {
+    "700": 150,
+    "1000": 120
+   },
+   "source": {
+    "name": "코스트코 상품 표기",
+    "url": "https://www.costco.co.kr/Foods/Processed-Food/PastaNoodles/Ottogi-Jin-Spicy-Seafood-Noodles-Bowl-115g-x-12/p/687113"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%A7%84%EC%A7%AC%EB%BD%95-%EC%9A%A9%EA%B8%B0-115g/"
+  },
+  {
+   "name": "콕콕콕 라면볶이 용기 120g",
+   "container": "용기",
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "time": {
+    "700": 240,
+    "1000": 210
+   },
+   "source": {
+    "name": "코스트코 상품 표기",
+    "url": "https://www.costco.co.kr/Foods/Processed-Food/PastaNoodles/Ottogi-Rappoki-Bowl-120g-x-12/p/687105"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%BD%95%EC%BD%95%EC%BD%95-%EB%9D%BC%EB%A9%B4%EB%B3%B6%EC%9D%B4-%EC%9A%A9%EA%B8%B0-120g/"
+  },
+  {
+   "name": "육개장 큰사발면",
+   "container": "사발",
+   "verdict": "no",
+   "verdictText": "돌리지 마세요",
+   "time": null,
+   "source": {
+    "name": "농심 공식 제품 정보",
+    "url": "https://www.nongshim.com/qr/index?codeId=3560"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%9C%A1%EA%B0%9C%EC%9E%A5-%ED%81%B0%EC%82%AC%EB%B0%9C%EB%A9%B4/"
+  },
+  {
+   "name": "햇반 백미밥 210g",
+   "container": "용기",
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "time": {
+    "700": 120
+   },
+   "source": {
+    "name": "컬리 상품 표기",
+    "url": "https://www.kurly.com/goods/5099455"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%ED%96%87%EB%B0%98-%EB%B0%B1%EB%AF%B8%EB%B0%A5-210g/"
+  },
+  {
+   "name": "햇반 잡곡밥 210g",
+   "container": "용기",
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "time": {
+    "700": 120,
+    "1000": 90
+   },
+   "source": {
+    "name": "코스트코 상품 표기",
+    "url": "https://www.costco.co.kr/Foods/Processed-Food/Instant-Food/Hetbahn-Grain-Cooked-Rice-210g-x-36/p/660624"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%ED%96%87%EB%B0%98-%EC%9E%A1%EA%B3%A1%EB%B0%A5-210g/"
+  },
+  {
+   "name": "햇반 컵반 스팸마요덮밥 219g",
+   "container": "컵",
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "time": {
+    "700": 120,
+    "1000": 90
+   },
+   "source": {
+    "name": "코스트코 상품 표기",
+    "url": "https://www.costco.co.kr/Foods/Processed-Food/Instant-Food/CJ-Cooked-Rice-with-Spam-Mayonnaise-219g-x-12ct/p/618207"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%ED%96%87%EB%B0%98-%EC%BB%B5%EB%B0%98-%EC%8A%A4%ED%8C%B8%EB%A7%88%EC%9A%94%EB%8D%AE%EB%B0%A5-219g/"
+  },
+  {
+   "name": "햇반 컵반 스팸김치덮밥 251g",
+   "container": "컵",
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "time": {
+    "700": 120,
+    "1000": 90
+   },
+   "source": {
+    "name": "CJ더마켓 공식 표기",
+    "url": "https://www.cjthemarket.com/the/product/product-main?prdCd=40144457"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%ED%96%87%EB%B0%98-%EC%BB%B5%EB%B0%98-%EC%8A%A4%ED%8C%B8%EA%B9%80%EC%B9%98%EB%8D%AE%EB%B0%A5-251g/"
+  },
+  {
+   "name": "햇반 컵반 미역국밥 167g",
+   "container": "컵",
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "time": {
+    "700": 120
+   },
+   "source": {
+    "name": "컬리 상품 표기",
+    "url": "https://www.kurly.com/goods/5041176"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%ED%96%87%EB%B0%98-%EC%BB%B5%EB%B0%98-%EB%AF%B8%EC%97%AD%EA%B5%AD%EB%B0%A5-167g/"
+  },
+  {
+   "name": "햇반 컵반 황태국밥 170g",
+   "container": "컵",
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "time": {
+    "700": 240,
+    "1000": 180
+   },
+   "source": {
+    "name": "SSG 상품 표기",
+    "url": "https://www.ssg.com/item/itemView.ssg?itemId=1000011000375"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%ED%96%87%EB%B0%98-%EC%BB%B5%EB%B0%98-%ED%99%A9%ED%83%9C%EA%B5%AD%EB%B0%A5-170g/"
+  },
+  {
+   "name": "오뚜기밥 작은밥 150g",
+   "container": "용기",
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "time": {
+    "700": 120
+   },
+   "source": {
+    "name": "코스트코 상품 표기",
+    "url": "https://www.costco.co.kr/Foods/p/630948"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%98%A4%EB%9A%9C%EA%B8%B0%EB%B0%A5-%EC%9E%91%EC%9D%80%EB%B0%A5-150g/"
+  },
+  {
+   "name": "오뚜기밥 고시히카리 210g",
+   "container": "용기",
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "time": {
+    "700": 150
+   },
+   "source": {
+    "name": "코스트코 상품 표기",
+    "url": "https://www.costco.co.kr/Foods/p/614343"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%98%A4%EB%9A%9C%EA%B8%B0%EB%B0%A5-%EA%B3%A0%EC%8B%9C%ED%9E%88%EC%B9%B4%EB%A6%AC-210g/"
+  },
+  {
+   "name": "오뚜기밥 큰밥 300g",
+   "container": "용기",
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "time": {
+    "700": 210
+   },
+   "source": {
+    "name": "코스트코 상품 표기",
+    "url": "https://www.costco.co.kr/Foods/p/630947"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%98%A4%EB%9A%9C%EA%B8%B0%EB%B0%A5-%ED%81%B0%EB%B0%A5-300g/"
+  },
+  {
+   "name": "오뚜기 컵밥 얼큰순후추돼지국밥 311.5g",
+   "container": "컵",
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "time": {
+    "700": 120
+   },
+   "source": {
+    "name": "컬리 상품 표기",
+    "url": "https://www.kurly.com/goods/1001450997"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%98%A4%EB%9A%9C%EA%B8%B0-%EC%BB%B5%EB%B0%A5-%EC%96%BC%ED%81%B0%EC%88%9C%ED%9B%84%EC%B6%94%EB%8F%BC%EC%A7%80%EA%B5%AD%EB%B0%A5-311.5g/"
+  },
+  {
+   "name": "오뚜기 3분 카레 약간매운맛 200g",
+   "container": "용기",
+   "verdict": "move",
+   "verdictText": "그릇에 옮겨요",
+   "time": {
+    "700": 120,
+    "1000": 60
+   },
+   "source": {
+    "name": "다이소몰 상품 표기",
+    "url": "https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=104529031"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%98%A4%EB%9A%9C%EA%B8%B0-3%EB%B6%84-%EC%B9%B4%EB%A0%88-%EC%95%BD%EA%B0%84%EB%A7%A4%EC%9A%B4%EB%A7%9B-200g/"
+  },
+  {
+   "name": "비비고 설렁탕 500g",
+   "container": "용기",
+   "verdict": "move",
+   "verdictText": "그릇에 옮겨요",
+   "time": {
+    "700": 270
+   },
+   "source": {
+    "name": "컬리 상품 표기",
+    "url": "https://www.kurly.com/goods/1001362207"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EB%B9%84%EB%B9%84%EA%B3%A0-%EC%84%A4%EB%A0%81%ED%83%95-500g/"
+  },
+  {
+   "name": "한촌설렁탕 설렁탕집 설렁탕",
+   "container": "용기",
+   "verdict": "move",
+   "verdictText": "그릇에 옮겨요",
+   "time": null,
+   "source": {
+    "name": "윙잇 상품 표기",
+    "url": "https://www.wingeat.com/item/hanchonsullungtang"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%ED%95%9C%EC%B4%8C%EC%84%A4%EB%A0%81%ED%83%95-%EC%84%A4%EB%A0%81%ED%83%95%EC%A7%91-%EC%84%A4%EB%A0%81%ED%83%95/"
+  },
+  {
+   "name": "비비고 찐 왕교자 175g",
+   "container": "용기",
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "time": {
+    "1000": 150
+   },
+   "source": {
+    "name": "헤럴드경제 보도",
+    "url": "https://biz.heraldcorp.com/article/2049148"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EB%B9%84%EB%B9%84%EA%B3%A0-%EC%B0%90-%EC%99%95%EA%B5%90%EC%9E%90-175g/"
+  },
+  {
+   "name": "비비고 왕교자 큰 봉지",
+   "container": "봉지",
+   "verdict": "move",
+   "verdictText": "그릇에 옮겨요",
+   "time": null,
+   "source": {
+    "name": "식약처 안내 보도",
+    "url": "https://www.fnnews.com/news/201905290929587661"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EB%B9%84%EB%B9%84%EA%B3%A0-%EC%99%95%EA%B5%90%EC%9E%90-%ED%81%B0-%EB%B4%89%EC%A7%80/"
+  },
+  {
+   "name": "한우물 구운주먹밥 100g",
+   "container": "용기",
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "time": {
+    "700": 150,
+    "1000": 120
+   },
+   "source": {
+    "name": "코스트코 상품 표기",
+    "url": "https://www.costco.co.kr/Foods/Frozen-Foods/Fried-Rice/Hanwoomul-Riceball-Mix-100gx30/p/636448"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%ED%95%9C%EC%9A%B0%EB%AC%BC-%EA%B5%AC%EC%9A%B4%EC%A3%BC%EB%A8%B9%EB%B0%A5-100g/"
+  },
+  {
+   "name": "풀무원 구운주먹밥 100g",
+   "container": "용기",
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "time": {
+    "700": 120,
+    "1000": 100
+   },
+   "source": {
+    "name": "컬리 상품 표기",
+    "url": "https://www.kurly.com/goods/1000179732"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%ED%92%80%EB%AC%B4%EC%9B%90-%EA%B5%AC%EC%9A%B4%EC%A3%BC%EB%A8%B9%EB%B0%A5-100g/"
+  },
+  {
+   "name": "오든든 구운주먹밥 100g",
+   "container": "용기",
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "time": {
+    "700": 150,
+    "1000": 120
+   },
+   "source": {
+    "name": "컬리 상품 표기",
+    "url": "https://www.kurly.com/goods/5093481"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%98%A4%EB%93%A0%EB%93%A0-%EA%B5%AC%EC%9A%B4%EC%A3%BC%EB%A8%B9%EB%B0%A5-100g/"
+  },
+  {
+   "name": "온더고 제육김치덮밥 290g",
+   "container": "용기",
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "time": {
+    "700": 300,
+    "1000": 270
+   },
+   "source": {
+    "name": "아워홈몰 공식 표기",
+    "url": "https://mall.ourhome.co.kr/mall/product/detail.do?goods_id=S000000002429"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%98%A8%EB%8D%94%EA%B3%A0-%EC%A0%9C%EC%9C%A1%EA%B9%80%EC%B9%98%EB%8D%AE%EB%B0%A5-290g/"
+  },
+  {
+   "name": "너구리 큰사발",
+   "container": "사발",
+   "verdict": "no",
+   "verdictText": "돌리지 마세요",
+   "time": null,
+   "source": {
+    "name": "농심 너구리 공식 페이지",
+    "url": "https://brand.nongshim.com/neoguri/product/index"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EB%84%88%EA%B5%AC%EB%A6%AC-%ED%81%B0%EC%82%AC%EB%B0%9C/"
+  },
+  {
+   "name": "너구리컵",
+   "container": "컵",
+   "verdict": "no",
+   "verdictText": "돌리지 마세요",
+   "time": null,
+   "source": {
+    "name": "농심 너구리 공식 페이지",
+    "url": "https://brand.nongshim.com/neoguri/product/index"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EB%84%88%EA%B5%AC%EB%A6%AC%EC%BB%B5/"
+  },
+  {
+   "name": "너구리 봉지",
+   "container": "봉지",
+   "verdict": "move",
+   "verdictText": "그릇에 옮겨요",
+   "time": null,
+   "source": {
+    "name": "식약처 안내 보도",
+    "url": "https://www.fnnews.com/news/201905290929587661"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EB%84%88%EA%B5%AC%EB%A6%AC-%EB%B4%89%EC%A7%80/"
+  },
+  {
+   "name": "오뚜기 열라면 용기 105g",
+   "container": "용기",
+   "verdict": "no",
+   "verdictText": "돌리지 마세요",
+   "time": null,
+   "source": {
+    "name": "코스트코 상품 표기",
+    "url": "https://www.costco.co.kr/Foods/Processed-Food/PastaNoodles/Ottogi-Yeol-Ramen-Bowl-105g-x-12/p/687114"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%98%A4%EB%9A%9C%EA%B8%B0-%EC%97%B4%EB%9D%BC%EB%A9%B4-%EC%9A%A9%EA%B8%B0-105g/"
+  },
+  {
+   "name": "열라면 봉지",
+   "container": "봉지",
+   "verdict": "move",
+   "verdictText": "그릇에 옮겨요",
+   "time": null,
+   "source": {
+    "name": "식약처 안내 보도",
+    "url": "https://www.fnnews.com/news/201905290929587661"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%97%B4%EB%9D%BC%EB%A9%B4-%EB%B4%89%EC%A7%80/"
+  },
+  {
+   "name": "농심 누들핏 사발면맛",
+   "container": "사발",
+   "verdict": "no",
+   "verdictText": "돌리지 마세요",
+   "time": null,
+   "source": {
+    "name": "농심 누들핏 공식 페이지",
+    "url": "https://brand.nongshim.com/noodlefit/main/index"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EB%86%8D%EC%8B%AC-%EB%88%84%EB%93%A4%ED%95%8F-%EC%82%AC%EB%B0%9C%EB%A9%B4%EB%A7%9B/"
+  },
+  {
+   "name": "풀무원 생면식감 봉지",
+   "container": "봉지",
+   "verdict": "move",
+   "verdictText": "그릇에 옮겨요",
+   "time": null,
+   "source": {
+    "name": "식약처 안내 보도",
+    "url": "https://www.fnnews.com/news/201905290929587661"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%ED%92%80%EB%AC%B4%EC%9B%90-%EC%83%9D%EB%A9%B4%EC%8B%9D%EA%B0%90-%EB%B4%89%EC%A7%80/"
+  },
+  {
+   "name": "오뚜기 3분 미트볼 150g",
+   "container": "용기",
+   "verdict": "move",
+   "verdictText": "그릇에 옮겨요",
+   "time": {
+    "700": 60
+   },
+   "source": {
+    "name": "미트볼 상품 표기",
+    "url": "https://www.sayweee.com/ko/product/Ottogi-Meatball/2037667"
+   },
+   "checked": "2026-12-31",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%98%A4%EB%9A%9C%EA%B8%B0-3%EB%B6%84-%EB%AF%B8%ED%8A%B8%EB%B3%BC-150g/"
+  }
+ ],
+ "names": [
+  {
+   "name": "농심 신라면",
+   "brand": "신라면",
+   "place": "1",
+   "genrankRank": 1,
+   "verdict": "mix",
+   "verdictText": "용기마다 달라요",
+   "products": [
+    "신라면 봉지",
+    "신라면 컵",
+    "신라면 큰사발면 114g",
+    "신라면블랙 사발 101g",
+    "신라면 툼바 큰사발 113g",
+    "신라면 더 레드 큰사발 117g",
+    "신라면 건면사발 77g"
+   ],
+   "answers": 11,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EB%86%8D%EC%8B%AC-%EC%8B%A0%EB%9D%BC%EB%A9%B4",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EB%86%8D%EC%8B%AC-%EC%8B%A0%EB%9D%BC%EB%A9%B4/"
+  },
+  {
+   "name": "불닭볶음면",
+   "brand": null,
+   "place": "2",
+   "genrankRank": 2,
+   "verdict": "no",
+   "verdictText": "돌리지 마세요",
+   "products": [
+    "불닭볶음면 큰컵 105g",
+    "불닭볶음면 봉지"
+   ],
+   "answers": 11,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EB%B6%88%EB%8B%AD%EB%B3%B6%EC%9D%8C%EB%A9%B4",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EB%B6%88%EB%8B%AD%EB%B3%B6%EC%9D%8C%EB%A9%B4/"
+  },
+  {
+   "name": "햇반",
+   "brand": null,
+   "place": "3",
+   "genrankRank": 3,
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "products": [
+    "햇반 백미밥 210g",
+    "햇반 잡곡밥 210g"
+   ],
+   "answers": 9,
+   "genrank": "https://www.genrank.com/ko-kr/e/%ED%96%87%EB%B0%98",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%ED%96%87%EB%B0%98/"
+  },
+  {
+   "name": "오뚜기밥",
+   "brand": null,
+   "place": "4",
+   "genrankRank": 4,
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "products": [
+    "오뚜기밥 작은밥 150g",
+    "오뚜기밥 고시히카리 210g",
+    "오뚜기밥 큰밥 300g"
+   ],
+   "answers": 7,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EC%98%A4%EB%9A%9C%EA%B8%B0%EB%B0%A5",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%98%A4%EB%9A%9C%EA%B8%B0%EB%B0%A5/"
+  },
+  {
+   "name": "신라면 더 레드",
+   "brand": null,
+   "place": "5",
+   "genrankRank": 9,
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "products": [
+    "신라면 더 레드 큰사발 117g",
+    "신라면 더 레드 봉지"
+   ],
+   "answers": 5,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EC%8B%A0%EB%9D%BC%EB%A9%B4-%EB%8D%94-%EB%A0%88%EB%93%9C",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%8B%A0%EB%9D%BC%EB%A9%B4-%EB%8D%94-%EB%A0%88%EB%93%9C/"
+  },
+  {
+   "name": "팔도 틈새라면 빨계떡",
+   "brand": null,
+   "place": "6",
+   "genrankRank": 10,
+   "verdict": "move",
+   "verdictText": "그릇에 옮겨요",
+   "products": [
+    "틈새라면 빨계떡 봉지"
+   ],
+   "answers": 2,
+   "genrank": "https://www.genrank.com/ko-kr/e/%ED%8C%94%EB%8F%84-%ED%8B%88%EC%83%88%EB%9D%BC%EB%A9%B4-%EB%B9%A8%EA%B3%84%EB%96%A1",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%ED%8C%94%EB%8F%84-%ED%8B%88%EC%83%88%EB%9D%BC%EB%A9%B4-%EB%B9%A8%EA%B3%84%EB%96%A1/"
+  },
+  {
+   "name": "짜파게티",
+   "brand": "짜파게티",
+   "place": "7",
+   "genrankRank": 11,
+   "verdict": "mix",
+   "verdictText": "용기마다 달라요",
+   "products": [
+    "짜파게티 큰사발 123g",
+    "짜파게티 봉지",
+    "짜파게티 더 블랙 사발"
+   ],
+   "answers": 6,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EC%A7%9C%ED%8C%8C%EA%B2%8C%ED%8B%B0",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%A7%9C%ED%8C%8C%EA%B2%8C%ED%8B%B0/"
+  },
+  {
+   "name": "농심 신라면 건면",
+   "brand": null,
+   "place": "8",
+   "genrankRank": 15,
+   "verdict": "no",
+   "verdictText": "돌리지 마세요",
+   "products": [
+    "신라면 건면 봉지",
+    "신라면 건면사발 77g"
+   ],
+   "answers": 1,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EB%86%8D%EC%8B%AC-%EC%8B%A0%EB%9D%BC%EB%A9%B4-%EA%B1%B4%EB%A9%B4",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EB%86%8D%EC%8B%AC-%EC%8B%A0%EB%9D%BC%EB%A9%B4-%EA%B1%B4%EB%A9%B4/"
+  },
+  {
+   "name": "까르보불닭",
+   "brand": null,
+   "place": "9",
+   "genrankRank": 16,
+   "verdict": "no",
+   "verdictText": "돌리지 마세요",
+   "products": [
+    "까르보 불닭볶음면 큰컵 105g",
+    "까르보불닭 봉지"
+   ],
+   "answers": 4,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EA%B9%8C%EB%A5%B4%EB%B3%B4%EB%B6%88%EB%8B%AD",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EA%B9%8C%EB%A5%B4%EB%B3%B4%EB%B6%88%EB%8B%AD/"
+  },
+  {
+   "name": "오뚜기 컵누들",
+   "brand": null,
+   "place": "10",
+   "genrankRank": 17,
+   "verdict": "check",
+   "verdictText": "포장 확인",
+   "products": [
+    "오뚜기 컵누들 매콤한맛"
+   ],
+   "answers": 3,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EC%98%A4%EB%9A%9C%EA%B8%B0-%EC%BB%B5%EB%88%84%EB%93%A4",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%98%A4%EB%9A%9C%EA%B8%B0-%EC%BB%B5%EB%88%84%EB%93%A4/"
+  },
+  {
+   "name": "혜자로운 집밥 시리즈",
+   "brand": null,
+   "place": "11",
+   "genrankRank": 20,
+   "verdict": "check",
+   "verdictText": "포장 확인",
+   "products": [],
+   "answers": 4,
+   "genrank": "https://www.genrank.com/ko-kr/e/%ED%98%9C%EC%9E%90%EB%A1%9C%EC%9A%B4-%EC%A7%91%EB%B0%A5-%EC%8B%9C%EB%A6%AC%EC%A6%88",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%ED%98%9C%EC%9E%90%EB%A1%9C%EC%9A%B4-%EC%A7%91%EB%B0%A5-%EC%8B%9C%EB%A6%AC%EC%A6%88/"
+  },
+  {
+   "name": "오뚜기 컵누들 매콤한맛",
+   "brand": null,
+   "place": "12",
+   "genrankRank": 21,
+   "verdict": "check",
+   "verdictText": "포장 확인",
+   "products": [
+    "오뚜기 컵누들 매콤한맛"
+   ],
+   "answers": 0,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EC%98%A4%EB%9A%9C%EA%B8%B0-%EC%BB%B5%EB%88%84%EB%93%A4-%EB%A7%A4%EC%BD%A4%ED%95%9C%EB%A7%9B",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%98%A4%EB%9A%9C%EA%B8%B0-%EC%BB%B5%EB%88%84%EB%93%A4-%EB%A7%A4%EC%BD%A4%ED%95%9C%EB%A7%9B/"
+  },
+  {
+   "name": "오뚜기 열라면",
+   "brand": null,
+   "place": "13",
+   "genrankRank": 22,
+   "verdict": "no",
+   "verdictText": "돌리지 마세요",
+   "products": [
+    "오뚜기 열라면 용기 105g",
+    "열라면 봉지"
+   ],
+   "answers": 6,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EC%98%A4%EB%9A%9C%EA%B8%B0-%EC%97%B4%EB%9D%BC%EB%A9%B4",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%98%A4%EB%9A%9C%EA%B8%B0-%EC%97%B4%EB%9D%BC%EB%A9%B4/"
+  },
+  {
+   "name": "오뚜기 진라면",
+   "brand": null,
+   "place": "14",
+   "genrankRank": 25,
+   "verdict": "mix",
+   "verdictText": "용기마다 달라요",
+   "products": [
+    "진라면 큰컵",
+    "진라면 매운맛 소컵 65g",
+    "진라면 봉지"
+   ],
+   "answers": 2,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EC%98%A4%EB%9A%9C%EA%B8%B0-%EC%A7%84%EB%9D%BC%EB%A9%B4",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%98%A4%EB%9A%9C%EA%B8%B0-%EC%A7%84%EB%9D%BC%EB%A9%B4/"
+  },
+  {
+   "name": "틈새라면",
+   "brand": null,
+   "place": "15",
+   "genrankRank": 26,
+   "verdict": "move",
+   "verdictText": "그릇에 옮겨요",
+   "products": [
+    "틈새라면 빨계떡 봉지"
+   ],
+   "answers": 4,
+   "genrank": "https://www.genrank.com/ko-kr/e/%ED%8B%88%EC%83%88%EB%9D%BC%EB%A9%B4",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%ED%8B%88%EC%83%88%EB%9D%BC%EB%A9%B4/"
+  },
+  {
+   "name": "오뚜기 컵밥 시리즈",
+   "brand": null,
+   "place": "16",
+   "genrankRank": 27,
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "products": [
+    "오뚜기 컵밥 얼큰순후추돼지국밥 311.5g"
+   ],
+   "answers": 3,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EC%98%A4%EB%9A%9C%EA%B8%B0-%EC%BB%B5%EB%B0%A5-%EC%8B%9C%EB%A6%AC%EC%A6%88",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%98%A4%EB%9A%9C%EA%B8%B0-%EC%BB%B5%EB%B0%A5-%EC%8B%9C%EB%A6%AC%EC%A6%88/"
+  },
+  {
+   "name": "열라면",
+   "brand": null,
+   "place": "17",
+   "genrankRank": 28,
+   "verdict": "no",
+   "verdictText": "돌리지 마세요",
+   "products": [
+    "오뚜기 열라면 용기 105g",
+    "열라면 봉지"
+   ],
+   "answers": 6,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EC%97%B4%EB%9D%BC%EB%A9%B4",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%97%B4%EB%9D%BC%EB%A9%B4/"
+  },
+  {
+   "name": "혜자로운 집밥 한상가득 도시락",
+   "brand": null,
+   "place": "18",
+   "genrankRank": 29,
+   "verdict": "check",
+   "verdictText": "포장 확인",
+   "products": [],
+   "answers": 0,
+   "genrank": "https://www.genrank.com/ko-kr/e/%ED%98%9C%EC%9E%90%EB%A1%9C%EC%9A%B4-%EC%A7%91%EB%B0%A5-%ED%95%9C%EC%83%81%EA%B0%80%EB%93%9D-%EB%8F%84%EC%8B%9C%EB%9D%BD",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%ED%98%9C%EC%9E%90%EB%A1%9C%EC%9A%B4-%EC%A7%91%EB%B0%A5-%ED%95%9C%EC%83%81%EA%B0%80%EB%93%9D-%EB%8F%84%EC%8B%9C%EB%9D%BD/"
+  },
+  {
+   "name": "진라면 매운맛",
+   "brand": null,
+   "place": "19",
+   "genrankRank": 30,
+   "verdict": "mix",
+   "verdictText": "용기마다 달라요",
+   "products": [
+    "진라면 큰컵",
+    "진라면 매운맛 소컵 65g",
+    "진라면 봉지"
+   ],
+   "answers": 2,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EC%A7%84%EB%9D%BC%EB%A9%B4-%EB%A7%A4%EC%9A%B4%EB%A7%9B",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%A7%84%EB%9D%BC%EB%A9%B4-%EB%A7%A4%EC%9A%B4%EB%A7%9B/"
+  },
+  {
+   "name": "CJ 비비고 왕교자",
+   "brand": null,
+   "place": "20",
+   "genrankRank": 31,
+   "verdict": "mix",
+   "verdictText": "용기마다 달라요",
+   "products": [
+    "비비고 찐 왕교자 175g",
+    "비비고 왕교자 큰 봉지"
+   ],
+   "answers": 3,
+   "genrank": "https://www.genrank.com/ko-kr/e/cj-%EB%B9%84%EB%B9%84%EA%B3%A0-%EC%99%95%EA%B5%90%EC%9E%90",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/CJ-%EB%B9%84%EB%B9%84%EA%B3%A0-%EC%99%95%EA%B5%90%EC%9E%90/"
+  },
+  {
+   "name": "오뚜기 컵밥 10종 세트",
+   "brand": null,
+   "place": "21",
+   "genrankRank": 33,
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "products": [
+    "오뚜기 컵밥 얼큰순후추돼지국밥 311.5g"
+   ],
+   "answers": 3,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EC%98%A4%EB%9A%9C%EA%B8%B0-%EC%BB%B5%EB%B0%A5-10%EC%A2%85-%EC%84%B8%ED%8A%B8",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%98%A4%EB%9A%9C%EA%B8%B0-%EC%BB%B5%EB%B0%A5-10%EC%A2%85-%EC%84%B8%ED%8A%B8/"
+  },
+  {
+   "name": "오프라이스 한촌 정통설렁탕",
+   "brand": null,
+   "place": "22",
+   "genrankRank": 34,
+   "verdict": "move",
+   "verdictText": "그릇에 옮겨요",
+   "products": [
+    "한촌설렁탕 설렁탕집 설렁탕"
+   ],
+   "answers": 2,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EC%98%A4%ED%94%84%EB%9D%BC%EC%9D%B4%EC%8A%A4-%ED%95%9C%EC%B4%8C-%EC%A0%95%ED%86%B5%EC%84%A4%EB%A0%81%ED%83%95",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%98%A4%ED%94%84%EB%9D%BC%EC%9D%B4%EC%8A%A4-%ED%95%9C%EC%B4%8C-%EC%A0%95%ED%86%B5%EC%84%A4%EB%A0%81%ED%83%95/"
+  },
+  {
+   "name": "오꾸밥 구운 주먹밥 12봉(6가지 맛)",
+   "brand": null,
+   "place": "23",
+   "genrankRank": 35,
+   "verdict": "check",
+   "verdictText": "포장 확인",
+   "products": [],
+   "answers": 0,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EC%98%A4%EA%BE%B8%EB%B0%A5-%EA%B5%AC%EC%9A%B4-%EC%A3%BC%EB%A8%B9%EB%B0%A5-12%EB%B4%89-6%EA%B0%80%EC%A7%80-%EB%A7%9B",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%98%A4%EA%BE%B8%EB%B0%A5-%EA%B5%AC%EC%9A%B4-%EC%A3%BC%EB%A8%B9%EB%B0%A5-12%EB%B4%89-6%EA%B0%80%EC%A7%80-%EB%A7%9B/"
+  },
+  {
+   "name": "농심 누들핏 시리즈",
+   "brand": null,
+   "place": "24",
+   "genrankRank": 36,
+   "verdict": "no",
+   "verdictText": "돌리지 마세요",
+   "products": [
+    "농심 누들핏 사발면맛"
+   ],
+   "answers": 4,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EB%86%8D%EC%8B%AC-%EB%88%84%EB%93%A4%ED%95%8F-%EC%8B%9C%EB%A6%AC%EC%A6%88",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EB%86%8D%EC%8B%AC-%EB%88%84%EB%93%A4%ED%95%8F-%EC%8B%9C%EB%A6%AC%EC%A6%88/"
+  },
+  {
+   "name": "너구리",
+   "brand": null,
+   "place": "25",
+   "genrankRank": 37,
+   "verdict": "no",
+   "verdictText": "돌리지 마세요",
+   "products": [
+    "너구리 큰사발",
+    "너구리컵",
+    "너구리 봉지"
+   ],
+   "answers": 3,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EB%84%88%EA%B5%AC%EB%A6%AC",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EB%84%88%EA%B5%AC%EB%A6%AC/"
+  },
+  {
+   "name": "오뚜기 3분 소스 10종",
+   "brand": null,
+   "place": "26",
+   "genrankRank": 38,
+   "verdict": "check",
+   "verdictText": "포장 확인",
+   "products": [],
+   "answers": 1,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EC%98%A4%EB%9A%9C%EA%B8%B0-3%EB%B6%84-%EC%86%8C%EC%8A%A4-10%EC%A2%85",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%98%A4%EB%9A%9C%EA%B8%B0-3%EB%B6%84-%EC%86%8C%EC%8A%A4-10%EC%A2%85/"
+  },
+  {
+   "name": "세븐일레븐 한도초과 바싹불고기&함박 도시락",
+   "brand": null,
+   "place": "27",
+   "genrankRank": 40,
+   "verdict": "check",
+   "verdictText": "포장 확인",
+   "products": [],
+   "answers": 2,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EC%84%B8%EB%B8%90%EC%9D%BC%EB%A0%88%EB%B8%90-%ED%95%9C%EB%8F%84%EC%B4%88%EA%B3%BC-%EB%B0%94%EC%8B%B9%EB%B6%88%EA%B3%A0%EA%B8%B0-%ED%95%A8%EB%B0%95-%EB%8F%84%EC%8B%9C%EB%9D%BD",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%84%B8%EB%B8%90%EC%9D%BC%EB%A0%88%EB%B8%90-%ED%95%9C%EB%8F%84%EC%B4%88%EA%B3%BC-%EB%B0%94%EC%8B%B9%EB%B6%88%EA%B3%A0%EA%B8%B0-%ED%95%A8%EB%B0%95-%EB%8F%84%EC%8B%9C%EB%9D%BD/"
+  },
+  {
+   "name": "신라면 툼바",
+   "brand": null,
+   "place": "28",
+   "genrankRank": 41,
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "products": [
+    "신라면 툼바 큰사발 113g",
+    "신라면 툼바 봉지"
+   ],
+   "answers": 1,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EC%8B%A0%EB%9D%BC%EB%A9%B4-%ED%88%BC%EB%B0%94",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%8B%A0%EB%9D%BC%EB%A9%B4-%ED%88%BC%EB%B0%94/"
+  },
+  {
+   "name": "한우물 참치김치 구운주먹밥",
+   "brand": null,
+   "place": "29",
+   "genrankRank": 42,
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "products": [
+    "한우물 구운주먹밥 100g"
+   ],
+   "answers": 1,
+   "genrank": "https://www.genrank.com/ko-kr/e/%ED%95%9C%EC%9A%B0%EB%AC%BC-%EC%B0%B8%EC%B9%98%EA%B9%80%EC%B9%98-%EA%B5%AC%EC%9A%B4%EC%A3%BC%EB%A8%B9%EB%B0%A5",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%ED%95%9C%EC%9A%B0%EB%AC%BC-%EC%B0%B8%EC%B9%98%EA%B9%80%EC%B9%98-%EA%B5%AC%EC%9A%B4%EC%A3%BC%EB%A8%B9%EB%B0%A5/"
+  },
+  {
+   "name": "오뚜기 가뿐한끼 곤누들 비빔국수",
+   "brand": null,
+   "place": "30",
+   "genrankRank": 44,
+   "verdict": "check",
+   "verdictText": "포장 확인",
+   "products": [],
+   "answers": 0,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EC%98%A4%EB%9A%9C%EA%B8%B0-%EA%B0%80%EB%BF%90%ED%95%9C%EB%81%BC-%EA%B3%A4%EB%88%84%EB%93%A4-%EB%B9%84%EB%B9%94%EA%B5%AD%EC%88%98",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%98%A4%EB%9A%9C%EA%B8%B0-%EA%B0%80%EB%BF%90%ED%95%9C%EB%81%BC-%EA%B3%A4%EB%88%84%EB%93%A4-%EB%B9%84%EB%B9%94%EA%B5%AD%EC%88%98/"
+  },
+  {
+   "name": "컵누들 열라면",
+   "brand": null,
+   "place": "31",
+   "genrankRank": 45,
+   "verdict": "check",
+   "verdictText": "포장 확인",
+   "products": [
+    "오뚜기 컵누들 매콤한맛"
+   ],
+   "answers": 0,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EC%BB%B5%EB%88%84%EB%93%A4-%EC%97%B4%EB%9D%BC%EB%A9%B4",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%BB%B5%EB%88%84%EB%93%A4-%EC%97%B4%EB%9D%BC%EB%A9%B4/"
+  },
+  {
+   "name": "진라면 순한맛",
+   "brand": null,
+   "place": "32",
+   "genrankRank": 46,
+   "verdict": "mix",
+   "verdictText": "용기마다 달라요",
+   "products": [
+    "진라면 큰컵",
+    "진라면 매운맛 소컵 65g",
+    "진라면 봉지"
+   ],
+   "answers": 1,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EC%A7%84%EB%9D%BC%EB%A9%B4-%EC%88%9C%ED%95%9C%EB%A7%9B",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%A7%84%EB%9D%BC%EB%A9%B4-%EC%88%9C%ED%95%9C%EB%A7%9B/"
+  },
+  {
+   "name": "풀무원 생면식감 순한맛",
+   "brand": null,
+   "place": "33",
+   "genrankRank": 47,
+   "verdict": "move",
+   "verdictText": "그릇에 옮겨요",
+   "products": [
+    "풀무원 생면식감 봉지"
+   ],
+   "answers": 3,
+   "genrank": "https://www.genrank.com/ko-kr/e/%ED%92%80%EB%AC%B4%EC%9B%90-%EC%83%9D%EB%A9%B4%EC%8B%9D%EA%B0%90-%EC%88%9C%ED%95%9C%EB%A7%9B",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%ED%92%80%EB%AC%B4%EC%9B%90-%EC%83%9D%EB%A9%B4%EC%8B%9D%EA%B0%90-%EC%88%9C%ED%95%9C%EB%A7%9B/"
+  },
+  {
+   "name": "CJ 햇반",
+   "brand": null,
+   "place": "34",
+   "genrankRank": 48,
+   "verdict": "ok",
+   "verdictText": "돌려도 돼요",
+   "products": [
+    "햇반 백미밥 210g",
+    "햇반 잡곡밥 210g"
+   ],
+   "answers": 9,
+   "genrank": "https://www.genrank.com/ko-kr/e/cj-%ED%96%87%EB%B0%98",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/CJ-%ED%96%87%EB%B0%98/"
+  },
+  {
+   "name": "오뚜기 3분 카레",
+   "brand": null,
+   "place": "35",
+   "genrankRank": 50,
+   "verdict": "move",
+   "verdictText": "그릇에 옮겨요",
+   "products": [
+    "오뚜기 3분 카레 약간매운맛 200g"
+   ],
+   "answers": 2,
+   "genrank": "https://www.genrank.com/ko-kr/e/%EC%98%A4%EB%9A%9C%EA%B8%B0-3%EB%B6%84-%EC%B9%B4%EB%A0%88",
+   "page": "https://marimoisddong.github.io/microwave-ok/p/%EC%98%A4%EB%9A%9C%EA%B8%B0-3%EB%B6%84-%EC%B9%B4%EB%A0%88/"
+  }
+ ]
+}
