@@ -50,10 +50,13 @@ export const say = (s) => [Math.floor(s / 60) && `${Math.floor(s / 60)}분`, s %
 // 봉지째는 모두 안 되니까, 컵이나 사발이 있는 이름은 컵과 사발만으로 판정한다.
 export const cupsOf = (list) => { const cups = list.filter((p) => !p.bag); return cups.length ? cups : list; };
 // 브랜드 상자와 순위 줄이 같이 쓰는 판정 자료: 브랜드에 속한 컵과 사발을 되는 것과 안 되는 것으로 나눈다.
+// 지금 살 수 없을 수도 있는 한정판은 개수에서 빼고 따로 둔다.
 export function brandSplit(brand, data) {
-  const fams = data.brands?.[brand] || [], all = data.products.filter((p) => fams.includes(p.family) && !p.bag);
-  return { all, ok: all.filter((p) => p.verdict === 'ok'), no: all.filter((p) => p.verdict === 'no') };
+  const fams = data.brands?.[brand] || [], cups = data.products.filter((p) => fams.includes(p.family) && !p.bag), all = cups.filter((p) => !p.limited);
+  return { all, ok: all.filter((p) => p.verdict === 'ok'), no: all.filter((p) => p.verdict === 'no'), limited: cups.filter((p) => p.limited) };
 }
+// 받침이 있으면 "이라도", 없으면 "라도"
+export const rado = (w) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return `${w}${c >= 0 && c < 11172 && c % 28 ? '이라도' : '라도'}`; };
 // "신라면"처럼 브랜드 전체를 부르는 이름이면 그 브랜드를 돌려준다. "신라면 더 레드"는 브랜드가 아니라 제품이다.
 export const brandOfName = (name, data) => { const fams = [...new Set(judge(name, data).map((p) => p.family))]; return fams.length === 1 && data.brands?.[fams[0]] ? fams[0] : null; };
 export function summary(name, data) {
@@ -138,9 +141,9 @@ export function cardsOf(list, watt, data, root = '') {
 // 같은 브랜드인데 용기에 따라 되는 것과 안 되는 것이 갈리면 나란히 보여 준다.
 export function brandView(list, data, root = '', watt = '1000') {
   return Object.entries(data.brands).filter(([, fams]) => list.some((p) => fams.includes(p.family))).map(([brand, fams]) => {
-    const { ok, no } = brandSplit(brand, data);
+    const { ok, no, limited } = brandSplit(brand, data);
     const item = (p) => `<li>${food(shapeOf(p.name), false)}<a href="${root}p/${encodeURIComponent(slugOf(p.name))}/">${esc(p.name.replace(/ \d+g$/, ''))}</a><small>${p.time ? `${timeFor(p, watt) ? `${watt}W ${say(timeFor(p, watt))}` : ''}${p.limited ? ', 한정판' : ''}` : '끓는 물만'}</small></li>`;
-    return ok.length && no.length ? `<section class="split"><h2>같은 <a href="${root}b/${encodeURIComponent(slugOf(brand))}/">${esc(brand)}</a>인데 ${ok.length}개는 되고 ${no.length}개는 안 돼요</h2><div><div class="ok">${mark('ok')}<ul>${ok.map(item).join('')}</ul></div><div class="no">${mark('no')}<ul>${no.map(item).join('')}</ul></div></div><p class="hint">컵과 사발만 견줬어요. 봉지째는 모두 안 돼요.</p></section>` : '';
+    return ok.length && no.length ? `<section class="split"><h2>같은 <a href="${root}b/${encodeURIComponent(slugOf(brand))}/">${esc(brand)}</a>인데 ${ok.length}개는 되고 ${no.length}개는 안 돼요</h2><div><div class="ok">${mark('ok')}<ul>${ok.map(item).join('')}</ul></div><div class="no">${mark('no')}<ul>${no.map(item).join('')}</ul></div></div><p class="hint">컵과 사발만 견줬어요. 봉지째는 모두 안 돼요.${limited.length ? ` ${limited.map((p) => esc(p.name.replace(/ \d+g$/, ''))).join(', ')}도 되지만 한정판이라 개수에서 뺐어요.` : ''}</p></section>` : '';
   }).join('');
 }
 

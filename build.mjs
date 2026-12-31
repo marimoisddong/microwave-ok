@@ -1,7 +1,7 @@
 // data.json + labels.json -> dist/ 정적 사이트 (첫 화면, 제품마다 한 페이지, 목록, 공유 그림, sitemap)
 import { readFile, writeFile, mkdir, rm, cp } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { esc, link, mark, entity, judge, summary, slugOf, clock, say, timeView, led, rankView, danger, card, instead, VERDICT, said, riseView, tileView, warnList, byHand, cardsOf, brandView, srcOf, cupsOf, placeOf, rankLink, brandSplit, brandOfName, containerOf } from './app.js';
+import { esc, link, mark, entity, judge, summary, slugOf, clock, say, timeView, led, rankView, danger, card, instead, VERDICT, said, riseView, tileView, warnList, byHand, cardsOf, brandView, srcOf, cupsOf, placeOf, rankLink, brandSplit, brandOfName, containerOf, rado } from './app.js';
 import { drawOg } from './og.mjs';
 import { queryOf, isOurs, closeTo, QUESTIONS } from './update.mjs';
 import { food, dots, shapeOf } from './art.js';
@@ -54,7 +54,7 @@ const a = data.answers;
 // 개수를 셀 때 본 범위와 질문마다의 GenRank 원문. 질문 페이지가 있으면 그쪽으로도 잇는다.
 const qUrl = (q) => `https://www.genrank.com/ko-kr/q/${encodeURIComponent(q)}`, qTitle = (q, i) => a?.byQuestion?.[q]?.title || `질문 ${i + 1}`;
 const scope = (root = '') => (a ? `<p class="src scope">조사 범위: GenRank 간편식 질문 ${a.questions}개에 AI가 한 답변 ${a.n}개, ${wk} 한 주. 질문 원문: ${QUESTIONS.map((q, i) => `${link(qUrl(q), qTitle(q, i))}${a.byQuestion?.[q] ? ` (<a href="${root}q/${encodeURIComponent(q)}/">셈</a>)` : ''}`).join(', ')}.</p>` : '');
-const answerFact = a ? `<h2>AI 답변 ${a.n}개 중 ${a.cup}개만 전자레인지용인지 말해요</h2>${dots(a.n, a.cup)}<p>점 하나가 AI 답변 하나예요. 몇 W로 돌리는지 말한 답변은 ${a.watt}개였어요.</p>${scope()}` : '';
+const answerFact = a ? `<h2>AI 답변 ${a.n}개 중 ${a.cup}개만 전자레인지용인지 말해요</h2>${dots(a.n, a.cup)}<p>점 하나가 AI 답변 하나예요. 몇 W로 돌리는지 말한 답변은 ${a.watt}개였어요. 조사 범위는 위 순위 아래에 적었어요.</p>` : '';
 // 순위 목록 위에 한 번만: 목록 속 이름이 나온 답변 중 용기를 말한 답변 수
 const cupLine = (list) => { if (!a) return ''; const zero = list.every((r) => !a.names?.[r.name]?.cup); return `<p class="lead">${zero ? '아래 이름이 나온 AI 답변 중 용기를 말한 답변은 0개예요.' : `AI 답변 ${a.n}개 중 용기를 말한 답변은 ${a.cup}개예요.`} <small>답변 ${a.n}개, ${wk} 한 주</small></p>`; };
 
@@ -127,10 +127,10 @@ await out('found/index.html', sub('../', meta({ path: 'found/', title: '간편�
 
 // ---------- 브랜드마다 한 페이지 (용기에 따라 갈리는 브랜드) ----------
 for (const [brand, fams] of Object.entries(data.brands)) {
-  const path = `b/${slugOf(brand)}/`, { all, ok, no } = brandSplit(brand, data), bags = data.products.filter((p) => fams.includes(p.family) && p.bag);
+  const path = `b/${slugOf(brand)}/`, { all, ok, no, limited } = brandSplit(brand, data), bags = data.products.filter((p) => fams.includes(p.family) && p.bag);
   const ranked = names.filter((x) => judge(x.name, data).some((p) => fams.includes(p.family)));
   await out(`${path}index.html`, sub('../../', meta({ path, title: `${brand} 전자레인지 돼요? 용기 ${all.length}개 중 ${ok.length}개만 돼요`, desc: `${brand} 컵과 사발 ${all.length}개 중 전자레인지에 돌려도 되는 건 ${ok.map((p) => p.name).join(', ')}이고, 안 되는 건 ${no.map((p) => p.name).join(', ')}예요. 봉지째는 모두 안 돼요.`, verdict: 'mix', seconds: 0, ld: crumbs(brand, path) }),
-    `${esc(brand)}, 용기마다 달라요`, `<p>같은 ${esc(brand)}라도 용기에 따라 전자레인지 조리법이 달라요. 컵과 사발 ${all.length}개를 표기로 확인했어요.</p>${brandView(all, data, '../../')}<h2 class="next">용기별로 보면</h2>${cardsOf([...all, ...bags], '700', data, '../../')}${ranked.length ? `<h2 class="next">이번 주 AI 추천 순위의 ${esc(brand)}</h2><ul class="warns">${ranked.map((x) => `<li><a href="../../p/${encodeURIComponent(slugOf(x.name))}/">${esc(x.name)}</a> ${mark(summary(x.name, data))}<small>AI 추천 ${placeOf(x.name, data)}위, ${rankLink(x, data)}</small>${said(x.name, data)}</li>`).join('')}</ul>` : ''}`, 'mix', `${mark('mix')}<div class="show">${food('cup')}${food('bag')}</div>`));
+    `${esc(brand)}, 용기마다 달라요`, `<p>같은 ${esc(rado(brand))} 용기에 따라 전자레인지 조리법이 달라요. 지금 파는 컵과 사발 ${all.length}개를 표기로 확인했어요.</p>${brandView(all, data, '../../')}<h2 class="next">용기별로 보면</h2>${cardsOf([...all, ...limited, ...bags], '700', data, '../../')}${ranked.length ? `<h2 class="next">이번 주 AI 추천 순위의 ${esc(brand)}</h2><ul class="warns">${ranked.map((x) => `<li><a href="../../p/${encodeURIComponent(slugOf(x.name))}/">${esc(x.name)}</a> ${mark(summary(x.name, data))}<small>AI 추천 ${placeOf(x.name, data)}위, ${rankLink(x, data)}</small>${said(x.name, data)}</li>`).join('')}</ul>` : ''}`, 'mix', `${mark('mix')}<div class="show">${food('cup')}${food('bag')}</div>`));
 }
 
 // ---------- 질문마다 한 페이지 (질문별로 센 자료가 있을 때만) ----------
@@ -145,7 +145,7 @@ for (const [i, q] of QUESTIONS.entries()) {
 const json = {
   week, checked: data.checked, source: { ranks: data.category.url, answers: QUESTIONS.map(qUrl) },
   products: data.products.map((p) => ({ name: p.name, container: containerOf(p), verdict: p.verdict, verdictText: VERDICT[p.verdict], time: p.time || null, source: p.src ? { name: p.src.name, url: p.src.url || null } : null, checked: p.src ? data.checked : null, page: url(`p/${slugOf(p.name)}/`) })),
-  names: names.map((r) => ({ name: r.name, brand: brandOfName(r.name, data), place: placeOf(r.name, data), genrankRank: r.rank, verdict: summary(r.name, data), verdictText: VERDICT[summary(r.name, data)], products: judge(r.name, data).filter((p) => p.id).map((p) => p.name), answers: a?.names?.[r.name]?.n ?? null, genrank: entity(r, data), page: url(`p/${slugOf(r.name)}/`) })),
+  names: names.map((r) => ({ name: r.name, brand: brandOfName(r.name, data), place: placeOf(r.name, data), genrankRank: r.rank, verdict: summary(r.name, data), verdictText: VERDICT[summary(r.name, data)], products: [...new Set([...judge(r.name, data).filter((p) => p.id), ...(brandOfName(r.name, data) ? brandSplit(brandOfName(r.name, data), data).all : [])])].map((p) => p.name), answers: a?.names?.[r.name]?.n ?? null, genrank: entity(r, data), page: url(`p/${slugOf(r.name)}/`) })),
 };
 await out('api/verdicts.json', JSON.stringify(json, null, 1));
 

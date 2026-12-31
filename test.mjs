@@ -62,7 +62,7 @@ test('직접 맞추기 버튼은 표기를 못 찾은 제품에만 있고, 돌�
 test('모르는 이름을 여러 줄로 적어도 빠뜨리지 않는다', () => { const got = names('왕뚜껑\n신라면 블랙\n참깨라면'); assert.deepEqual(got, ['왕뚜껑', '신라면블랙 사발 101g', '참깨라면']); });
 test('같은 신라면도 용기에 따라 갈리고, 봉지는 컵 판정에 섞이지 않는다', () => {
   const v = (n) => judge(n, data).map((p) => p.verdict); assert.deepEqual([v('신라면 큰사발'), v('신라면 건면사발'), v('신라면 컵'), v('신라면 블랙'), v('신라면 제페토 큰사발'), v('진라면 매운맛 소컵')], [['no'], ['no'], ['no'], ['ok'], ['ok'], ['no']]);
-  const [ok, no] = brandView(judge('신라면', data), data).split('class="no"'); for (const n of ['블랙', '더 레드', '제페토', '툼바']) assert.ok(ok.includes(n), n); for (const n of ['큰사발면', '건면사발', '신라면 컵']) assert.ok(no.includes(n), n); assert.ok(!/봉지<\/a>/.test(ok + no));
+  const [ok, no] = brandView(judge('신라면', data), data).split('class="no"'); for (const n of ['블랙', '더 레드', '툼바']) assert.ok(ok.includes(n), n); assert.ok(!ok.includes('제페토')); assert.match(no, /제페토[^<]*한정판이라 개수에서 뺐어요/); for (const n of ['큰사발면', '건면사발', '신라면 컵']) assert.ok(no.includes(n), n); assert.ok(!/봉지<\/a>/.test(ok + no));
   const html = cardsOf(judge('신라면', data), '700', data); assert.ok(!html.split('봉지로 샀다면')[0].includes('신라면 봉지')); assert.ok(html.includes('봉지로 샀다면'));
   assert.ok(!instead('1000', data, judge('신라면', data)).some((p) => p.limited));
 });
@@ -97,4 +97,10 @@ test('브랜드마다 페이지가 있고 sitemap에 들어간다', () => {
 test('질문마다 답변 수와 많이 나온 이름을 센다', () => {
   const r = (rank, name) => ({ rank, name, slug: name }), got = countQuestion(['햇반 전자레인지 2분', '불닭볶음면 맛있어요', '햇반과 불닭볶음면'], { ...data, ranks: [r(1, '햇반'), r(2, '불닭볶음면'), r(3, '짜파게티')] }, '질문');
   assert.deepEqual(got, { title: '질문', n: 3, wave: 1, watt: 0, cup: 0, names: { 햇반: 2, 불닭볶음면: 2 } });
+});
+test('JSON의 브랜드 이름은 판정에 쓴 제품을 모두 담고, 받침과 한정판을 맞게 적는다', () => {
+  const j = JSON.parse(readFileSync('dist/api/verdicts.json', 'utf8')), v = Object.fromEntries(j.products.map((p) => [p.name, p.verdict]));
+  for (const n of j.names.filter((x) => x.verdict === 'mix' && x.brand)) { const got = n.products.map((p) => v[p]); assert.ok(got.includes('ok') && got.includes('no'), n.name); }
+  assert.ok(readFileSync('dist/b/신라면/index.html', 'utf8').includes('같은 신라면이라도')); assert.ok(readFileSync('dist/b/짜파게티/index.html', 'utf8').includes('같은 짜파게티라도'));
+  assert.match(home, /같은 <a [^>]+>신라면<\/a>인데 3개는 되고 3개는 안 돼요/); assert.equal((home.match(/조사 범위:/g) || []).length, 1);
 });
