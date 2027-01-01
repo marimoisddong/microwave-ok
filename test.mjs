@@ -228,7 +228,7 @@ test('이름이 나온 문장에서만 AI가 한 말을 세고, 답변 하나는
 });
 test('AI 말과 포장 표기를 맞대 AI 말대로 하면 위험한 추천을 가린다', () => {
   const d = { ...data, answers: { ...data.answers, said: { 불닭볶음면: { wave: 3, ok: 2, move: 0, no: 0 }, 햇반: { wave: 2, ok: 2, move: 0, no: 0 }, '농심 신라면': { wave: 0, ok: 0, move: 0, no: 0 } } } };
-  assert.equal(crossOf('불닭볶음면', d).kind, 'wrong'); assert.equal(crossOf('햇반', d).kind, 'right'); assert.equal(crossOf('농심 신라면', d).kind, 'silent'); assert.equal(crossOf('오뚜기밥', d), null);
+  assert.equal(crossOf('불닭볶음면', d).kind, 'wrong'); assert.equal(crossOf('햇반', d).kind, 'right'); assert.equal(crossOf('농심 신라면', d).kind, 'silent'); assert.equal(crossOf('오뚜기밥', d), null); assert.equal(crossOf('오뚜기밥', { ...d, answers: { ...d.answers, said: { 오뚜기밥: { wave: 0, ok: 0, move: 0, no: 0 } } } }).kind, 'quiet');
   assert.match(aiView('불닭볶음면', d), /AI는 그냥 돌리래요\(답변 2개\) · 포장은 돌리지 마세요 · <b>AI 말대로 하면 위험해요<\/b>/);
   assert.match(crossView(d), /AI 추천 3개 중 <b>AI 답변만 믿고 용기째 돌리면 위험한 것 2개<\/b>/);
   assert.equal(crossView({ ...data, answers: { ...data.answers, said: undefined } }), '');

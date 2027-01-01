@@ -73,13 +73,13 @@ export function summary(name, data) {
 // AI 쪽 판정: GenRank API 답변에서 그 이름이 나온 문장이 전자레인지에 대해 한 말(update.mjs가 매주 센 data.answers.said)
 export const AI_VERDICT = { ok: 'AI는 그냥 돌리래요', move: 'AI는 그릇에 옮기래요', no: 'AI는 돌리지 말래요', silent: 'AI는 용기 얘기가 없어요' };
 export function aiVerdictOf(name, data) { const s = data.answers?.said?.[name]; if (!s) return null; return s.no ? 'no' : s.move ? 'move' : s.ok ? 'ok' : 'silent'; }
-// AI 말과 포장 표기를 맞대 본다. wrong: AI 말대로 하면 위험, silent: 위험한데 AI는 말 없음, right: AI 말이 포장과 같음
+// AI 말과 포장 표기를 맞대 본다. wrong: AI 말대로 하면 위험, silent: 위험한데 AI는 말 없음, right: AI 말이 포장과 같음, quiet: 위험하지 않은데 AI는 말 없음
 export function crossOf(name, data) {
   const ai = aiVerdictOf(name, data); if (!ai) return null;
   const label = summary(name, data), risky = label === 'no' || label === 'mix';
-  return { ai, label, kind: risky && ai === 'ok' ? 'wrong' : risky && ai === 'silent' ? 'silent' : ai === label || (ai === 'silent' && label === 'check') ? 'right' : 'other' };
+  return { ai, label, kind: risky && ai === 'ok' ? 'wrong' : risky && ai === 'silent' ? 'silent' : ai === 'silent' ? 'quiet' : ai === label ? 'right' : 'other' };
 }
-export const CROSS = { wrong: 'AI 말대로 하면 위험해요', silent: 'AI가 말 안 한 위험이 있어요', right: 'AI 말과 포장이 같아요', other: 'AI 말과 포장이 달라요' };
+export const CROSS = { wrong: 'AI 말대로 하면 위험해요', silent: 'AI가 말 안 한 위험이 있어요', right: 'AI 말과 포장이 같아요', quiet: '포장 표기로만 알 수 있어요', other: 'AI 말과 포장이 달라요' };
 // 첫 화면 순위 위: AI 답변만 믿고 용기째 돌리면 위험한 추천이 몇 개인지. 자료가 없으면 쓰지 않는다.
 export function crossView(data) {
   if (!data.answers?.said) return '';
