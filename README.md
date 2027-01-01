@@ -26,6 +26,12 @@ https://marimoisddong.github.io/microwave-ok/
 
 위 v6 캡처는 라이브(`/`)에서 390×844로 찍었습니다. `mobile-stamp.png`는 2배(780×1688) 정지 화면으로 이번 주 AI 추천 1~4위 판정 도장(5/8)이 보입니다. `demo-stamp.gif`는 빈 채로 "돌려도 돼요?"를 눌러 도장 숫자가 0→5로 오르고 "보내기"가 "링크를 복사했어요"로 바뀌는 5.8초, `demo-timer.gif`는 10초 연습 → 직접 같이 시작 → 0:03 "지금 문 여세요" → "2.4초 전, 안 들켰어요"까지 10.1초입니다. GIF 두 개는 390×844 1배, 10fps입니다.
 
+| 비교표 (v7) | 내 찬장 (v7) | 오류 안내 모음 (v7) |
+|---|---|---|
+| ![비교표 모바일](docs/mobile-v7-gap.png) | ![내 찬장 모바일](docs/mobile-v7-shelf.png) | ![오류 안내 모음 모바일](docs/mobile-v7-states.png) |
+
+위 v7 캡처는 라이브를 390×844 뷰포트에서 2배로 찍었습니다. `mobile-v7-gap.png`(780×1688)는 첫 화면 비교표(포장 표기 96% 51/53, 업체 신고 자료 0% 0/200, AI 답변 2% 1/48, "AI 답변 48개 중 17개(35%)는 용기째 돌리면 안 되는 제품을 추천했어요. 그중 용기를 말해 준 답변은 0개예요"), `mobile-v7-shelf.png`(780×1688)는 "찬장에 담기"로 햇반 백미밥 210g과 신라면 컵을 담고 새로고침한 뒤 첫 화면 "내 찬장", `mobile-v7-states.png`(780×3944, 전체 화면)는 `/states/`의 오류 안내 7가지와 이름 못 찾음·자바스크립트 꺼짐 안내입니다.
+
 ## 실행
 
 ```
@@ -140,7 +146,7 @@ GENRANK_API_KEY=... FOODSAFETY_KEY=... node update.mjs   # 자료 새로 받기
 - **비교표:** 포장·신고·AI 세 줄에 큰 비율 숫자와 막대. AI 줄만 빨강이라 한눈에 갈립니다.
 - **내 찬장:** 판정이 바뀐 줄은 전구색으로 번지게 칠하고, 담긴 버튼은 속을 채웁니다(점선 → 실선).
 - **그림:** 그릇 모양 다섯 가지와 7세그먼트 시계를 `art.js`, `app.js`에서 SVG로 직접 그립니다. 이모지와 외부 아이콘은 쓰지 않습니다.
-- **캡처:** v5 화면 4장은 390×844에서 `docs/mobile-home.png`(첫 화면), `docs/mobile-no.png`(`/no/`), `docs/mobile-brand-shinramyeon.png`(`/b/신라면/`), `docs/mobile-result.png`(신라면 판정 결과)로 찍었습니다. v6은 `docs/mobile-stamp.png`(판정 도장 카드, 2배 780×1688)와 움직임 GIF `docs/demo-stamp.gif`(도장 숫자 0→5와 보내기), `docs/demo-timer.gif`(10초 연습과 3초 전 알림)를 더했습니다.
+- **캡처:** v5 화면 4장은 390×844에서 `docs/mobile-home.png`(첫 화면), `docs/mobile-no.png`(`/no/`), `docs/mobile-brand-shinramyeon.png`(`/b/신라면/`), `docs/mobile-result.png`(신라면 판정 결과)로 찍었습니다. v6은 `docs/mobile-stamp.png`(판정 도장 카드, 2배 780×1688)와 움직임 GIF `docs/demo-stamp.gif`(도장 숫자 0→5와 보내기), `docs/demo-timer.gif`(10초 연습과 3초 전 알림)를 더했습니다. v7은 `docs/mobile-v7-gap.png`(첫 화면 비교표, 780×1688), `docs/mobile-v7-shelf.png`(담은 뒤 첫 화면 "내 찬장", 780×1688), `docs/mobile-v7-states.png`(`/states/` 오류 안내 모음, 전체 화면 780×3944)를 더했습니다.
 
 ## 판정 기준
 
