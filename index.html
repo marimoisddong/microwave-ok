@@ -15,7 +15,7 @@
 <header id="demo" data-stage="open">
   <div class="inside">
     <h1>전자레인지 돼요?</h1>
-    <div class="read"><div id="demo-led"><!--led--></div><p><b id="demo-say">지금 문 여세요</b>다들 자는 새벽, 용기째 돌려도 되는지 보고 삐&nbsp;소리 3초 전에 알려 줘요</p></div>
+    <div class="read"><div id="demo-led"><!--led--></div><p><b id="demo-say">지금 문 여세요</b>다들 자는 새벽, 삐&nbsp;소리 나기 3초 전에 폰이 먼저 알려요. 용기째 돌려도 되는지는 포장 표기와 신고 재질로 봐요</p></div>
     <button type="button" id="replay" aria-label="문 닫고 다시 보기"><!--food--></button>
     <button type="button" class="try" data-sec="10" data-name="10초 연습">10초 연습</button>
   </div>
@@ -39,9 +39,11 @@
     </div>
     <p class="hint">비워 두면 이번 주 AI 추천 순위로 확인해요.</p>
   </form>
-  <div id="note" role="status" hidden></div>
+  <div id="note" role="status" class="note" hidden></div>
+  <noscript><p class="note">자바스크립트가 꺼져 있어도 아래 판정과 순위는 그대로 보여요. 3초 전 알림과 이름 넣기는 자바스크립트가 있어야 해요.</p></noscript>
 
   <div id="again"></div>
+  <section id="shelf"><!--shelf--></section>
 
   <section id="result" aria-live="polite"><!--result--></section>
   <section class="hears">

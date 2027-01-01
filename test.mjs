@@ -1,10 +1,12 @@
 // 실행: node build.mjs && node --test test.mjs
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { judge, timeFor, stage, summary, brandSplit, brandOfName, placeOf, clock, say, resultView, danger, slugOf, instead, led, card, riseView, tileView, warnList, byHand, rankOf, brandView, cardsOf } from './app.js';
+import { esc, judge, timeFor, stage, summary, brandSplit, brandOfName, placeOf, clock, say, resultView, danger, slugOf, instead, led, card, riseView, tileView, warnList, byHand, rankOf, brandView, cardsOf } from './app.js';
 import { checkWeek, countAnswers, countNames, countQuestion, isOurs, pickRows, queryOf } from './update.mjs';
 import { beepCounter, toneOf } from './ear.js';
-import { loadData, MESSAGE } from './net.js';
+import { loadData, MESSAGE, STATES, textOf } from './net.js';
+import { gapOf } from './facts.js';
+import { shelfView, apiLine } from './app.js';
 import { QUESTIONS, QUESTION_TITLES } from './update.mjs';
 
 const data = JSON.parse(readFileSync('dist/data.json', 'utf8')), names = (t) => judge(t, data).map((p) => p.name);
@@ -152,4 +154,40 @@ test('결과 맨 위에 판정 도장이 찍히고, 숫자는 첫 HTML에 마지
   assert.ok(m); assert.equal(m[1], m[2]); assert.ok(Number(m[2]) <= Number(m[3]));
   for (const [f, h] of html) for (const [, a, b] of h.matchAll(/data-count="(\d+)">(\d+)</g)) assert.equal(a, b, f);
   const css = readFileSync('style.css', 'utf8').split('}\n').slice(1).join(''); assert.doesNotMatch(css, /(margin|padding|gap)[^;{}]*\b(4|8|12|16|24|32)px/); assert.doesNotMatch(css, /font-size: (17|15|14)px/);
+});
+
+// ---------- v7 ----------
+test('포장 표기, 업체 신고, AI 답변이 돌리는 법을 말한 비율을 한 표로 견주고, JSON에도 같은 숫자를 싣는다', () => {
+  const a = JSON.parse(readFileSync('data.json', 'utf8')).answers, j = JSON.parse(readFileSync('dist/api/verdicts.json', 'utf8')).findings; if (!a) return;
+  const t = home.split('class="gap"')[1].split('</table>')[0];
+  assert.equal((t.match(/<tr/g) || []).length, 4); assert.ok(t.includes(`<small>${a.cup} / ${a.n}</small>`)); assert.ok(t.includes(`<b>${Math.round(a.cup / a.n * 100)}%</b>`));
+  assert.equal(j.ai.said, a.cup); assert.equal(j.ai.of, a.n); assert.equal(j.label.of, data.products.length); assert.ok(j.label.pct > j.ai.pct);
+  if (a.warn?.names) { assert.equal(j.ai.risky, a.warn.n); assert.match(home.replace(/<\/?(b|span)[^>]*>/g, ''), new RegExp(`${a.warn.n}개\\(${j.ai.riskyPct}%\\)는 용기째 돌리면 안 되는 제품을 추천했어요`)); }
+  assert.ok(html.find(([f]) => f.startsWith('found'))[1].includes('class="gap"'));
+  assert.deepEqual(gapOf({ ...data, answers: undefined }).ai, null);
+});
+test('판정 결과마다 그 이름들이 나온 GenRank AI 답변 수와 용기를 말한 답변 수가 붙는다', () => {
+  const list = judge('까르보불닭\n햇반', data), c = data.answers?.names || {}; if (!Object.keys(c).length) return;
+  const n = ['까르보불닭', '햇반'].reduce((t, k) => t + (c[k]?.n || 0), 0);
+  assert.match(apiLine(list, data), new RegExp(`답변에 <b>${n}번</b>`)); assert.match(resultView(list, '700', data), /class="api"/);
+  assert.equal(apiLine(judge('아무거나 도시락', data), data), '');
+});
+test('내 찬장은 담아 둔 제품을 이번 측정 주 판정으로 다시 보고, 바뀐 것을 맨 위에 둔다', () => {
+  assert.match(shelfView([], data), /찬장에 담기/);
+  const ok = data.products.find((p) => p.verdict === 'ok'), no = data.products.find((p) => p.verdict === 'no');
+  const h = shelfView([{ name: ok.name, verdict: 'ok', week: data.week }, { name: no.name, verdict: 'ok', week: '2026-12-20' }], data, '700');
+  assert.ok(h.indexOf(esc(no.name)) < h.indexOf(esc(ok.name))); assert.match(h, /class="changed"/); assert.match(h, /측정 주 2026-12-20엔 돌려도 돼요였어요/); assert.match(h, new RegExp(`새 측정 주 ${data.week}`)); assert.match(h, /<b>1개<\/b>는 담았을 때와 판정이 달라요/);
+  assert.doesNotMatch(shelfView([{ name: ok.name, verdict: 'ok', week: data.week }], data), /changed|새 측정 주/);
+  assert.match(home, /id="shelf"><h2>내 찬장<\/h2>/);
+  for (const [f, h2] of html.filter(([f]) => /^p\//.test(f))) if (data.products.some((p) => `p/${slugOf(p.name)}/index.html` === f)) assert.match(h2, new RegExp(`class="keep" data-keep="[^"]+" data-verdict="[a-z]+" data-week="${data.week}"`), f);
+});
+test('자료를 못 불러올 때 나오는 안내를 /states/ 한 페이지에 같은 코드로 모두 그린다', () => {
+  const h = readFileSync('dist/states/index.html', 'utf8');
+  for (const [kind, , retry] of STATES) { const box = h.split(`data-kind="${kind}"`)[1].split('</div>')[0]; assert.ok(box.includes(textOf(kind)), kind); assert.equal(box.includes('class="retry"'), retry, kind); }
+  assert.equal(STATES.length, Object.keys(MESSAGE).length);
+  const app = readFileSync('app.js', 'utf8'); assert.match(app, /noteView\(text, retry\)/); assert.doesNotMatch(app, /id="retry"/);
+  assert.match(home, /<noscript>/); assert.match(home, /states\/">자료를 못 불러올 때 화면/);
+});
+test('첫 화면은 새벽에 삐 소리 3초 전 알림과 용기 재질을 먼저 말한다', () => {
+  assert.match(home, /<title>[^<]*새벽[^<]*3초 전[^<]*<\/title>/); assert.match(home, /삐&nbsp;소리 나기 3초 전에 폰이 먼저 알려요/); assert.match(home, /포장 표기와 신고 재질/);
 });

@@ -87,8 +87,8 @@ button { cursor: pointer; }
 .watts input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
 .start { grid-column: 1 / -1; min-height: 58px; border: 0; border-radius: var(--round-btn); background: var(--ink); color: #fff; font-size: 20px; font-weight: 700; }
 .hint { font-size: var(--hint); color: var(--soft); margin-top: 10px; }
-#note { margin-top: 14px; padding: var(--s3) 14px; border-left: 4px solid var(--no); background: var(--panel); }
-#note button { min-height: var(--tap); padding: 0 var(--s3); border: 1px solid var(--ink); border-radius: var(--round-btn); background: none; }
+#note, .note { margin-top: 14px; padding: var(--s3) 14px; border-left: 4px solid var(--no); background: var(--panel); }
+#note button, .note button { min-height: var(--tap); padding: 0 var(--s3); border: 1px solid var(--ink); border-radius: var(--round-btn); background: none; }
 
 section { margin-top: 34px; scroll-margin-top: var(--s4); }
 ul, ol { list-style: none; padding: 0; }
@@ -312,3 +312,41 @@ dialog[data-stage=hear] #adjust { display: none; }
 .stamp .ok { background: var(--bulb); } .stamp .move { background: #7d9488; } .stamp .mix { background: var(--paper); } .stamp .check { box-shadow: inset 0 0 0 1.5px #7d9488; } .stamp .no { background: var(--no); }
 .stamp.no .read-out { color: #ff8a80; text-shadow: 0 0 18px #ff8a8066; }
 #result .stamp + h2 { margin-top: var(--s4); }
+
+/* v7: 비교표, AI 답변 한 줄, 내 찬장, 안내 모음, 작은 화면 다듬기 */
+h2, .lead, .hint { text-wrap: pretty; }
+@media (max-width: 899px) { main { padding-bottom: calc(56px + env(safe-area-inset-bottom)); } }
+.gap { margin-top: var(--s3); }
+.gap thead th, .gap thead td { font-size: var(--small); color: var(--soft); font-weight: 600; }
+.gap tbody th { width: 52%; font-weight: 700; }
+.gap th small, .gap td small { display: block; font-size: var(--small); font-weight: 400; color: var(--soft); }
+.gap td b { font-size: 30px; line-height: 1.1; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.gap .meter { display: block; height: 6px; margin-top: var(--s2); border-radius: 3px; background: linear-gradient(90deg, var(--ok) calc(var(--p) * 100%), #0000001a 0); }
+.gap .ai td b { color: var(--no); }
+.gap .ai .meter { background: linear-gradient(90deg, var(--no) max(3px, calc(var(--p) * 100%)), #0000001a 0); }
+.api { margin-top: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--round-card); background: var(--panel); font-size: var(--hint); }
+.api b { font-variant-numeric: tabular-nums; }
+.keep { display: inline-flex; align-items: center; min-height: var(--tap); margin-top: var(--s2); margin-left: var(--s2); padding: 0 14px; border: 1.5px dashed currentColor; border-radius: 999px; background: none; font-size: var(--hint); font-weight: 700; color: inherit; }
+.keep[aria-pressed="true"] { border-style: solid; background: var(--ink); color: var(--paper); }
+.cards .keep { grid-column: 1 / -1; justify-self: start; margin-left: 0; }
+.cards .share + .keep { grid-column: auto; }
+.band .keep { margin-top: 14px; }
+#shelf:empty { display: none; }
+#shelf h2 { margin-top: var(--s6); }
+.shelf { list-style: none; padding: 0; margin-top: var(--s3); border-bottom: 1px solid var(--line); }
+.shelf li { display: grid; grid-template-columns: 1fr auto; gap: var(--s1) var(--s3); padding: var(--s3) 0; border-top: 1px solid var(--line); align-items: center; }
+.shelf li > a { font-weight: 700; }
+.shelf small { grid-column: 1 / -1; font-size: var(--small); color: var(--soft); }
+.shelf .go, .shelf .keep { grid-column: 1 / -1; justify-self: start; margin-left: 0; }
+.shelf li.changed { background: linear-gradient(90deg, #ffb63833, #0000 70%); }
+.shelf li.changed small { color: var(--ink); font-weight: 700; }
+.states { padding: 0; list-style: none; }
+.states li { margin-top: var(--s6); }
+.states h2 { font-size: var(--lead); }
+.states .note { margin-top: var(--s2); }
+.gapbox { margin-top: var(--s6); }
+@media (max-width: 389px) {
+  .gap td b { font-size: 24px; }
+  .gap tbody th { width: 48%; }
+  .keep { margin-left: 0; }
+}
