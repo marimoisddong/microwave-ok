@@ -7,7 +7,7 @@ import { modelView, modelsOf } from './facts.js';
 import { beepCounter, toneOf } from './ear.js';
 import { loadData, MESSAGE, STATES, textOf } from './net.js';
 import { gapOf } from './facts.js';
-import { shelfView, apiLine, crossOf, crossView, aiView, alarmView } from './app.js';
+import { shelfView, apiLine, crossOf, aiView, alarmView } from './app.js';
 import { aiSays, linesOf } from './facts.js';
 import { QUESTIONS, QUESTION_TITLES } from './update.mjs';
 
@@ -231,18 +231,17 @@ test('AI 말과 포장 표기를 맞대 AI 말대로 하면 위험한 추천을 
   const d = { ...data, answers: { ...data.answers, said: { 불닭볶음면: { wave: 3, ok: 2, move: 0, no: 0 }, 햇반: { wave: 2, ok: 2, move: 0, no: 0 }, '농심 신라면': { wave: 0, ok: 0, move: 0, no: 0 } } } };
   assert.equal(crossOf('불닭볶음면', d).kind, 'wrong'); assert.equal(crossOf('햇반', d).kind, 'right'); assert.equal(crossOf('농심 신라면', d).kind, 'silent'); assert.equal(crossOf('오뚜기밥', d), null); assert.equal(crossOf('오뚜기밥', { ...d, answers: { ...d.answers, said: { 오뚜기밥: { wave: 0, ok: 0, move: 0, no: 0 } } } }).kind, 'quiet');
   assert.match(aiView('불닭볶음면', d), /AI는 그냥 돌리래요\(답변 2개\) · 포장은 돌리지 마세요 · <b>AI 말대로 하면 위험해요<\/b>/);
-  assert.match(crossView(d), /AI 추천 3개 중 <b>AI 답변만 믿고 용기째 돌리면 위험한 것 2개<\/b>/);
-  assert.equal(crossView({ ...data, answers: { ...data.answers, said: undefined } }), '');
+  assert.match(alarmView(d), /위험한 추천 <b>2개<\/b>/);
   const j = JSON.parse(readFileSync('dist/api/verdicts.json', 'utf8')); assert.ok(j.names.every((n) => 'aiVerdict' in n && 'cross' in n));
 });
 
 // ---------- v10 ----------
 test('첫 화면 맨 위에 AI 말만 믿으면 위험한 추천 수와 제품 이름이 나온다', () => {
   const r = home.split('id="result"')[1].split('</section>')[0], a = JSON.parse(readFileSync('data.json', 'utf8')).answers; if (!a) return;
-  assert.ok(r.indexOf('class="alarm"') >= 0 && r.indexOf('class="alarm"') < r.indexOf('class="stamp')); assert.match(r, /class="alarm"[^]*?<a href="p\//);
+  const al = home.split('id="alarm"')[1].split('</div>')[0]; assert.match(al, /class="alarm"[^]*?<a href="p\//); assert.ok(home.indexOf('id="alarm"') > home.indexOf('id="ask"') && home.indexOf('id="alarm"') < home.indexOf('id="shelf"') && home.indexOf('id="alarm"') < home.indexOf('id="result"')); assert.doesNotMatch(r, /class="alarm"/);
   const d = { ...data, answers: { ...data.answers, said: { 불닭볶음면: { wave: 3, ok: 2, move: 0, no: 0 }, 햇반: { wave: 2, ok: 2, move: 0, no: 0 }, '농심 신라면': { wave: 0, ok: 0, move: 0, no: 0 } } } };
   const h = alarmView(d); assert.match(h, /위험한 추천 <b>2개<\/b>/); assert.ok(h.indexOf('불닭볶음면') < h.indexOf('농심 신라면'));
-  if (!a.said && a.warn?.n) assert.match(r, new RegExp(`<b>${a.warn.n}개</b>가 용기째 돌리면 안 되는 제품을 추천했어요`));
+  if (!a.said && a.warn?.n) assert.match(al, new RegExp(`<b>${a.warn.n}개</b>가</span> 용기째 돌리면 안 되는 제품을 추천했어요`));
 });
 test('찬장 판정이 바뀌면 찬장 맨 위에 새 측정 주와 바뀐 수를 크게 적는다', () => {
   const no = data.products.find((p) => p.verdict === 'no'), h = shelfView([{ name: no.name, verdict: 'ok', week: '2026-12-20' }], data);
@@ -276,4 +275,13 @@ test('식품안전나라는 연결이 끊기면 다시 시도하고, 그것만 �
 test('README 위쪽 15줄 안에 390px 화면 이미지가 나란히 있다', () => {
   const top = readFileSync('README.md', 'utf8').split('\n').slice(0, 15).join('\n'); assert.ok((top.match(/<img src="docs\/mobile-[^"]+\.png"/g) || []).length >= 3);
   for (const [, f] of top.matchAll(/<img src="(docs\/[^"]+)"/g)) assert.ok(existsSync(f), f);
+});
+
+// ---------- v12 ----------
+test('390px 점검: 찬장 버튼이 좁은 칸에 갇히지 않고, 검사 상자 아래와 도장 문장 자리가 있다', () => {
+  const css = readFileSync('style.css', 'utf8');
+  assert.doesNotMatch(css, /\.cards \.share \+ \.keep \{ grid-column: auto/); assert.match(css, /\.keep \{[^}]*white-space: nowrap/); assert.match(css, /#result \.audit \+ h2 \{ margin-top/);
+  assert.match(css, /\.alarm a \{[^}]*padding-block: 14px/); assert.match(css, /\.stamp \.api-note \{ grid-column: 1 \/ -1/);
+  const r = home.split('id="result"')[1].split('</section>')[0]; assert.match(r, /<div class="api">[^]*?<\/div><p class="api-note">/);
+  assert.doesNotMatch(readFileSync('app.js', 'utf8'), /crossView/); assert.doesNotMatch(readFileSync('build.mjs', 'utf8'), /crossView/);
 });

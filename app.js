@@ -80,12 +80,6 @@ export function crossOf(name, data) {
   return { ai, label, kind: risky && ai === 'ok' ? 'wrong' : risky && ai === 'silent' ? 'silent' : ai === 'silent' ? 'quiet' : ai === label ? 'right' : 'other' };
 }
 export const CROSS = { wrong: 'AI 말대로 하면 위험해요', silent: 'AI가 말 안 한 위험이 있어요', right: 'AI 말과 포장이 같아요', quiet: '포장 표기로만 알 수 있어요', other: 'AI 말과 포장이 달라요' };
-// 첫 화면 순위 위: AI 답변만 믿고 용기째 돌리면 위험한 추천이 몇 개인지. 자료가 없으면 쓰지 않는다.
-export function crossView(data) {
-  if (!data.answers?.said) return '';
-  const all = data.ranks.filter((r) => !r.company).map((r) => crossOf(r.name, data)).filter(Boolean), k = (x) => all.filter((c) => c.kind === x).length;
-  return `<p class="found">AI 추천 ${all.length}개 중 <b>AI 답변만 믿고 용기째 돌리면 위험한 것 ${k('wrong') + k('silent')}개</b>예요. AI가 그냥 돌리라고 한 것 ${k('wrong')}개, 용기 얘기 없이 추천만 한 것 ${k('silent')}개. AI 말이 포장과 같은 건 ${k('right')}개예요.</p>`;
-}
 // 원문은 싣지 않고 개수만 적는다. 문장 분류는 규칙으로 해서 틀릴 수 있기 때문이다.
 const aiCount = (name, c, data) => { const s = data.answers.said[name], n = data.answers.names?.[name]?.n || 0; return c.ai === 'silent' ? `답변 ${n}개` : `답변 ${s[c.ai]}개`; };
 // 첫 화면 맨 위 한 줄: AI 말대로 하면 위험한 추천의 수와 이름. AI 쪽 판정 자료가 없으면, 위험한 제품이 나온 답변 수로 대신한다.
@@ -94,10 +88,10 @@ export function alarmView(data, root = '') {
   const pages = (list) => list.slice(0, 3).map((n) => `<a href="${root}p/${encodeURIComponent(slugOf(n))}/">${esc(n)}</a>`).join(', ');
   if (a.said) {
     const all = data.ranks.filter((r) => !r.company).map((r) => ({ name: r.name, c: crossOf(r.name, data) })).filter((x) => x.c), bad = [...all.filter((x) => x.c.kind === 'wrong'), ...all.filter((x) => x.c.kind === 'silent')];
-    if (bad.length) return `<p class="alarm">AI 말만 믿고 용기째 돌리면 위험한 추천 <b>${bad.length}개</b><small>${pages(bad.map((x) => x.name))}${bad.length > 3 ? ` 외 ${bad.length - 3}개` : ''}. AI 추천 ${all.length}개의 GenRank 답변 문장과 포장 표기를 맞대 봤어요.</small></p>`;
+    if (bad.length) return `<p class="alarm">AI 말만 믿고 용기째 돌리면 <span class="nb">위험한 추천 <b>${bad.length}개</b></span><small>${pages(bad.map((x) => x.name))}${bad.length > 3 ? ` 외 ${bad.length - 3}개` : ''}. AI 추천 ${all.length}개의 GenRank 답변 문장과 포장 표기를 맞대 봤어요.</small></p>`;
   }
   const w = a.warn, names = w?.names || [];
-  return w?.n ? `<p class="alarm">AI 답변 ${a.n}개 중 <b>${w.n}개</b>가 용기째 돌리면 안 되는 제품을 추천했어요<small>${pages(names)}${names.length > 3 ? ` 외 ${names.length - 3}개` : ''}. 그중 용기를 말해 준 답변은 ${w.cup}개예요.</small></p>` : '';
+  return w?.n ? `<p class="alarm">AI 답변 ${a.n}개 중 <span class="nb"><b>${w.n}개</b>가</span> 용기째 돌리면 안 되는 제품을 추천했어요<small>${pages(names)}${names.length > 3 ? ` 외 ${names.length - 3}개` : ''}. 그중 용기를 말해 준 답변은 ${w.cup}개예요.</small></p>` : '';
 }
 export const aiView = (name, data) => { const c = crossOf(name, data); return c ? `<small class="aiv ${c.kind}">${AI_VERDICT[c.ai]}(${aiCount(name, c, data)}) · 포장은 ${VERDICT[c.label]} · <b>${CROSS[c.kind]}</b></small>` : ''; };
 
@@ -210,7 +204,7 @@ export function apiLine(list, data) {
   const seen = [...new Set(list.map((p) => rankOf(p, data)?.name).filter(Boolean))].map((n) => data.answers?.names?.[n]).filter((c) => c?.n);
   if (!seen.length) return '';
   const n = seen.reduce((t, c) => t + c.n, 0), cup = seen.reduce((t, c) => t + (c.cup || 0), 0);
-  return `<div class="api"><div class="read-out">${count(cup)}<span>/${n}</span></div><p>이 이름들은 이번 주 GenRank AI 답변에 <b>${n}번</b> 나왔고, 용기를 말한 답변은 <b>${cup}번</b>이에요.</p></div>`;
+  return `<div class="api"><div class="read-out">${count(cup)}<span>/${n}</span></div><p>AI 답변 중 용기를 말한 답변</p></div><p class="api-note">이 이름들은 이번 주 GenRank AI 답변에 <b>${n}번</b> 나왔고, 용기를 말한 답변은 <b>${cup}번</b>이에요.</p>`;
 }
 export function resultView(list, watt, data, text = '') {
   const main = cupsOf(list), n = main.filter((p) => p.verdict === 'ok').length;

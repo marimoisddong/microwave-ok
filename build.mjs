@@ -1,7 +1,7 @@
 // data.json + labels.json -> dist/ 정적 사이트 (첫 화면, 제품마다 한 페이지, 목록, 공유 그림, sitemap)
 import { readFile, writeFile, mkdir, rm, cp } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { esc, link, mark, entity, judge, summary, slugOf, clock, say, timeView, led, rankView, danger, card, instead, VERDICT, said, riseView, tileView, warnList, byHand, cardsOf, brandView, srcOf, cupsOf, placeOf, rankLink, brandSplit, brandOfName, containerOf, rado, resultView, shareLine, shareButton, keepButton, shelfView, crossView, crossOf, aiVerdictOf, AI_VERDICT, alarmView } from './app.js';
+import { esc, link, mark, entity, judge, summary, slugOf, clock, say, timeView, led, rankView, danger, card, instead, VERDICT, said, riseView, tileView, warnList, byHand, cardsOf, brandView, srcOf, cupsOf, placeOf, rankLink, brandSplit, brandOfName, containerOf, rado, resultView, shareLine, shareButton, keepButton, shelfView, crossOf, aiVerdictOf, AI_VERDICT, alarmView } from './app.js';
 import { drawOg } from './og.mjs';
 import { gapOf, gapView, warnHit, modelView } from './facts.js';
 import { STATES, noteView, textOf } from './net.js';
@@ -91,7 +91,8 @@ await out('index.html', fill(template, {
   led: led(3), food: food('cup'),
   rank: `${tileView(data)}${warn.length ? `<div class="links"><a href="no/">추천됐지만 용기째 돌리면 안 되는 것 ${warn.length}개</a></div>` : ''}${brandView(judge('신라면', data), data)}${cupLine(names.slice(0, 10))}${rankView(data) + riseView(data)}<p class="src">순위 출처: ${link(data.category.url, `GenRank.com ${data.category.name}`)}, ${wk}. 매주 화요일 저녁에 바뀌어요. 회사와 편의점 이름은 빼고 다시 번호를 매겨서 GenRank 원본 순위와 번호가 달라요.</p>${scope()}`,
   // 첫 HTML에 이번 주 1~4위 판정을 미리 그려 둔다. 이름을 넣으면 그 자리가 바뀐다.
-  result: `${alarmView(data)}<p class="hint">이번 주 AI 추천 1~4위를 미리 판정했어요. 위에 이름을 넣으면 바뀌어요.</p>${resultView(judge(names.slice(0, 4).map((r) => r.name).join('\n'), data), '700', data)}`,
+  alarm: alarmView(data),
+  result: `<p class="hint">이번 주 AI 추천 1~4위를 미리 판정했어요. 위에 이름을 넣으면 바뀌어요.</p>${resultView(judge(names.slice(0, 4).map((r) => r.name).join('\n'), data), '700', data)}`,
   fact: `${gapView(gap)}${modelView(data.answers)}${answerFact || fact}`,
   shelf: shelfView([], data),
   links: `<div class="links"><a href="ok/">돌려도 되는 간편식과 시간표</a><a href="found/">자료에서 찾은 사실</a>${Object.keys(data.brands).map((b) => `<a href="b/${encodeURIComponent(slugOf(b))}/">${esc(b)} 용기별 판정</a>`).join('')}</div>`,
