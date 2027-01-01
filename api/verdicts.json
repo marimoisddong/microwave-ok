@@ -16,6 +16,20 @@
  },
  "findings": {
   "week": "2026-12-27",
+  "loud": [
+   {
+    "name": "농심 신라면",
+    "n": 11,
+    "cup": 0,
+    "verdict": "mix"
+   },
+   {
+    "name": "불닭볶음면",
+    "n": 11,
+    "cup": 0,
+    "verdict": "no"
+   }
+  ],
   "label": {
    "said": 51,
    "of": 53,
@@ -36,7 +50,10 @@
    "silent": 7,
    "risky": 17,
    "riskyPct": 35,
-   "riskyCup": 0
+   "riskyCup": 0,
+   "waveSilent": 14,
+   "waveSilentPct": 93,
+   "wave": 15
   }
  },
  "products": [
