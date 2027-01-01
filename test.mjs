@@ -6,7 +6,7 @@ import { checkWeek, countAnswers, countNames, countQuestion, isOurs, pickRows, q
 import { beepCounter, toneOf } from './ear.js';
 import { loadData, MESSAGE, STATES, textOf } from './net.js';
 import { gapOf } from './facts.js';
-import { shelfView, apiLine, crossOf, crossView, aiView } from './app.js';
+import { shelfView, apiLine, crossOf, crossView, aiView, alarmView } from './app.js';
 import { aiSays, linesOf } from './facts.js';
 import { QUESTIONS, QUESTION_TITLES } from './update.mjs';
 
@@ -233,4 +233,25 @@ test('AI 말과 포장 표기를 맞대 AI 말대로 하면 위험한 추천을 
   assert.match(crossView(d), /AI 추천 3개 중 <b>AI 답변만 믿고 용기째 돌리면 위험한 것 2개<\/b>/);
   assert.equal(crossView({ ...data, answers: { ...data.answers, said: undefined } }), '');
   const j = JSON.parse(readFileSync('dist/api/verdicts.json', 'utf8')); assert.ok(j.names.every((n) => 'aiVerdict' in n && 'cross' in n));
+});
+
+// ---------- v10 ----------
+test('첫 화면 맨 위에 AI 말만 믿으면 위험한 추천 수와 제품 이름이 나온다', () => {
+  const r = home.split('id="result"')[1].split('</section>')[0], a = JSON.parse(readFileSync('data.json', 'utf8')).answers; if (!a) return;
+  assert.ok(r.indexOf('class="alarm"') >= 0 && r.indexOf('class="alarm"') < r.indexOf('class="stamp')); assert.match(r, /class="alarm"[^]*?<a href="p\//);
+  const d = { ...data, answers: { ...data.answers, said: { 불닭볶음면: { wave: 3, ok: 2, move: 0, no: 0 }, 햇반: { wave: 2, ok: 2, move: 0, no: 0 }, '농심 신라면': { wave: 0, ok: 0, move: 0, no: 0 } } } };
+  const h = alarmView(d); assert.match(h, /위험한 추천 <b>2개<\/b>/); assert.ok(h.indexOf('불닭볶음면') < h.indexOf('농심 신라면'));
+  if (!a.said && a.warn?.n) assert.match(r, new RegExp(`<b>${a.warn.n}개</b>가 용기째 돌리면 안 되는 제품을 추천했어요`));
+});
+test('찬장 판정이 바뀌면 찬장 맨 위에 새 측정 주와 바뀐 수를 크게 적는다', () => {
+  const no = data.products.find((p) => p.verdict === 'no'), h = shelfView([{ name: no.name, verdict: 'ok', week: '2026-12-20' }], data);
+  assert.ok(h.startsWith(`<p class="shelf-news">새 측정 주 ${data.week}: 찬장 1개 중 1개 판정이 바뀌었어요</p>`));
+  assert.ok(home.indexOf('id="shelf"') < home.indexOf('id="result"'));
+});
+test('첫 화면 순서: 판정 결과, 비교표, 순위, 소리 설명. 판정 도장에 빛 번짐이 없다', () => {
+  const at = (k) => home.indexOf(k); assert.ok(at('id="result"') < at('class="fact"') && at('class="fact"') < at('id="rank"') && at('id="rank"') < at('class="hears"'));
+  const css = readFileSync('style.css', 'utf8'), stampRules = css.split('\n').filter((l) => l.startsWith('.stamp'));
+  assert.ok(stampRules.every((l) => !/text-shadow|box-shadow: inset 0 -/.test(l)));
+  assert.match(readFileSync('app.js', 'utf8'), /data-card=/);
+  assert.ok(readFileSync('README.md', 'utf8').split('## 최신 화면')[0].includes('/states/'));
 });
