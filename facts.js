@@ -16,6 +16,7 @@ export function aiSays(line) {
 // 답변을 문장과 줄로 나눈다. 이름이 나온 문장만 그 이름에 대한 말로 본다.
 export const linesOf = (text) => text.split(/\n+|(?<=[^\d\s][.!?])\s+/).map((l) => l.trim()).filter(Boolean);
 
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const pct = (x, of) => (of ? Math.round((x / of) * 100) : 0);
 
 // 용기째 돌리면 안 되는 제품이 하나라도 나온 답변 수. 센 때의 목록과 지금 목록이 같을 때만 쓴다.
@@ -30,16 +31,27 @@ export function gapOf(data, { sample, noNames = [], verdictOf = () => null } = {
   // GenRank 답변에 가장 많이 나온 이름 중 용기째 돌리면 안 되는 용기가 있는 것 (답변 수 순서는 API 응답 그대로)
   const loud = Object.entries(a?.names || {}).map(([name, c]) => ({ name, n: c.n, cup: c.cup || 0, verdict: verdictOf(name) })).filter((x) => x.n && ['no', 'mix'].includes(x.verdict)).sort((x, y) => y.n - x.n).slice(0, 2);
   return {
-    week: data.week, loud,
+    week: data.week, loud, models: modelsOf(a),
     label: { said, of: data.products.length, pct: pct(said, data.products.length) },
     report: sample ? { said: sample.use, of: sample.rows, pct: pct(sample.use, sample.rows), date: sample.date } : null,
     ai: a ? { said: a.cup, of: a.n, pct: pct(a.cup, a.n), watt: a.watt, questions: qs.length, silent: qs.filter((q) => !q.cup).length, risky: hit?.n ?? null, riskyPct: hit ? pct(hit.n, a.n) : null, riskyCup: hit?.cup ?? null, waveSilent: a.wave - a.cup, waveSilentPct: pct(a.wave - a.cup, a.wave), wave: a.wave } : null,
   };
 }
 
+// 어느 AI가 가장 위험하게 추천했나: 모델마다 용기째 안 되는 제품을 추천한 답변의 비율. 모델 칸이 있을 때만.
+export function modelsOf(answers) {
+  const m = answers?.byModel; if (!m || Object.keys(m).length < 2) return null;
+  return Object.entries(m).map(([name, c]) => ({ name, n: c.n, risky: c.risky || 0, cup: c.cup || 0, pct: pct(c.risky || 0, c.n) })).filter((x) => x.n).sort((a, b) => b.pct - a.pct || b.risky - a.risky);
+}
+export function modelView(answers) {
+  const list = modelsOf(answers); if (!list) return '';
+  const top = list[0];
+  return `<h2>어느 AI가 가장 위험하게 추천했나</h2><p class="found"><b>${esc(top.name)}</b>는 답변 ${top.n}개 중 <b>${top.risky}개(${top.pct}%)</b>에서 용기째 돌리면 안 되는 제품을 추천했고, 용기를 말한 답변은 ${top.cup}개예요.</p><table class="gap models"><thead><tr><th>AI</th><td>용기째 안 되는 제품을 추천한 답변</td></tr></thead><tbody>${list.map((x) => `<tr><th>${esc(x.name)}<small>답변 ${x.n}개, 용기 언급 ${x.cup}개</small></th><td><b>${x.pct}%</b><small>${x.risky} / ${x.n}</small><span class="meter" style="--p:${x.pct / 100}"></span></td></tr>`).join('')}</tbody></table><p class="src">모델 이름은 GenRank 답변의 ${esc(answers.modelField)} 칸 그대로예요. 측정 주 ${answers.week}.</p>`;
+}
+
 const row = (cls, name, note, x) => `<tr${cls ? ` class="${cls}"` : ''}><th>${name}<small>${note}</small></th><td><b>${x.pct}%</b><small>${x.said} / ${x.of}</small><span class="meter" style="--p:${x.pct / 100}"></span></td></tr>`;
 export function gapView(g) {
   if (!g.ai) return '';
-  const loud = g.loud.length === 2 ? `<p>이번 주 GenRank AI 답변에 가장 많이 나온 ${g.loud.map((x) => `<b>${x.name}</b>(${x.n}번)`).join('과 ')}은 컵이나 사발째 돌리면 안 되는 용기가 있는데, 그 ${g.loud[0].n + g.loud[1].n}번 중 용기를 말한 건 <b>${g.loud[0].cup + g.loud[1].cup}번</b>이었어요.</p>` : '';
+  const loud = g.loud.length === 2 ? `<p>이번 주 GenRank AI 답변에 가장 많이 나온 ${g.loud.map((x) => `<b>${esc(x.name)}</b>(${x.n}번)`).join('과 ')}은 컵이나 사발째 돌리면 안 되는 용기가 있는데, 그 ${g.loud[0].n + g.loud[1].n}번 중 용기를 말한 건 <b>${g.loud[0].cup + g.loud[1].cup}번</b>이었어요.</p>` : '';
   return `${g.ai.wave ? `<p class="found">AI가 "전자레인지"라고 말한 답변 <b><span data-count="${g.ai.wave}">${g.ai.wave}</span>개</b> 중 <b><span data-count="${g.ai.waveSilent}">${g.ai.waveSilent}</span>개(${g.ai.waveSilentPct}%)</b>는 그 용기째 돌려도 되는지 말하지 않았어요.</p>` : ''}${loud}<h2>같은 간편식인데, 돌리는 법을 말해 준 곳은 포장뿐이에요</h2><table class="gap"><thead><tr><th>어디서 봤나</th><td>돌리는 법을 말한 비율</td></tr></thead><tbody>${row('', '제품 포장 표기', `제조사, 직접 찾은 제품 ${g.label.of}개`, g.label)}${g.report ? row('', '업체 신고 자료', `식품안전나라, 무작위 ${g.report.of}개`, g.report) : ''}${row('ai', 'AI 답변', `GenRank 질문 ${g.ai.questions}개, 측정 주 ${g.week}`, g.ai)}</tbody></table>${g.ai.risky ? `<p class="lead">AI 답변 <span data-count="${g.ai.of}">${g.ai.of}</span>개 중 <b><span data-count="${g.ai.risky}">${g.ai.risky}</span>개(${g.ai.riskyPct}%)</b>는 용기째 돌리면 안 되는 제품을 추천했어요. 그중 용기를 말해 준 답변은 <b>${g.ai.riskyCup}개</b>예요.</p>` : ''}<p class="src">AI 쪽 숫자는 GenRank API 답변에서, 포장 쪽은 제조사 표기에서, 신고 쪽은 식품안전나라 I1250에서 셌어요. 몇 W인지 말한 AI 답변은 ${g.ai.watt}개예요.</p>`;
 }

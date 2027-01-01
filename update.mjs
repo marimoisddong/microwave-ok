@@ -76,6 +76,20 @@ export function countNames(texts, data) {
   return { said: Object.fromEntries(names.map((n) => [n, aiOf(n)])), names: Object.fromEntries(names.map((n) => [n, count(said(n))])), warn: { ...count((f) => bad.some((test) => test(f))), names: names.filter((n) => summary(n, data) === 'no') } };
 }
 
+// 답변마다 어느 AI가 했는지 적힌 칸을 찾는다. 칸 이름은 API가 정하므로 흔한 이름을 차례로 본다.
+export const MODEL_FIELDS = ['model', 'model_name', 'modelName', 'ai_model', 'llm', 'engine', 'provider', 'platform', 'source', 'ai'];
+const nameOf = (v) => (typeof v === 'string' ? v : v && typeof v === 'object' ? v.name || v.display_name || v.slug || v.id || null : null);
+// AI 모델마다 답변 수, 전자레인지를 말한 답변, 용기를 말한 답변, 용기째 안 되는 제품을 추천한 답변
+export function countModels(responses, data) {
+  const field = MODEL_FIELDS.find((f) => responses.some((r) => nameOf(r[f]))); if (!field) return null;
+  const groups = {};
+  for (const r of responses) { const m = String(nameOf(r[field]) || '알 수 없음').slice(0, 40); (groups[m] ||= []).push(r.response_text); }
+  const byModel = Object.fromEntries(Object.entries(groups).map(([m, t]) => [m, { ...countAnswers(t), risky: countNames(t, data).warn.n }]));
+  return Object.keys(byModel).length > 1 ? { field, byModel } : null;
+}
+// GenRank가 실패하면 빨간불, 식품안전나라만 실패하면 지난 포장재질을 쓰고 노란불(경고)로 끝낸다.
+export const exitFor = (failed) => (failed.some((n) => n.startsWith('GenRank')) ? 1 : 0);
+
 // 질문 하나의 답변 수와, 그 답변에 많이 나온 순위 이름 다섯 개
 export function countQuestion(texts, data, title = null) {
   const { names } = countNames(texts, data), top = Object.entries(names).filter(([, c]) => c.n).sort((a, b) => b[1].n - a[1].n).slice(0, 5);
@@ -92,18 +106,20 @@ async function updateRanks(data) {
 }
 
 async function updateAnswers(data, labels) {
-  const texts = [], byQuestion = {}, all = { ...data, ...labels, ranks: data.ranks.map((r) => ({ ...r, company: labels.companies.includes(r.name) })) };
+  const texts = [], responses = [], keys = [], byQuestion = {}, all = { ...data, ...labels, ranks: data.ranks.map((r) => ({ ...r, company: labels.companies.includes(r.name) })) };
   for (const q of QUESTIONS) {
     const d = await genrank(`/questions/${q}/results?language=ko`);
     if (d.week_start && d.week_start !== data.week) throw new Error(`${q}: 측정 주가 달라요`);
     const mine = (d.responses || []).map((r) => r.response_text).filter(Boolean);
-    texts.push(...mine);
+    texts.push(...mine); responses.push(...(d.responses || []).filter((r) => r.response_text));
+    if (!keys.length && d.responses?.[0]) keys.push(...Object.keys(d.responses[0]));
     byQuestion[q] = countQuestion(mine, all, [d.title, d.question?.title, d.question?.text, d.question].find((x) => typeof x === 'string') || null);
     await sleep(6500); // 1분에 10번까지
   }
   if (!texts.length) throw new Error('AI 답변이 비어 있어요');
-  data.answers = { week: data.week, questions: QUESTIONS.length, ...countAnswers(texts), ...countNames(texts, all), byQuestion };
-  return `AI 답변 ${texts.length}개를 셌어요`;
+  const models = countModels(responses, all);
+  data.answers = { week: data.week, questions: QUESTIONS.length, ...countAnswers(texts), ...countNames(texts, all), byQuestion, ...(models ? { byModel: models.byModel, modelField: models.field } : {}) };
+  return `AI 답변 ${texts.length}개를 셌어요. 답변 칸: ${keys.join(', ') || '없음'}. ${models ? `AI 모델 칸 ${models.field}, 모델 ${Object.keys(models.byModel).length}개` : 'AI 모델 이름 칸을 찾지 못했어요'}`;
 }
 
 // ---------- 2. 식품안전나라 I1250 (식품 품목제조보고) ----------
@@ -128,11 +144,17 @@ export function pickRows(rows, query) {
 export const queryOf = (name) => name.replace(/^(농심|오뚜기|CJ|팔도|오프라이스)\s+/, '').replace(/\(.*?\)|\d+봉|\d+종.*$|시리즈|세트/g, '').replace(/\s/g, '');
 
 let base;
+// 식품안전나라는 새벽에 연결이 자주 끊긴다. 45초까지 기다리고, 연결이 안 되면 3초, 6초 쉬었다가 두 번 더 시도한다.
+export const FOOD_TIMEOUT = 45000, FOOD_RETRIES = 2;
+export const retryable = (e) => ['TimeoutError', 'AbortError'].includes(e?.name) || /UND_ERR_CONNECT|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|fetch failed/.test(`${e?.message} ${e?.cause?.code ?? ''}`);
+export async function withRetry(job, { times = FOOD_RETRIES, wait = (n) => sleep(n * 3000) } = {}) {
+  for (let n = 0; ; n++) { try { return await job(); } catch (e) { if (n >= times || !retryable(e)) throw e; await wait(n + 1); } }
+}
 async function foodsafety(query) {
   let last;
   for (const b of base ? [base] : FOOD_BASES) {
     try {
-      const res = await fetch(`${b}/api/${encodeURIComponent(FOOD)}/I1250/json/1/50/PRDLST_NM=${encodeURIComponent(query)}`, { signal: AbortSignal.timeout(20000) });
+      const res = await withRetry(() => fetch(`${b}/api/${encodeURIComponent(FOOD)}/I1250/json/1/50/PRDLST_NM=${encodeURIComponent(query)}`, { signal: AbortSignal.timeout(FOOD_TIMEOUT) }));
       const text = await res.text();
       let body; try { body = JSON.parse(text); } catch { throw new Error(`식품안전나라 응답이 JSON이 아니에요 (HTTP ${res.status})`); }
       base = b;
@@ -161,9 +183,9 @@ async function updatePacks(data, labels) {
 
 // ---------- 실행 ----------
 async function main() {
-  const data = await read('data.json'), labels = await read('labels.json'), lines = []; let bad = 0;
+  const data = await read('data.json'), labels = await read('labels.json'), lines = [], failed = [];
   const step = async (name, key, job) => {
-    try { if (!key) throw new Error('키가 없어요. Settings > Secrets and variables > Actions를 보세요'); lines.push(`- ${name}: ${await job()}`); } catch (e) { bad++; const why = hide(e.cause?.code ? `${e.message} (${e.cause.code})` : e.message); lines.push(`- ${name}: 실패, 지난 자료를 그대로 써요. ${why}`); if (process.env.GITHUB_ACTIONS) console.log(`::warning title=${name}::${why}`); }
+    try { if (!key) throw new Error('키가 없어요. Settings > Secrets and variables > Actions를 보세요'); lines.push(`- ${name}: ${await job()}`); } catch (e) { failed.push(name); const why = hide(e.cause?.code ? `${e.message} (${e.cause.code})` : e.message); lines.push(`- ${name}: 실패, 지난 자료를 그대로 써요. ${why}`); if (process.env.GITHUB_ACTIONS) console.log(`::warning title=${name}::${why}`); }
   };
   await step('GenRank 순위', GENRANK, () => updateRanks(data));
   await step('GenRank AI 답변', GENRANK, () => updateAnswers(data, labels));
@@ -172,6 +194,7 @@ async function main() {
   await writeFile('data.json', `{\n${Object.entries(data).map(([k, v]) => ` ${JSON.stringify(k)}: ${k === 'ranks' ? list(v) : k === 'packs' && Object.keys(v).length ? map(v) : JSON.stringify(v)}`).join(',\n')}\n}\n`);
   const text = `## 자료 갱신: 측정 주 ${data.week}\n${lines.join('\n')}\n`; console.log(text);
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, text);
-  if (bad) process.exitCode = 1;
+  process.exitCode = exitFor(failed);
+  if (failed.length && !process.exitCode && process.env.GITHUB_ACTIONS) console.log(`::warning title=지난 자료 사용::${failed.join(', ')}는 지난 자료로 배포했어요. 09~18시에 다시 돌리면 돼요.`);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

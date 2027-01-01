@@ -2,7 +2,8 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { esc, judge, timeFor, stage, summary, brandSplit, brandOfName, placeOf, clock, say, resultView, danger, slugOf, instead, led, card, riseView, tileView, warnList, byHand, rankOf, brandView, cardsOf } from './app.js';
-import { checkWeek, countAnswers, countNames, countQuestion, isOurs, pickRows, queryOf } from './update.mjs';
+import { checkWeek, countAnswers, countNames, countQuestion, isOurs, pickRows, queryOf, countModels, exitFor, withRetry, retryable } from './update.mjs';
+import { modelView, modelsOf } from './facts.js';
 import { beepCounter, toneOf } from './ear.js';
 import { loadData, MESSAGE, STATES, textOf } from './net.js';
 import { gapOf } from './facts.js';
@@ -254,4 +255,25 @@ test('첫 화면 순서: 판정 결과, 비교표, 순위, 소리 설명. 판정
   assert.ok(stampRules.every((l) => !/text-shadow|box-shadow: inset 0 -/.test(l)));
   assert.match(readFileSync('app.js', 'utf8'), /data-card=/);
   assert.ok(readFileSync('README.md', 'utf8').split('## 최신 화면')[0].includes('/states/'));
+});
+
+// ---------- v11 ----------
+test('답변에 AI 모델 칸이 있으면 모델마다 위험한 추천 비율을 세고, 없으면 만들지 않는다', () => {
+  const r = (rank, name) => ({ rank, name, slug: name }), d = { ...data, ranks: [r(1, '불닭볶음면'), r(2, '햇반')] };
+  const got = countModels([{ model: 'GPT', response_text: '불닭볶음면 추천' }, { model: 'GPT', response_text: '햇반 추천' }, { model: { name: 'Gemini' }, response_text: '햇반은 전자레인지용 용기' }], d);
+  assert.equal(got.field, 'model'); assert.deepEqual(got.byModel.GPT, { n: 2, wave: 0, watt: 0, cup: 0, risky: 1 }); assert.equal(got.byModel.Gemini.cup, 1);
+  assert.equal(countModels([{ response_text: '햇반' }], d), null); assert.equal(countModels([{ model: 'GPT', response_text: '햇반' }], d), null);
+  const a = { week: '2026-12-27', modelField: 'model', byModel: { GPT: { n: 8, risky: 4, cup: 0 }, '<Gemini>': { n: 8, risky: 1, cup: 1 } } };
+  assert.equal(modelsOf(a)[0].name, 'GPT'); const h = modelView(a); assert.match(h, /<b>GPT<\/b>는 답변 8개 중 <b>4개\(50%\)<\/b>/); assert.doesNotMatch(h, /<Gemini>/);
+  assert.equal(modelView({ byModel: { GPT: { n: 1 } } }), ''); assert.equal(modelView(undefined), '');
+});
+test('식품안전나라는 연결이 끊기면 다시 시도하고, 그것만 실패하면 빨간불이 아니라 노란불이다', async () => {
+  let n = 0; assert.equal(await withRetry(async () => { if (++n < 3) throw Object.assign(new TypeError('fetch failed'), { cause: { code: 'UND_ERR_CONNECT_TIMEOUT' } }); return 'ok'; }, { wait: async () => {} }), 'ok'); assert.equal(n, 3);
+  let m = 0; await assert.rejects(withRetry(async () => { m++; throw new Error('식품안전나라 INFO-300 인증키'); }, { wait: async () => {} })); assert.equal(m, 1);
+  assert.ok(retryable(Object.assign(new Error('x'), { name: 'TimeoutError' }))); assert.equal(retryable(new Error('INFO-300')), false);
+  assert.equal(exitFor(['식품안전나라 포장재질']), 0); assert.equal(exitFor(['GenRank AI 답변']), 1); assert.equal(exitFor([]), 0);
+});
+test('README 위쪽 15줄 안에 390px 화면 이미지가 나란히 있다', () => {
+  const top = readFileSync('README.md', 'utf8').split('\n').slice(0, 15).join('\n'); assert.ok((top.match(/<img src="docs\/mobile-[^"]+\.png"/g) || []).length >= 3);
+  for (const [, f] of top.matchAll(/<img src="(docs\/[^"]+)"/g)) assert.ok(existsSync(f), f);
 });

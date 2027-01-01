@@ -3,7 +3,7 @@ import { readFile, writeFile, mkdir, rm, cp } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { esc, link, mark, entity, judge, summary, slugOf, clock, say, timeView, led, rankView, danger, card, instead, VERDICT, said, riseView, tileView, warnList, byHand, cardsOf, brandView, srcOf, cupsOf, placeOf, rankLink, brandSplit, brandOfName, containerOf, rado, resultView, shareLine, shareButton, keepButton, shelfView, crossView, crossOf, aiVerdictOf, AI_VERDICT, alarmView } from './app.js';
 import { drawOg } from './og.mjs';
-import { gapOf, gapView, warnHit } from './facts.js';
+import { gapOf, gapView, warnHit, modelView } from './facts.js';
 import { STATES, noteView, textOf } from './net.js';
 import { queryOf, isOurs, closeTo, QUESTIONS, QUESTION_TITLES } from './update.mjs';
 import { food, dots, shapeOf } from './art.js';
@@ -92,7 +92,7 @@ await out('index.html', fill(template, {
   rank: `${tileView(data)}${warn.length ? `<div class="links"><a href="no/">추천됐지만 용기째 돌리면 안 되는 것 ${warn.length}개</a></div>` : ''}${brandView(judge('신라면', data), data)}${cupLine(names.slice(0, 10))}${rankView(data) + riseView(data)}<p class="src">순위 출처: ${link(data.category.url, `GenRank.com ${data.category.name}`)}, ${wk}. 매주 화요일 저녁에 바뀌어요. 회사와 편의점 이름은 빼고 다시 번호를 매겨서 GenRank 원본 순위와 번호가 달라요.</p>${scope()}`,
   // 첫 HTML에 이번 주 1~4위 판정을 미리 그려 둔다. 이름을 넣으면 그 자리가 바뀐다.
   result: `${alarmView(data)}<p class="hint">이번 주 AI 추천 1~4위를 미리 판정했어요. 위에 이름을 넣으면 바뀌어요.</p>${resultView(judge(names.slice(0, 4).map((r) => r.name).join('\n'), data), '700', data)}`,
-  fact: `${gapView(gap)}${answerFact || fact}`,
+  fact: `${gapView(gap)}${modelView(data.answers)}${answerFact || fact}`,
   shelf: shelfView([], data),
   links: `<div class="links"><a href="ok/">돌려도 되는 간편식과 시간표</a><a href="found/">자료에서 찾은 사실</a>${Object.keys(data.brands).map((b) => `<a href="b/${encodeURIComponent(slugOf(b))}/">${esc(b)} 용기별 판정</a>`).join('')}</div>`,
   footer,
@@ -131,7 +131,7 @@ await out('ok/index.html', sub('../', meta({ path: 'ok/', title: `전자레인�
 
 const r = data.report, sure = names.filter((x) => summary(x.name, data) === 'ok').length, mixed = names.filter((x) => summary(x.name, data) === 'mix');
 await out('found/index.html', sub('../', meta({ path: 'found/', title: '간편식 신고 자료에 포장재질은 있고 전자레인지 용법은 0개', desc: `식품안전나라 신고 자료 ${s.rows}개를 보니 포장재질은 ${s.pack}개, 용법은 ${s.use}개에 적혀 있었어요. AI가 추천한 이름만으로 돌려도 되는지 알 수 있는 건 ${names.length}개 중 ${sure}개예요.`, verdict: 'mix', seconds: 0, ld: crumbs('자료에서 찾은 사실', 'found/') }),
-  '자료에서 찾은 사실', `${gap.ai ? `<section class="gapbox">${gapView(gap)}</section>` : ''}${a ? `<section class="story" data-now="${a.n}"><div class="stick">${dots(a.n, a.n)}</div>${[[a.n, 'AI 답변', `이번 주 GenRank가 AI에게 간편식을 물은 질문 ${a.questions}개의 답변이에요. 점 하나가 답변 하나예요.`], [a.wave, '전자레인지라는 말이 나온 답변', '셋 중 하나쯤만 전자레인지를 입에 올려요.'], [a.cup, '전자레인지용인지 말한 답변', '용기를 돌려도 되는지는 거의 아무도 말하지 않아요.'], [a.watt, '몇 W인지 말한 답변', '집마다 출력이 다른데, 시간의 기준을 말한 답변은 없었어요.']].filter(([, , text], i) => i !== 1 && i !== 3 || (i === 1 ? a.wave / a.n > .28 && a.wave / a.n < .39 : a.watt === 0)).map(([n, name, text]) => `<div class="step" data-lit="${n}"><b>${n}</b><h2>${name}</h2><p>${text}</p></div>`).join('')}<p class="src">점의 순서에는 뜻이 없어요. 답변 원문은 저장하지 않고 개수만 셌어요.</p>${scope('../')}</section>` : ''}<section class="fact">${fact}<p class="src">${s.date} 식품안전나라 I1250에서 직접 셌어요.</p></section><section><h2>간편식만 골라 봐도 똑같아요</h2><p>AI가 추천한 이름과 확인한 제품 ${r.tested}개를 찾았더니 ${r.found}개가 나왔고, 포장재질은 ${r.pack}개, 용법은 ${r.use}개에 적혀 있었어요. ${r.date} 확인.</p></section><section><h2>AI 추천 이름 ${names.length}개 중 바로 돌려도 되는 건 ${sure}개</h2><p>${mixed.length ? `${mixed.map((x) => esc(x.name)).join(', ')}은 용기마다 답이 달라요. ` : ''}이름만 듣고는 봉지인지 컵인지 알 수 없어서예요. 순위 출처: ${link(data.category.url, 'GenRank.com')}, ${wk}.</p></section>`, 'mix'));
+  '자료에서 찾은 사실', `${gap.ai ? `<section class="gapbox">${gapView(gap)}${modelView(data.answers)}</section>` : ''}${a ? `<section class="story" data-now="${a.n}"><div class="stick">${dots(a.n, a.n)}</div>${[[a.n, 'AI 답변', `이번 주 GenRank가 AI에게 간편식을 물은 질문 ${a.questions}개의 답변이에요. 점 하나가 답변 하나예요.`], [a.wave, '전자레인지라는 말이 나온 답변', '셋 중 하나쯤만 전자레인지를 입에 올려요.'], [a.cup, '전자레인지용인지 말한 답변', '용기를 돌려도 되는지는 거의 아무도 말하지 않아요.'], [a.watt, '몇 W인지 말한 답변', '집마다 출력이 다른데, 시간의 기준을 말한 답변은 없었어요.']].filter(([, , text], i) => i !== 1 && i !== 3 || (i === 1 ? a.wave / a.n > .28 && a.wave / a.n < .39 : a.watt === 0)).map(([n, name, text]) => `<div class="step" data-lit="${n}"><b>${n}</b><h2>${name}</h2><p>${text}</p></div>`).join('')}<p class="src">점의 순서에는 뜻이 없어요. 답변 원문은 저장하지 않고 개수만 셌어요.</p>${scope('../')}</section>` : ''}<section class="fact">${fact}<p class="src">${s.date} 식품안전나라 I1250에서 직접 셌어요.</p></section><section><h2>간편식만 골라 봐도 똑같아요</h2><p>AI가 추천한 이름과 확인한 제품 ${r.tested}개를 찾았더니 ${r.found}개가 나왔고, 포장재질은 ${r.pack}개, 용법은 ${r.use}개에 적혀 있었어요. ${r.date} 확인.</p></section><section><h2>AI 추천 이름 ${names.length}개 중 바로 돌려도 되는 건 ${sure}개</h2><p>${mixed.length ? `${mixed.map((x) => esc(x.name)).join(', ')}은 용기마다 답이 달라요. ` : ''}이름만 듣고는 봉지인지 컵인지 알 수 없어서예요. 순위 출처: ${link(data.category.url, 'GenRank.com')}, ${wk}.</p></section>`, 'mix'));
 
 // ---------- 브랜드마다 한 페이지 (용기에 따라 갈리는 브랜드) ----------
 for (const [brand, fams] of Object.entries(data.brands)) {
