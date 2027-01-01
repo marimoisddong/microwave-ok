@@ -297,7 +297,7 @@ dialog[data-stage=hear] #adjust { display: none; }
 .bags h3 { font-size: 16px; margin: 0 0 var(--s1); }
 .split h2 { text-wrap: balance; }
 /* 판정을 친구에게 보내기 */
-.share { display: inline-flex; align-items: center; min-height: var(--tap); margin-top: var(--s2); padding: 0 14px; border: 1.5px solid currentColor; border-radius: 999px; background: none; font-size: var(--hint); font-weight: 700; }
+.share { display: inline-flex; align-items: center; white-space: nowrap; max-width: 100%; min-height: var(--tap); margin-top: var(--s2); padding: 0 14px; border: 1.5px solid currentColor; border-radius: 999px; background: none; font-size: var(--hint); font-weight: 700; }
 .cards .share { grid-column: 1 / -1; justify-self: start; }
 .band .share { margin-top: 14px; }
 .links small { font-weight: 400; color: var(--soft); margin-left: 6px; }
@@ -343,10 +343,9 @@ h2, .lead, .hint { text-wrap: pretty; }
 .audit li::before { content: ""; position: absolute; left: 0; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: var(--ok); }
 .audit li.miss::before { background: var(--no); }
 .audit .src { margin-top: var(--s2); }
-.keep { display: inline-flex; align-items: center; min-height: var(--tap); margin-top: var(--s2); margin-left: var(--s2); padding: 0 14px; border: 1.5px dashed currentColor; border-radius: 999px; background: none; font-size: var(--hint); font-weight: 700; color: inherit; }
+.keep { display: inline-flex; align-items: center; white-space: nowrap; min-height: var(--tap); margin-top: var(--s2); margin-left: var(--s2); padding: 0 14px; border: 1.5px dashed currentColor; border-radius: 999px; background: none; font-size: var(--hint); font-weight: 700; color: inherit; }
 .keep[aria-pressed="true"] { border-style: solid; background: var(--ink); color: var(--paper); }
 .cards .keep { grid-column: 1 / -1; justify-self: start; margin-left: 0; }
-.cards .share + .keep { grid-column: auto; }
 .band .keep { margin-top: 14px; }
 #shelf:empty { display: none; }
 #shelf h2 { margin-top: var(--s6); }
@@ -386,3 +385,14 @@ h2, .lead, .hint { text-wrap: pretty; }
   #result > .hint:first-child { margin-top: var(--s2); }
   .stamp { margin-top: var(--s3); }
 }
+
+/* v12: 390px 실화면 점검(피클) 반영 */
+#alarm:empty { display: none; }
+#alarm .alarm { margin-top: var(--s3); }
+.alarm a { display: inline-block; padding-block: 14px; margin-block: -14px; }
+.alarm .nb { white-space: nowrap; }
+#result .audit + h2 { margin-top: var(--s4); }
+.stamp .api-note { grid-column: 1 / -1; margin-top: 0; font-size: var(--small); color: #ffc9c4; font-weight: 500; }
+.stamp .api-note b { color: var(--paper); }
+.stamp .api p { font-size: var(--hint); }
+.cards h3 a { display: inline-block; padding-block: var(--s2); margin-block: calc(-1 * var(--s2)); }
