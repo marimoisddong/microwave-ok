@@ -368,3 +368,10 @@ h2, .lead, .hint { text-wrap: pretty; }
   .gap tbody th { width: 48%; }
   .keep { margin-left: 0; }
 }
+
+/* v9: AI 말과 포장 맞대 보기 */
+.aiv { display: block; margin-top: var(--s1); font-size: var(--small); color: var(--soft); }
+.aiv b { font-weight: 700; }
+.aiv.wrong b, .aiv.silent b { color: var(--no); }
+.aiv.right b { color: var(--ok); }
+.cards .aiv { grid-column: 1 / -1; }

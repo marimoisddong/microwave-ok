@@ -5,6 +5,17 @@
 export const saysOf = (t) => ({ wave: /전자\s*레인지|전자\s*렌지/.test(t), watt: /\d{3,4}\s*(W|와트)/i.test(t), cup: /전자\s*레인지\s*(전용|용|가능|겸용|불가|금지)|용기\s*재질|폴리프로필렌|폴리스티렌/.test(t) });
 export const countAnswers = (texts) => { const s = texts.map(saysOf); return { n: texts.length, wave: s.filter((x) => x.wave).length, watt: s.filter((x) => x.watt).length, cup: s.filter((x) => x.cup).length }; };
 
+// AI 답변 한 문장이 전자레인지에 대해 무엇이라고 했나: no(돌리지 말라), move(그릇에 옮기라), ok(돌리라, 시간을 말함), null(말 없음)
+export function aiSays(line) {
+  const wave = /전자\s*레인지|전자\s*렌지/.test(line);
+  if (/전자\s*레인지\s*(불가|금지|사용\s*불가)|전자\s*레인지[^.\n]{0,14}(돌리|데우|넣|조리)[^.\n]{0,6}(지\s*마|면\s*안|하지\s*마|할\s*수\s*없)/.test(line)) return 'no';
+  if (wave && /(그릇|접시|용기|전용\s*용기)에\s*(옮|덜|담)/.test(line)) return 'move';
+  if (wave && /(돌리|돌려|데우|데워|조리|\d+\s*분|\d+\s*초|\d{3,4}\s*W)/i.test(line)) return 'ok';
+  return null;
+}
+// 답변을 문장과 줄로 나눈다. 이름이 나온 문장만 그 이름에 대한 말로 본다.
+export const linesOf = (text) => text.split(/\n+|(?<=[^\d\s][.!?])\s+/).map((l) => l.trim()).filter(Boolean);
+
 const pct = (x, of) => (of ? Math.round((x / of) * 100) : 0);
 
 // 용기째 돌리면 안 되는 제품이 하나라도 나온 답변 수. 센 때의 목록과 지금 목록이 같을 때만 쓴다.

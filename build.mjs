@@ -1,7 +1,7 @@
 // data.json + labels.json -> dist/ 정적 사이트 (첫 화면, 제품마다 한 페이지, 목록, 공유 그림, sitemap)
 import { readFile, writeFile, mkdir, rm, cp } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { esc, link, mark, entity, judge, summary, slugOf, clock, say, timeView, led, rankView, danger, card, instead, VERDICT, said, riseView, tileView, warnList, byHand, cardsOf, brandView, srcOf, cupsOf, placeOf, rankLink, brandSplit, brandOfName, containerOf, rado, resultView, shareLine, shareButton, keepButton, shelfView } from './app.js';
+import { esc, link, mark, entity, judge, summary, slugOf, clock, say, timeView, led, rankView, danger, card, instead, VERDICT, said, riseView, tileView, warnList, byHand, cardsOf, brandView, srcOf, cupsOf, placeOf, rankLink, brandSplit, brandOfName, containerOf, rado, resultView, shareLine, shareButton, keepButton, shelfView, crossView, crossOf, aiVerdictOf, AI_VERDICT } from './app.js';
 import { drawOg } from './og.mjs';
 import { gapOf, gapView, warnHit } from './facts.js';
 import { STATES, noteView, textOf } from './net.js';
@@ -89,7 +89,7 @@ await rm('dist', { recursive: true, force: true });
 await out('index.html', fill(template, {
   meta: meta({ path: '', title: '전자레인지 돼요? 새벽에 삐 소리 3초 전에 꺼내는 알림과 용기 판정', desc: `식구가 자는 새벽, 전자레인지 삐 소리 나기 3초 전에 폰이 먼저 알려요. AI가 추천한 라면과 간편식은 포장 표기와 신고 재질로 용기째 돌려도 되는지 봐요. ${week} 주차 순위.`, ld: { '@context': 'https://schema.org', '@type': 'WebApplication', name: '전자레인지 돼요?', url: `${SITE}/`, applicationCategory: 'LifestyleApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' } } }),
   led: led(3), food: food('cup'),
-  rank: `${tileView(data)}${warn.length ? `<div class="links"><a href="no/">추천됐지만 용기째 돌리면 안 되는 것 ${warn.length}개</a></div>` : ''}${brandView(judge('신라면', data), data)}${cupLine(names.slice(0, 10))}${rankView(data) + riseView(data)}<p class="src">순위 출처: ${link(data.category.url, `GenRank.com ${data.category.name}`)}, ${wk}. 매주 화요일 저녁에 바뀌어요. 회사와 편의점 이름은 빼고 다시 번호를 매겨서 GenRank 원본 순위와 번호가 달라요.</p>${scope()}`,
+  rank: `${crossView(data)}${tileView(data)}${warn.length ? `<div class="links"><a href="no/">추천됐지만 용기째 돌리면 안 되는 것 ${warn.length}개</a></div>` : ''}${brandView(judge('신라면', data), data)}${cupLine(names.slice(0, 10))}${rankView(data) + riseView(data)}<p class="src">순위 출처: ${link(data.category.url, `GenRank.com ${data.category.name}`)}, ${wk}. 매주 화요일 저녁에 바뀌어요. 회사와 편의점 이름은 빼고 다시 번호를 매겨서 GenRank 원본 순위와 번호가 달라요.</p>${scope()}`,
   // 첫 HTML에 이번 주 1~4위 판정을 미리 그려 둔다. 이름을 넣으면 그 자리가 바뀐다.
   result: `<p class="hint">이번 주 AI 추천 1~4위를 미리 판정했어요. 위에 이름을 넣으면 바뀌어요.</p>${resultView(judge(names.slice(0, 4).map((r) => r.name).join('\n'), data), '700', data)}`,
   fact: `${gapView(gap)}${answerFact || fact}`,
@@ -159,7 +159,7 @@ const json = {
   // 같은 간편식을 두고 돌리는 법을 말한 비율: 포장 표기, 업체 신고 자료, AI 답변(GenRank API)
   findings: gap,
   products: data.products.map((p) => ({ name: p.name, container: containerOf(p), verdict: p.verdict, verdictText: VERDICT[p.verdict], time: p.time || null, source: p.src ? { name: p.src.name, url: p.src.url || null } : null, checked: p.src ? data.checked : null, page: url(`p/${slugOf(p.name)}/`) })),
-  names: names.map((r) => ({ name: r.name, answersCup: a?.names?.[r.name]?.cup ?? null, brand: brandOfName(r.name, data), place: placeOf(r.name, data), genrankRank: r.rank, verdict: summary(r.name, data), verdictText: VERDICT[summary(r.name, data)], products: [...new Set([...judge(r.name, data).filter((p) => p.id), ...(brandOfName(r.name, data) ? brandSplit(brandOfName(r.name, data), data).all : [])])].map((p) => p.name), answers: a?.names?.[r.name]?.n ?? null, genrank: entity(r, data), page: url(`p/${slugOf(r.name)}/`) })),
+  names: names.map((r) => ({ name: r.name, answersCup: a?.names?.[r.name]?.cup ?? null, aiSaid: a?.said?.[r.name] ?? null, aiVerdict: aiVerdictOf(r.name, data), aiVerdictText: aiVerdictOf(r.name, data) ? AI_VERDICT[aiVerdictOf(r.name, data)] : null, cross: crossOf(r.name, data)?.kind ?? null, brand: brandOfName(r.name, data), place: placeOf(r.name, data), genrankRank: r.rank, verdict: summary(r.name, data), verdictText: VERDICT[summary(r.name, data)], products: [...new Set([...judge(r.name, data).filter((p) => p.id), ...(brandOfName(r.name, data) ? brandSplit(brandOfName(r.name, data), data).all : [])])].map((p) => p.name), answers: a?.names?.[r.name]?.n ?? null, genrank: entity(r, data), page: url(`p/${slugOf(r.name)}/`) })),
 };
 await out('api/verdicts.json', JSON.stringify(json, null, 1));
 

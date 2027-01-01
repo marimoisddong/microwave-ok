@@ -6,7 +6,8 @@ import { checkWeek, countAnswers, countNames, countQuestion, isOurs, pickRows, q
 import { beepCounter, toneOf } from './ear.js';
 import { loadData, MESSAGE, STATES, textOf } from './net.js';
 import { gapOf } from './facts.js';
-import { shelfView, apiLine } from './app.js';
+import { shelfView, apiLine, crossOf, crossView, aiView } from './app.js';
+import { aiSays, linesOf } from './facts.js';
 import { QUESTIONS, QUESTION_TITLES } from './update.mjs';
 
 const data = JSON.parse(readFileSync('dist/data.json', 'utf8')), names = (t) => judge(t, data).map((p) => p.name);
@@ -212,4 +213,24 @@ test('전자레인지를 말한 AI 답변 중 용기를 말하지 않은 비율�
   const a = JSON.parse(readFileSync('data.json', 'utf8')).answers, j = JSON.parse(readFileSync('dist/api/verdicts.json', 'utf8')).findings; if (!a) return;
   assert.equal(j.ai.waveSilent, a.wave - a.cup); assert.match(home.replace(/<\/?(b|span)[^>]*>/g, ''), new RegExp(`"전자레인지"라고 말한 답변 ${a.wave}개 중 ${a.wave - a.cup}개\\(${j.ai.waveSilentPct}%\\)는 그 용기째 돌려도 되는지 말하지 않았어요`));
   assert.equal(j.loud.length, 2); for (const x of j.loud) { assert.ok(['no', 'mix'].includes(x.verdict)); assert.equal(x.n, a.names[x.name].n); }
+});
+
+// ---------- v9 ----------
+test('AI 답변 한 문장이 전자레인지에 대해 한 말을 돌리래요, 옮기래요, 돌리지 말래요, 말 없음으로 나눈다', () => {
+  assert.equal(aiSays('불닭볶음면은 전자레인지에 2분 돌리면 돼요'), 'ok'); assert.equal(aiSays('햇반은 전자레인지 700W 2분'), 'ok');
+  assert.equal(aiSays('컵라면은 전자레인지용 그릇에 옮겨 데우세요'), 'move'); assert.equal(aiSays('컵째 전자레인지에 돌리면 안 돼요'), 'no'); assert.equal(aiSays('전자레인지 사용 불가 용기예요'), 'no');
+  assert.equal(aiSays('불닭볶음면이 제일 매워요'), null); assert.equal(aiSays('전자레인지가 있으면 좋아요'), null);
+  assert.deepEqual(linesOf('햇반 추천해요. 불닭은 매워요!\n2. 신라면'), ['햇반 추천해요.', '불닭은 매워요!', '2. 신라면']);
+});
+test('이름이 나온 문장에서만 AI가 한 말을 세고, 답변 하나는 한 번만 센다', () => {
+  const r = (rank, name) => ({ rank, name, slug: name }), got = countNames(['불닭볶음면은 전자레인지에 2분 돌리세요. 햇반도 좋아요.', '햇반은 전자레인지 2분이면 돼요. 햇반 최고, 햇반은 전자레인지 2분', '불닭볶음면 맛있어요'], { ...data, ranks: [r(1, '불닭볶음면'), r(2, '햇반')] });
+  assert.deepEqual(got.said['불닭볶음면'], { wave: 1, ok: 1, move: 0, no: 0 }); assert.deepEqual(got.said['햇반'], { wave: 1, ok: 1, move: 0, no: 0 });
+});
+test('AI 말과 포장 표기를 맞대 AI 말대로 하면 위험한 추천을 가린다', () => {
+  const d = { ...data, answers: { ...data.answers, said: { 불닭볶음면: { wave: 3, ok: 2, move: 0, no: 0 }, 햇반: { wave: 2, ok: 2, move: 0, no: 0 }, '농심 신라면': { wave: 0, ok: 0, move: 0, no: 0 } } } };
+  assert.equal(crossOf('불닭볶음면', d).kind, 'wrong'); assert.equal(crossOf('햇반', d).kind, 'right'); assert.equal(crossOf('농심 신라면', d).kind, 'silent'); assert.equal(crossOf('오뚜기밥', d), null);
+  assert.match(aiView('불닭볶음면', d), /AI는 그냥 돌리래요\(답변 2개\) · 포장은 돌리지 마세요 · <b>AI 말대로 하면 위험해요<\/b>/);
+  assert.match(crossView(d), /AI 추천 3개 중 <b>AI 답변만 믿고 용기째 돌리면 위험한 것 2개<\/b>/);
+  assert.equal(crossView({ ...data, answers: { ...data.answers, said: undefined } }), '');
+  const j = JSON.parse(readFileSync('dist/api/verdicts.json', 'utf8')); assert.ok(j.names.every((n) => 'aiVerdict' in n && 'cross' in n));
 });

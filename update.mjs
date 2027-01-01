@@ -4,7 +4,7 @@
 import { readFile, writeFile, appendFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { norm, summary } from './app.js';
-import { countAnswers } from './facts.js';
+import { countAnswers, aiSays, linesOf } from './facts.js';
 
 const { GENRANK_API_KEY: GENRANK, FOODSAFETY_KEY: FOOD } = process.env;
 const GENRANK_BASE = process.env.GENRANK_BASE_URL || 'https://www.genrank.com/api/v2';
@@ -70,7 +70,10 @@ export function countNames(texts, data) {
     return [short(name), ...same.map(short).filter((k) => !ranked.has(k))];
   };
   const said = (name) => { const keys = keysOf(name); return (f) => keys.some((k) => f.has(k)); }, bad = names.filter((n) => summary(n, data) === 'no').map(said);
-  return { names: Object.fromEntries(names.map((n) => [n, count(said(n))])), warn: { ...count((f) => bad.some((test) => test(f))), names: names.filter((n) => summary(n, data) === 'no') } };
+  // 이름이 나온 문장에서 AI가 전자레인지에 대해 한 말. 답변 하나는 한 번만 센다.
+  const lines = texts.map((t) => linesOf(t).map((l) => ({ keys: namesIn(l, known), v: aiSays(l), wave: /전자\s*레인지|전자\s*렌지/.test(l) })));
+  const aiOf = (name) => { const keys = keysOf(name), out = { wave: 0, ok: 0, move: 0, no: 0 }; for (const ls of lines) { const mine = ls.filter((l) => keys.some((k) => l.keys.has(k))); if (mine.some((l) => l.wave)) out.wave++; for (const v of ['ok', 'move', 'no']) if (mine.some((l) => l.v === v)) out[v]++; } return out; };
+  return { said: Object.fromEntries(names.map((n) => [n, aiOf(n)])), names: Object.fromEntries(names.map((n) => [n, count(said(n))])), warn: { ...count((f) => bad.some((test) => test(f))), names: names.filter((n) => summary(n, data) === 'no') } };
 }
 
 // 질문 하나의 답변 수와, 그 답변에 많이 나온 순위 이름 다섯 개

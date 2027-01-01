@@ -154,6 +154,21 @@ GENRANK_API_KEY=... FOODSAFETY_KEY=... node update.mjs   # 자료 새로 받기
 - **그림:** 그릇 모양 다섯 가지와 7세그먼트 시계를 `art.js`, `app.js`에서 SVG로 직접 그립니다. 이모지와 외부 아이콘은 쓰지 않습니다.
 - **캡처:** v5 화면 4장은 390×844에서 `docs/mobile-home.png`(첫 화면), `docs/mobile-no.png`(`/no/`), `docs/mobile-brand-shinramyeon.png`(`/b/신라면/`), `docs/mobile-result.png`(신라면 판정 결과)로 찍었습니다. v6은 `docs/mobile-stamp.png`(판정 도장 카드, 2배 780×1688)와 움직임 GIF `docs/demo-stamp.gif`(도장 숫자 0→5와 보내기), `docs/demo-timer.gif`(10초 연습과 3초 전 알림)를 더했습니다. v7은 `docs/mobile-v7-gap.png`(첫 화면 비교표, 780×1688), `docs/mobile-v7-shelf.png`(담은 뒤 첫 화면 "내 찬장", 780×1688), `docs/mobile-v7-states.png`(`/states/` 오류 안내 모음, 전체 화면 780×3944)를 더했습니다. v8은 `docs/mobile-v8-stamp.png`(두 칸 판정 도장과 새 사실 두 줄, 위아래 이어 붙임 780×1204), `docs/mobile-v8-audit.png`(AI 답변을 붙여 넣고 누른 뒤 검사 상자, 780×1688)를 더했습니다.
 
+## 어떤 자료가 무엇을 정하나
+
+GenRank API에는 용기나 조리법 정보가 없습니다. 그래서 판정은 두 쪽을 맞대어 만듭니다.
+
+| 정하는 것 | 자료 | 코드 |
+|---|---|---|
+| 판정할 이름, 순서, 지난주 대비 | GenRank 순위 API | `update.mjs` `updateRanks()`, `placeOf()` |
+| **AI 쪽 판정**: 그 이름이 나온 문장에서 AI가 "그냥 돌리래요 / 그릇에 옮기래요 / 돌리지 말래요 / 용기 얘기 없음" | GenRank 질문 답변 API (`response_text`) | `facts.js` `aiSays()`, `linesOf()`, `update.mjs` `countNames()`의 `said` |
+| 답변 수, 용기를 말한 답변 수, 위험한 추천이 나온 답변 수 | GenRank 질문 답변 API | `countNames()`, `countAnswers()` |
+| **포장 쪽 판정**: 제조사가 적은 전자레인지 조리법 | 제품 표기(근거 링크와 확인 날짜를 `labels.json`에 기록) | `judge()`, `summary()` |
+| 위험한 재질 경고 | 식품안전나라 I1250 신고 포장재질 | `danger()` |
+| **최종 결과**: AI 말대로 하면 위험해요 / AI가 말 안 한 위험이 있어요 / AI 말과 포장이 같아요 | 위 AI 쪽 × 포장 쪽 | `app.js` `crossOf()`, `crossView()`, `aiView()`, `verdicts.json`의 `aiVerdict`, `cross` |
+
+AI 쪽 판정은 규칙(정규식)으로 문장을 나누어 틀릴 수 있어서, 화면에는 AI 답변 원문 없이 "AI는 그냥 돌리래요(답변 2개)"처럼 개수만 적습니다. 자료 갱신(`update.mjs`)이 한 번 돌아야 숫자가 생기고, 그 전에는 이 줄을 그리지 않습니다.
+
 ## 판정 기준
 
 1. **돌려도 돼요**: 제품 표기에 전자레인지 시간이 있는 것만. 표기에 없는 출력(W)의 시간은 계산해서 채우지 않습니다.
