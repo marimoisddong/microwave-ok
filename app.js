@@ -1,7 +1,7 @@
 // 전자레인지 돼요?   1) 판정  2) 화면 조각  3) 삐 소리 3초 전 알림  4) 첫 화면 동작
 import { food, shapeOf } from './art.js';
 import { listen } from './ear.js';
-import { loadData, MESSAGE } from './net.js';
+import { loadData, MESSAGE, noteView } from './net.js';
 
 export const LEAD = 3; // 끝나기 몇 초 전에 알리나
 export const VERDICT = { ok: '돌려도 돼요', move: '그릇에 옮겨요', no: '돌리지 마세요', check: '포장 확인', mix: '용기마다 달라요' };
@@ -102,6 +102,8 @@ const ICON = {
 export const SHARE = { ok: '이거 그대로 전자레인지 돌려도 된대!', move: '이거 그릇에 옮겨서 돌려야 한대!', no: '이거 전자레인지 돌리면 안 된대!', check: "이거 포장에 '전자레인지용' 있는지 봐야 한대!", mix: '이거 용기마다 돌려도 되는지 다르대!' };
 export const shareLine = (name, v) => `${name.replace(/ \d+(\.\d+)?g$/, '')}, ${SHARE[v]}`;
 export const shareButton = (name, v, path) => `<button type="button" class="share" data-share="${esc(shareLine(name, v))}" data-path="${esc(path)}">"${esc(SHARE[v].replace(/!$/, ''))}" 보내기</button>`;
+// 찬장에 담기: 담아 둔 제품은 다음 측정 주에 판정이 바뀌었는지 첫 화면 '내 찬장'에서 알려 준다.
+export const keepButton = (name, v, week) => `<button type="button" class="keep" data-keep="${esc(name)}" data-verdict="${v}" data-week="${esc(week)}" aria-pressed="false">찬장에 담기</button>`;
 export const mark = (v) => `<span class="mark ${v}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[v]}</svg>${VERDICT[v]}</span>`;
 export const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
 export const entity = (r, data) => (r?.slug ? `https://www.genrank.com/ko-kr/e/${encodeURIComponent(r.slug)}` : data.category.url);
@@ -132,7 +134,7 @@ export const rankOf = (p, data) => data.ranks.find((r) => !r.company && (r.name 
 
 export function card(p, watt, data, root = '') {
   const rank = rankOf(p, data), path = `${root}p/${encodeURIComponent(slugOf(p.name))}/`, page = p.id ? `<a href="${path}">${esc(p.name)}</a>` : esc(p.name);
-  return `<li>${food(shapeOf(p.name), false)}<h3>${page}</h3>${mark(p.verdict)}<p>${esc(p.text)}</p>${timeView(p, watt)}${byHand(p)}${p.id ? shareButton(p.name, p.verdict, path) : ''}${packView(p.query, data)}${srcOf(p, data)}${rank ? `<p class="src">AI 추천 ${placeOf(rank.name, data)}위, ${rankLink(rank, data)}${data.answers?.names?.[rank.name]?.n ? `, 이번 주 GenRank AI 답변 ${data.answers.names[rank.name].n}개에 나옴` : ''}</p>` : ''}</li>`;
+  return `<li>${food(shapeOf(p.name), false)}<h3>${page}</h3>${mark(p.verdict)}<p>${esc(p.text)}</p>${timeView(p, watt)}${byHand(p)}${p.id ? shareButton(p.name, p.verdict, path) + keepButton(p.name, p.verdict, data.week) : ''}${packView(p.query, data)}${srcOf(p, data)}${rank ? `<p class="src">AI 추천 ${placeOf(rank.name, data)}위, ${rankLink(rank, data)}${data.answers?.names?.[rank.name]?.n ? `, 이번 주 GenRank AI 답변 ${data.answers.names[rank.name].n}개에 나옴` : ''}</p>` : ''}</li>`;
 }
 
 // 못 돌리는 것만 나왔을 때 바로 할 수 있는 다음 행동
@@ -161,9 +163,16 @@ export function stamp(main) {
   const n = (v) => main.filter((p) => p.verdict === v).length, top = ORDER.find(n);
   return `<div class="stamp ${n('ok') ? 'ok' : top}" aria-hidden="true"><div class="read-out">${count(n('ok'))}<span>/${main.length}</span></div><p>그대로 돌려도 되는 용기</p><ul>${ORDER.filter(n).map((v) => `<li><i class="${v}"></i>${VERDICT[v]} ${n(v)}</li>`).join('')}</ul></div>`;
 }
+// 판정한 이름들이 이번 주 GenRank AI 답변에 몇 번 나왔고, 용기를 말한 답변은 몇 번인지. 숫자는 모두 API 응답에서 센 것이다.
+export function apiLine(list, data) {
+  const seen = [...new Set(list.map((p) => rankOf(p, data)?.name).filter(Boolean))].map((n) => data.answers?.names?.[n]).filter((c) => c?.n);
+  if (!seen.length) return '';
+  const n = seen.reduce((t, c) => t + c.n, 0), cup = seen.reduce((t, c) => t + (c.cup || 0), 0);
+  return `<p class="api">이 이름들은 이번 주 GenRank AI 답변에 <b>${n}번</b> 나왔고, 용기를 말한 답변은 <b>${cup}번</b>이에요.</p>`;
+}
 export function resultView(list, watt, data) {
   const main = cupsOf(list), n = main.filter((p) => p.verdict === 'ok').length;
-  return `${stamp(main)}<h2 tabindex="-1">${n ? `${main.length}개 중 ${n}개는 그대로 돌려도 돼요` : '그대로 돌려도 되는 건 못 찾았어요'}</h2>${cardsOf(list, watt, data)}${brandView(list, data, '', watt)}${n ? '' : `<h2 class="next">대신 바로 돌릴 수 있는 것</h2><ul class="cards">${instead(watt, data, list).map((p) => card(p, watt, data)).join('')}</ul>`}`;
+  return `${stamp(main)}${apiLine(list, data)}<h2 tabindex="-1">${n ? `${main.length}개 중 ${n}개는 그대로 돌려도 돼요` : '그대로 돌려도 되는 건 못 찾았어요'}</h2>${cardsOf(list, watt, data)}${brandView(list, data, '', watt)}${n ? '' : `<h2 class="next">대신 바로 돌릴 수 있는 것</h2><ul class="cards">${instead(watt, data, list).map((p) => card(p, watt, data)).join('')}</ul>`}`;
 }
 
 // 지난주와 달라진 순위, AI 답변에서 센 개수. 자료가 없으면 아무것도 쓰지 않는다.
@@ -194,6 +203,14 @@ export function riseView(data) {
   return `${up.length ? `<h2>지난주보다 많이 오른 것</h2><ul class="ranks rose">${up.map((r) => `<li><b>+${r.prev - r.rank}</b><span><a href="p/${encodeURIComponent(slugOf(r.name))}/" data-pick="${esc(r.name)}">${esc(r.name)}</a><small>GenRank 원본 ${r.prev}위에서 ${r.rank}위로, ${link(entity(r, data), '원본 보기')}</small></span>${mark(summary(r.name, data))}</li>`).join('')}</ul>` : ''}<p class="hint">라면은 컵과 사발 기준이에요. 봉지째는 모두 안 돼요. 순위 속 제품 ${all.length}개 중 ${known}개는 조리 표기를 찾았고, ${all.length - known}개는 아직 포장을 봐야 해요.</p>`;
 }
 
+// 내 찬장: 담아 둔 제품을 이번 측정 주 판정으로 다시 본다. 바뀐 것을 맨 위에 둔다.
+export function shelfView(saved, data, watt = '700') {
+  if (!saved.length) return `<h2>내 찬장</h2><p class="hint">판정 카드의 "찬장에 담기"를 누르면, 다음 측정 주에 판정이 바뀌었는지 여기서 먼저 알려 줘요. 우리 집 출력(${watt}W)과 요즘 돌린 것도 이 폰에 기억해요.</p>`;
+  const rows = saved.map((s) => { const p = data.products.find((x) => x.name === s.name), now = p ? p.verdict : summary(s.name, data) || 'check'; return { ...s, p, now, changed: s.verdict !== now }; }).sort((a, b) => b.changed - a.changed);
+  const fresh = saved.some((s) => s.week !== data.week), moved = rows.filter((r) => r.changed).length;
+  return `<h2>내 찬장</h2><p class="hint">${fresh ? `새 측정 주 ${data.week} 판정으로 다시 봤어요. ` : ''}${moved ? `<b>${moved}개</b>는 담았을 때와 판정이 달라요.` : '담았을 때와 판정이 모두 같아요.'}</p><ul class="shelf">${rows.map((r) => `<li${r.changed ? ' class="changed"' : ''}><a href="p/${encodeURIComponent(slugOf(r.name))}/">${esc(r.name)}</a>${mark(r.now)}<small>${r.changed ? `측정 주 ${esc(r.week)}엔 ${VERDICT[r.verdict] || '판정 없음'}였어요` : `측정 주 ${esc(r.week)}에 담았어요`}</small>${r.p && timeFor(r.p, watt) ? `<button class="go" data-sec="${timeFor(r.p, watt)}" data-name="${esc(r.name)}"><b>${clock(timeFor(r.p, watt))}</b>맞추고 돌리기</button>` : ''}<button type="button" class="keep" data-keep="${esc(r.name)}" data-verdict="${r.now}" data-week="${esc(data.week)}" aria-pressed="true">빼기</button></li>`).join('')}</ul>`;
+}
+
 // 전자레인지 시계처럼 보이는 숫자
 export const SEG = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
 export const BAR = { a: 'M3 2h14l-3 3H6z', b: 'M18 3v14l-3-2V6z', c: 'M18 19v14l-3-3v-9z', d: 'M3 34h14l-3-3H6z', e: 'M2 19v14l3-3v-9z', f: 'M2 3v14l3-2V6z', g: 'M4 18l2-1.500h8L16 18l-2 1.500H6z' };
@@ -205,6 +222,7 @@ export const led = (s) => `<svg class="led" viewBox="0 0 ${clock(s).length * 22 
 const $ = (s) => document.querySelector(s);
 const saved = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* 저장을 막은 브라우저 */ } } };
 
+const shelf = () => { try { return JSON.parse(saved.get('shelf')) || []; } catch { return []; } };
 const recent = () => { try { return JSON.parse(saved.get('recent')) || []; } catch { return []; } };
 
 function startTimer() {
@@ -280,14 +298,16 @@ function startAsk() {
   const watt = () => form.watt.value;
 
   function tell(text, retry) {
-    note.innerHTML = `${esc(text)}${retry ? ' <button type="button" id="retry">다시 불러오기</button>' : ''}`; note.hidden = false;
-    $('#retry')?.addEventListener('click', load);
+    note.innerHTML = noteView(text, retry); note.hidden = false;
+    note.querySelector('.retry')?.addEventListener('click', load);
   }
   // 느린 응답, 서버 오류, 빈 자료, 끊긴 인터넷을 각각 화면에 알린다. 판단은 net.js의 loadData()가 한다.
   async function load() {
     note.hidden = true;
-    try { data = await loadData({ onSlow: () => tell(MESSAGE.slow) }); note.hidden = true; } catch (e) { tell(e.message, true); }
+    try { data = await loadData({ onSlow: () => tell(MESSAGE.slow) }); note.hidden = true; drawShelf(); } catch (e) { tell(e.message, true); }
   }
+  const drawShelf = () => { if (data && $('#shelf')) $('#shelf').innerHTML = shelfView(shelf(), data, watt()); };
+  document.addEventListener('shelf', drawShelf);
 
   const draw = () => { if (list.length) result.innerHTML = resultView(list, watt(), data); };
   function ask(text) {
@@ -298,7 +318,7 @@ function startAsk() {
     result.querySelector('h2').focus({ preventScroll: true }); result.scrollIntoView({ behavior: 'smooth' });
   }
   form.addEventListener('submit', (e) => { e.preventDefault(); ask(form.text.value); });
-  form.addEventListener('change', (e) => { if (e.target.name === 'watt') { saved.set('watt', watt()); draw(); } });
+  form.addEventListener('change', (e) => { if (e.target.name === 'watt') { saved.set('watt', watt()); draw(); drawShelf(); } });
   document.addEventListener('click', (e) => {
     const pick = e.target.closest('[data-pick]'); if (!pick || !data) return;
     e.preventDefault(); form.text.value = pick.dataset.pick; ask(pick.dataset.pick);
@@ -345,6 +365,18 @@ function startCount() {
   watch(); new MutationObserver(watch).observe(document.body, { childList: true, subtree: true });
 }
 
+// 찬장에 담기와 빼기는 모든 페이지에서 된다. 담은 제품의 버튼은 "찬장에 담았어요"로 바뀐다.
+function startKeep() {
+  const marks = () => { const have = new Set(shelf().map((s) => s.name)); document.querySelectorAll('[data-keep]').forEach((b) => { const on = have.has(b.dataset.keep), text = b.closest('.shelf') ? '빼기' : on ? '찬장에 담았어요' : '찬장에 담기'; b.setAttribute('aria-pressed', on); if (b.textContent !== text) b.textContent = text; }); };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-keep]'); if (!b) return;
+    const name = b.dataset.keep, list = shelf(), has = list.some((s) => s.name === name);
+    saved.set('shelf', JSON.stringify(has ? list.filter((s) => s.name !== name) : [{ name, verdict: b.dataset.verdict, week: b.dataset.week }, ...list].slice(0, 12)));
+    marks(); document.dispatchEvent(new Event('shelf'));
+  });
+  marks(); new MutationObserver(marks).observe(document.body, { childList: true, subtree: true });
+}
+
 // 공유: 폰이면 공유 창을, 아니면 링크와 문장을 복사한다.
 function startShare() {
   document.addEventListener('click', async (e) => {
@@ -354,4 +386,4 @@ function startShare() {
   });
 }
 
-if (typeof document !== 'undefined') { startTimer(); startShare(); startCount(); if ($('#ask')) startAsk(); if ($('#wait')) startWait(); if ($('.story')) startStory(); }
+if (typeof document !== 'undefined') { startTimer(); startShare(); startKeep(); startCount(); if ($('#ask')) startAsk(); if ($('#wait')) startWait(); if ($('.story')) startStory(); }
