@@ -70,6 +70,26 @@ export function summary(name, data) {
   return kinds.has('ok') || kinds.has('move') ? 'mix' : kinds.has('check') ? 'check' : 'no';
 }
 
+// AI 쪽 판정: GenRank API 답변에서 그 이름이 나온 문장이 전자레인지에 대해 한 말(update.mjs가 매주 센 data.answers.said)
+export const AI_VERDICT = { ok: 'AI는 그냥 돌리래요', move: 'AI는 그릇에 옮기래요', no: 'AI는 돌리지 말래요', silent: 'AI는 용기 얘기가 없어요' };
+export function aiVerdictOf(name, data) { const s = data.answers?.said?.[name]; if (!s) return null; return s.no ? 'no' : s.move ? 'move' : s.ok ? 'ok' : 'silent'; }
+// AI 말과 포장 표기를 맞대 본다. wrong: AI 말대로 하면 위험, silent: 위험한데 AI는 말 없음, right: AI 말이 포장과 같음
+export function crossOf(name, data) {
+  const ai = aiVerdictOf(name, data); if (!ai) return null;
+  const label = summary(name, data), risky = label === 'no' || label === 'mix';
+  return { ai, label, kind: risky && ai === 'ok' ? 'wrong' : risky && ai === 'silent' ? 'silent' : ai === label || (ai === 'silent' && label === 'check') ? 'right' : 'other' };
+}
+export const CROSS = { wrong: 'AI 말대로 하면 위험해요', silent: 'AI가 말 안 한 위험이 있어요', right: 'AI 말과 포장이 같아요', other: 'AI 말과 포장이 달라요' };
+// 첫 화면 순위 위: AI 답변만 믿고 용기째 돌리면 위험한 추천이 몇 개인지. 자료가 없으면 쓰지 않는다.
+export function crossView(data) {
+  if (!data.answers?.said) return '';
+  const all = data.ranks.filter((r) => !r.company).map((r) => crossOf(r.name, data)).filter(Boolean), k = (x) => all.filter((c) => c.kind === x).length;
+  return `<p class="found">AI 추천 ${all.length}개 중 <b>AI 답변만 믿고 용기째 돌리면 위험한 것 ${k('wrong') + k('silent')}개</b>예요. AI가 그냥 돌리라고 한 것 ${k('wrong')}개, 용기 얘기 없이 추천만 한 것 ${k('silent')}개. AI 말이 포장과 같은 건 ${k('right')}개예요.</p>`;
+}
+// 원문은 싣지 않고 개수만 적는다. 문장 분류는 규칙으로 해서 틀릴 수 있기 때문이다.
+const aiCount = (name, c, data) => { const s = data.answers.said[name], n = data.answers.names?.[name]?.n || 0; return c.ai === 'silent' ? `답변 ${n}개` : `답변 ${s[c.ai]}개`; };
+export const aiView = (name, data) => { const c = crossOf(name, data); return c ? `<small class="aiv ${c.kind}">${AI_VERDICT[c.ai]}(${aiCount(name, c, data)}) · 포장은 ${VERDICT[c.label]} · <b>${CROSS[c.kind]}</b></small>` : ''; };
+
 // 회사와 편의점 이름을 뺀 뒤의 순서. 번호가 비지 않고, 같은 순위면 "공동"을 붙인다.
 export function placeOf(name, data) {
   const all = data.ranks.filter((r) => !r.company), me = all.find((r) => r.name === name);
@@ -135,7 +155,7 @@ export const rankOf = (p, data) => data.ranks.find((r) => !r.company && (r.name 
 
 export function card(p, watt, data, root = '') {
   const rank = rankOf(p, data), path = `${root}p/${encodeURIComponent(slugOf(p.name))}/`, page = p.id ? `<a href="${path}">${esc(p.name)}</a>` : esc(p.name);
-  return `<li>${food(shapeOf(p.name), false)}<h3>${page}</h3>${mark(p.verdict)}<p>${esc(p.text)}</p>${timeView(p, watt)}${byHand(p)}${p.id ? shareButton(p.name, p.verdict, path) + keepButton(p.name, p.verdict, data.week) : ''}${packView(p.query, data)}${srcOf(p, data)}${rank ? `<p class="src">AI 추천 ${placeOf(rank.name, data)}위, ${rankLink(rank, data)}${data.answers?.names?.[rank.name]?.n ? `, 이번 주 GenRank AI 답변 ${data.answers.names[rank.name].n}개에 나옴` : ''}</p>` : ''}</li>`;
+  return `<li>${food(shapeOf(p.name), false)}<h3>${page}</h3>${mark(p.verdict)}<p>${esc(p.text)}</p>${timeView(p, watt)}${byHand(p)}${p.id ? shareButton(p.name, p.verdict, path) + keepButton(p.name, p.verdict, data.week) : ''}${packView(p.query, data)}${srcOf(p, data)}${rank ? `<p class="src">AI 추천 ${placeOf(rank.name, data)}위, ${rankLink(rank, data)}${data.answers?.names?.[rank.name]?.n ? `, 이번 주 GenRank AI 답변 ${data.answers.names[rank.name].n}개에 나옴` : ''}</p>${aiView(rank.name, data)}` : ''}</li>`;
 }
 
 // 못 돌리는 것만 나왔을 때 바로 할 수 있는 다음 행동
@@ -192,7 +212,7 @@ const moved = (r) => (!r.prev ? ', 이번 주 처음' : r.prev !== r.rank ? `, �
 export const said = (name, data) => { const c = data.answers?.names?.[name]; return c?.n ? `<small>AI 답변 ${c.n}개에 나왔어요${c.cup ? `, 용기를 말한 답변 ${c.cup}개` : ''}</small>` : ''; };
 
 export function rankView(data, count = 10) {
-  return `<ol class="ranks">${data.ranks.filter((r) => !r.company).slice(0, count).map((r) => `<li><b>${placeOf(r.name, data)}</b><span><a href="p/${encodeURIComponent(slugOf(r.name))}/" data-pick="${esc(r.name)}">${esc(r.name)}</a><small>${rankLink(r, data)}${moved(r)}</small>${said(r.name, data)}</span>${mark(summary(r.name, data))}</li>`).join('')}</ol>`;
+  return `<ol class="ranks">${data.ranks.filter((r) => !r.company).slice(0, count).map((r) => `<li><b>${placeOf(r.name, data)}</b><span><a href="p/${encodeURIComponent(slugOf(r.name))}/" data-pick="${esc(r.name)}">${esc(r.name)}</a><small>${rankLink(r, data)}${moved(r)}</small>${said(r.name, data)}${aiView(r.name, data)}</span>${mark(summary(r.name, data))}</li>`).join('')}</ol>`;
 }
 
 // AI가 추천한 이름 하나가 칸 하나. 순위가 바뀌면 칸과 숫자도 바뀐다.
