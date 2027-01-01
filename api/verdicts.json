@@ -817,10 +817,15 @@
   {
    "name": "농심 신라면",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "silent",
    "brand": "신라면",
    "place": "1",
    "genrankRank": 1,
@@ -842,10 +847,15 @@
   {
    "name": "불닭볶음면",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "silent",
    "brand": null,
    "place": "2",
    "genrankRank": 2,
@@ -862,10 +872,15 @@
   {
    "name": "햇반",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 1,
+    "ok": 1,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "ok",
+   "aiVerdictText": "AI는 그냥 돌리래요",
+   "cross": "right",
    "brand": null,
    "place": "3",
    "genrankRank": 3,
@@ -882,10 +897,15 @@
   {
    "name": "오뚜기밥",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "other",
    "brand": null,
    "place": "4",
    "genrankRank": 4,
@@ -903,10 +923,15 @@
   {
    "name": "신라면 더 레드",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "other",
    "brand": null,
    "place": "5",
    "genrankRank": 9,
@@ -923,10 +948,15 @@
   {
    "name": "팔도 틈새라면 빨계떡",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "other",
    "brand": null,
    "place": "6",
    "genrankRank": 10,
@@ -942,10 +972,15 @@
   {
    "name": "짜파게티",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "silent",
    "brand": "짜파게티",
    "place": "7",
    "genrankRank": 11,
@@ -963,10 +998,15 @@
   {
    "name": "농심 신라면 건면",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "silent",
    "brand": null,
    "place": "8",
    "genrankRank": 15,
@@ -983,10 +1023,15 @@
   {
    "name": "까르보불닭",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "silent",
    "brand": null,
    "place": "9",
    "genrankRank": 16,
@@ -1003,10 +1048,15 @@
   {
    "name": "오뚜기 컵누들",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "right",
    "brand": null,
    "place": "10",
    "genrankRank": 17,
@@ -1022,10 +1072,15 @@
   {
    "name": "혜자로운 집밥 시리즈",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "right",
    "brand": null,
    "place": "11",
    "genrankRank": 20,
@@ -1039,10 +1094,15 @@
   {
    "name": "오뚜기 컵누들 매콤한맛",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "right",
    "brand": null,
    "place": "12",
    "genrankRank": 21,
@@ -1058,10 +1118,15 @@
   {
    "name": "오뚜기 열라면",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "silent",
    "brand": null,
    "place": "13",
    "genrankRank": 22,
@@ -1078,10 +1143,15 @@
   {
    "name": "오뚜기 진라면",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "right",
    "brand": null,
    "place": "14",
    "genrankRank": 25,
@@ -1099,10 +1169,15 @@
   {
    "name": "틈새라면",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "other",
    "brand": null,
    "place": "15",
    "genrankRank": 26,
@@ -1118,10 +1193,15 @@
   {
    "name": "오뚜기 컵밥 시리즈",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "other",
    "brand": null,
    "place": "16",
    "genrankRank": 27,
@@ -1137,10 +1217,15 @@
   {
    "name": "열라면",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "silent",
    "brand": null,
    "place": "17",
    "genrankRank": 28,
@@ -1157,10 +1242,15 @@
   {
    "name": "혜자로운 집밥 한상가득 도시락",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "right",
    "brand": null,
    "place": "18",
    "genrankRank": 29,
@@ -1174,10 +1264,15 @@
   {
    "name": "진라면 매운맛",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "right",
    "brand": null,
    "place": "19",
    "genrankRank": 30,
@@ -1195,10 +1290,15 @@
   {
    "name": "CJ 비비고 왕교자",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "silent",
    "brand": null,
    "place": "20",
    "genrankRank": 31,
@@ -1215,10 +1315,15 @@
   {
    "name": "오뚜기 컵밥 10종 세트",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "other",
    "brand": null,
    "place": "21",
    "genrankRank": 33,
@@ -1234,10 +1339,15 @@
   {
    "name": "오프라이스 한촌 정통설렁탕",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "other",
    "brand": null,
    "place": "22",
    "genrankRank": 34,
@@ -1253,10 +1363,15 @@
   {
    "name": "오꾸밥 구운 주먹밥 12봉(6가지 맛)",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "right",
    "brand": null,
    "place": "23",
    "genrankRank": 35,
@@ -1270,10 +1385,15 @@
   {
    "name": "농심 누들핏 시리즈",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "silent",
    "brand": null,
    "place": "24",
    "genrankRank": 36,
@@ -1289,10 +1409,15 @@
   {
    "name": "너구리",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "silent",
    "brand": null,
    "place": "25",
    "genrankRank": 37,
@@ -1310,10 +1435,15 @@
   {
    "name": "오뚜기 3분 소스 10종",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "right",
    "brand": null,
    "place": "26",
    "genrankRank": 38,
@@ -1327,10 +1457,15 @@
   {
    "name": "세븐일레븐 한도초과 바싹불고기&함박 도시락",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "right",
    "brand": null,
    "place": "27",
    "genrankRank": 40,
@@ -1344,10 +1479,15 @@
   {
    "name": "신라면 툼바",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "other",
    "brand": null,
    "place": "28",
    "genrankRank": 41,
@@ -1364,10 +1504,15 @@
   {
    "name": "한우물 참치김치 구운주먹밥",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "other",
    "brand": null,
    "place": "29",
    "genrankRank": 42,
@@ -1383,10 +1528,15 @@
   {
    "name": "오뚜기 가뿐한끼 곤누들 비빔국수",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "right",
    "brand": null,
    "place": "30",
    "genrankRank": 44,
@@ -1400,10 +1550,15 @@
   {
    "name": "컵누들 열라면",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "right",
    "brand": null,
    "place": "31",
    "genrankRank": 45,
@@ -1419,10 +1574,15 @@
   {
    "name": "진라면 순한맛",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "right",
    "brand": null,
    "place": "32",
    "genrankRank": 46,
@@ -1440,10 +1600,15 @@
   {
    "name": "풀무원 생면식감 순한맛",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "other",
    "brand": null,
    "place": "33",
    "genrankRank": 47,
@@ -1459,10 +1624,15 @@
   {
    "name": "CJ 햇반",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 1,
+    "ok": 1,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "ok",
+   "aiVerdictText": "AI는 그냥 돌리래요",
+   "cross": "right",
    "brand": null,
    "place": "34",
    "genrankRank": 48,
@@ -1479,10 +1649,15 @@
   {
    "name": "오뚜기 3분 카레",
    "answersCup": 0,
-   "aiSaid": null,
-   "aiVerdict": null,
-   "aiVerdictText": null,
-   "cross": null,
+   "aiSaid": {
+    "wave": 0,
+    "ok": 0,
+    "move": 0,
+    "no": 0
+   },
+   "aiVerdict": "silent",
+   "aiVerdictText": "AI는 용기 얘기가 없어요",
+   "cross": "other",
    "brand": null,
    "place": "35",
    "genrankRank": 50,
