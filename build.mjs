@@ -82,7 +82,7 @@ const relative = (html) => html.replaceAll('href="../../p/', 'href="../');
 
 const warn = warnList(data);
 // 포장 표기, 업체 신고, AI 답변이 돌리는 법을 말한 비율. AI 쪽은 GenRank API 답변에서 센다.
-const noNames = names.filter((x) => summary(x.name, data) === 'no').map((x) => x.name), gap = gapOf(data, { sample: raw.sample, noNames });
+const noNames = names.filter((x) => summary(x.name, data) === 'no').map((x) => x.name), gap = gapOf(data, { sample: raw.sample, noNames, verdictOf: (n) => summary(n, data) });
 await rm('dist', { recursive: true, force: true });
 
 // ---------- 첫 화면 ----------

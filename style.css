@@ -324,8 +324,25 @@ h2, .lead, .hint { text-wrap: pretty; }
 .gap .meter { display: block; height: 6px; margin-top: var(--s2); border-radius: 3px; background: linear-gradient(90deg, var(--ok) calc(var(--p) * 100%), #0000001a 0); }
 .gap .ai td b { color: var(--no); }
 .gap .ai .meter { background: linear-gradient(90deg, var(--no) max(3px, calc(var(--p) * 100%)), #0000001a 0); }
-.api { margin-top: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--round-card); background: var(--panel); font-size: var(--hint); }
-.api b { font-variant-numeric: tabular-nums; }
+/* v8: 판정 도장 두 칸. 왼쪽 포장 표기 판정(전구색), 오른쪽 GenRank AI 답변 용기 언급(빨강) */
+.stamp.two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3) var(--s4); }
+.stamp.two ul { grid-column: 1 / -1; }
+.stamp .api { padding-left: var(--s4); border-left: 1px solid #ffffff26; }
+.stamp .api .read-out { color: #ff8a80; text-shadow: 0 0 18px #ff8a8066; }
+.stamp.two .read-out b { font-size: 72px; }
+.stamp.two .read-out span { font-size: 26px; }
+.stamp .api p { color: #ffc9c4; font-weight: 500; }
+.stamp .api p b { color: var(--paper); }
+.found { margin-top: var(--s4); font-size: var(--lead); line-height: 1.45; font-weight: 600; }
+.found b { font-weight: 800; background: linear-gradient(transparent 62%, #ff8a8088 62%); }
+.found + p { margin-top: var(--s2); }
+.audit { margin-top: var(--s3); padding: var(--s4); border: 1.5px solid var(--ink); border-radius: var(--round-card); background: var(--paper); }
+.audit h3 { font-size: var(--lead); }
+.audit ul { list-style: none; padding: 0; margin-top: var(--s2); }
+.audit li { padding: var(--s2) 0 var(--s2) var(--s6); border-top: 1px solid var(--line); position: relative; font-size: var(--hint); }
+.audit li::before { content: ""; position: absolute; left: 0; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: var(--ok); }
+.audit li.miss::before { background: var(--no); }
+.audit .src { margin-top: var(--s2); }
 .keep { display: inline-flex; align-items: center; min-height: var(--tap); margin-top: var(--s2); margin-left: var(--s2); padding: 0 14px; border: 1.5px dashed currentColor; border-radius: 999px; background: none; font-size: var(--hint); font-weight: 700; color: inherit; }
 .keep[aria-pressed="true"] { border-style: solid; background: var(--ink); color: var(--paper); }
 .cards .keep { grid-column: 1 / -1; justify-self: start; margin-left: 0; }
@@ -346,6 +363,7 @@ h2, .lead, .hint { text-wrap: pretty; }
 .states .note { margin-top: var(--s2); }
 .gapbox { margin-top: var(--s6); }
 @media (max-width: 389px) {
+  .stamp.two .read-out b { font-size: 60px; }
   .gap td b { font-size: 24px; }
   .gap tbody th { width: 48%; }
   .keep { margin-left: 0; }

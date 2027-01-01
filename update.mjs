@@ -4,6 +4,7 @@
 import { readFile, writeFile, appendFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { norm, summary } from './app.js';
+import { countAnswers } from './facts.js';
 
 const { GENRANK_API_KEY: GENRANK, FOODSAFETY_KEY: FOOD } = process.env;
 const GENRANK_BASE = process.env.GENRANK_BASE_URL || 'https://www.genrank.com/api/v2';
@@ -45,13 +46,8 @@ async function genrank(path) {
   }
 }
 
-// AI 답변 원문은 저장하지 않고, 용기를 말해 준 답변이 몇 개인지만 센다.
-export const countAnswers = (texts) => ({
-  n: texts.length,
-  wave: texts.filter((t) => /전자\s*레인지|전자\s*렌지/.test(t)).length,
-  watt: texts.filter((t) => /\d{3,4}\s*(W|와트)/i.test(t)).length,
-  cup: texts.filter((t) => /전자\s*레인지\s*(전용|용|가능|겸용|불가|금지)|용기\s*재질|폴리프로필렌|폴리스티렌/.test(t)).length,
-});
+// AI 답변 원문은 저장하지 않고, 용기를 말해 준 답변이 몇 개인지만 센다. 기준은 facts.js의 saysOf() 하나다.
+export { countAnswers };
 
 // 답변에 나온 제품 이름을 긴 것부터 지워 가며 찾는다. "신라면 더 레드"는 "신라면"으로 세지 않는다.
 export function namesIn(text, known) {

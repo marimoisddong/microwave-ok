@@ -150,7 +150,7 @@ test('질문별로 용기를 말한 답변이 없었던 질문 수를 첫 화면
   assert.ok(home.includes(`<b>${q.length}개 중 ${q.filter((x) => !x.cup).length}개</b>는 용기를 말한 답변이 하나도 없었어요`));
 });
 test('결과 맨 위에 판정 도장이 찍히고, 숫자는 첫 HTML에 마지막 값으로 들어 있다', () => {
-  const r = home.split('id="result"')[1].split('</section>')[0], m = r.match(/class="stamp [a-z]+"[^>]*><div class="read-out"><b data-count="(\d+)">(\d+)<\/b><span>\/(\d+)<\/span>/);
+  const r = home.split('id="result"')[1].split('</section>')[0], m = r.match(/class="stamp [a-z ]+"[^>]*><div class="label"><div class="read-out"><b data-count="(\d+)">(\d+)<\/b><span>\/(\d+)<\/span>/);
   assert.ok(m); assert.equal(m[1], m[2]); assert.ok(Number(m[2]) <= Number(m[3]));
   for (const [f, h] of html) for (const [, a, b] of h.matchAll(/data-count="(\d+)">(\d+)</g)) assert.equal(a, b, f);
   const css = readFileSync('style.css', 'utf8').split('}\n').slice(1).join(''); assert.doesNotMatch(css, /(margin|padding|gap)[^;{}]*\b(4|8|12|16|24|32)px/); assert.doesNotMatch(css, /font-size: (17|15|14)px/);
@@ -190,4 +190,26 @@ test('자료를 못 불러올 때 나오는 안내를 /states/ 한 페이지에 
 });
 test('첫 화면은 새벽에 삐 소리 3초 전 알림과 용기 재질을 먼저 말한다', () => {
   assert.match(home, /<title>[^<]*새벽[^<]*3초 전[^<]*<\/title>/); assert.match(home, /삐&nbsp;소리 나기 3초 전에 폰이 먼저 알려요/); assert.match(home, /포장 표기와 신고 재질/);
+});
+
+// ---------- v8 ----------
+test('판정 도장 오른쪽 숫자는 GenRank AI 답변에서 센 용기 언급 수다', () => {
+  const r = home.split('id="result"')[1].split('</section>')[0], c = data.answers?.names || {}; if (!Object.keys(c).length) return;
+  const top = data.ranks.filter((x) => !x.company).slice(0, 4).map((x) => x.name), names4 = [...new Set(judge(top.join('\n'), data).map((p) => rankOf(p, data)?.name).filter(Boolean))];
+  const n = names4.reduce((t, k) => t + (c[k]?.n || 0), 0), cup = names4.reduce((t, k) => t + (c[k]?.cup || 0), 0);
+  assert.match(r, new RegExp(`class="stamp [a-z]+ two"`)); assert.match(r, new RegExp(`<div class="api"><div class="read-out"><b data-count="${cup}">${cup}</b><span>/${n}</span>`));
+});
+test('AI 답변을 붙여 넣으면 용기와 출력을 말했는지 매주 세는 기준과 같게 짚는다', async () => {
+  const { auditView, isAnswer } = await import('./app.js'); const { countAnswers: c2, saysOf } = await import('./facts.js');
+  const t = '자취생에게 추천해요!\n1. 불닭볶음면: 맵고 맛있어요\n2. 햇반: 전자레인지에 2분이면 돼요.';
+  assert.ok(isAnswer(t)); assert.equal(isAnswer('햇반\n신라면'), false);
+  const h = auditView(t, judge(t, data), data); assert.match(h, /용기째 돌려도 되는지: 말하지 않았어요/); assert.match(h, /몇 W인지: 말하지 않았어요/); assert.match(h, /돌리면 안 되는 것: <b>[1-9]/); assert.match(h, /data-share="AI가 추천한 불닭볶음면[^"]*, 컵째 돌리면 안 되는데 AI는 말 안 해 줬대!"/);
+  assert.match(auditView('전자레인지용 용기라 700W로 2분 돌려요. 햇반 추천해요.', judge('햇반', data), data), /용기째 돌려도 되는지: 말했어요.*몇 W인지: 말했어요/);
+  assert.equal(auditView('햇반', judge('햇반', data), data), '');
+  assert.deepEqual(countAnswers(['전자레인지용 700W']), c2(['전자레인지용 700W'])); assert.deepEqual(saysOf('전자레인지 2분'), { wave: true, watt: false, cup: false });
+});
+test('전자레인지를 말한 AI 답변 중 용기를 말하지 않은 비율과, 가장 많이 나온 두 이름의 경고 수를 보여 준다', () => {
+  const a = JSON.parse(readFileSync('data.json', 'utf8')).answers, j = JSON.parse(readFileSync('dist/api/verdicts.json', 'utf8')).findings; if (!a) return;
+  assert.equal(j.ai.waveSilent, a.wave - a.cup); assert.match(home.replace(/<\/?(b|span)[^>]*>/g, ''), new RegExp(`"전자레인지"라고 말한 답변 ${a.wave}개 중 ${a.wave - a.cup}개\\(${j.ai.waveSilentPct}%\\)는 그 용기째 돌려도 되는지 말하지 않았어요`));
+  assert.equal(j.loud.length, 2); for (const x of j.loud) { assert.ok(['no', 'mix'].includes(x.verdict)); assert.equal(x.n, a.names[x.name].n); }
 });

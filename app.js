@@ -2,6 +2,7 @@
 import { food, shapeOf } from './art.js';
 import { listen } from './ear.js';
 import { loadData, MESSAGE, noteView } from './net.js';
+import { saysOf } from './facts.js';
 
 export const LEAD = 3; // 끝나기 몇 초 전에 알리나
 export const VERDICT = { ok: '돌려도 돼요', move: '그릇에 옮겨요', no: '돌리지 마세요', check: '포장 확인', mix: '용기마다 달라요' };
@@ -159,20 +160,30 @@ export function brandView(list, data, root = '', watt = '1000') {
 // 판정 도장: 전자레인지 표시창처럼 큰 숫자 하나와 판정별 개수. 결과 화면 맨 위에 찍힌다.
 const ORDER = ['ok', 'move', 'mix', 'check', 'no'];
 export const count = (n) => `<b data-count="${n}">${n}</b>`;
-export function stamp(main) {
+// 왼쪽은 포장 표기로 본 판정, 오른쪽(api)은 GenRank AI 답변에서 센 숫자. 둘을 한 도장에 나란히 찍는다.
+export function stamp(main, api = '') {
   const n = (v) => main.filter((p) => p.verdict === v).length, top = ORDER.find(n);
-  return `<div class="stamp ${n('ok') ? 'ok' : top}" aria-hidden="true"><div class="read-out">${count(n('ok'))}<span>/${main.length}</span></div><p>그대로 돌려도 되는 용기</p><ul>${ORDER.filter(n).map((v) => `<li><i class="${v}"></i>${VERDICT[v]} ${n(v)}</li>`).join('')}</ul></div>`;
+  return `<div class="stamp ${n('ok') ? 'ok' : top}${api ? ' two' : ''}"><div class="label"><div class="read-out">${count(n('ok'))}<span>/${main.length}</span></div><p>그대로 돌려도 되는 용기</p></div>${api}<ul aria-hidden="true">${ORDER.filter(n).map((v) => `<li><i class="${v}"></i>${VERDICT[v]} ${n(v)}</li>`).join('')}</ul></div>`;
+}
+
+// 붙여 넣은 글이 AI 답변이면, 그 답변이 용기와 출력을 말했는지 짚는다. 기준은 매주 GenRank 답변을 세는 saysOf()와 같다.
+export const isAnswer = (text) => { const t = text.trim(); return t.length > 60 || (t.length > 15 && /([.!?]|[요다죠])\s*$/m.test(t)); };
+export function auditView(text, list, data) {
+  if (!text || !isAnswer(text)) return '';
+  const s = saysOf(text), bad = cupsOf(list).filter((p) => p.verdict === 'no'), miss = !s.cup;
+  const line = bad.length && miss ? `AI가 추천한 ${bad[0].name.replace(/ \d+(\.\d+)?g$/, '')}, 컵째 돌리면 안 되는데 AI는 말 안 해 줬대!` : '';
+  return `<div class="audit"><h3>붙여 넣은 AI 답변 검사</h3><ul><li class="${s.cup ? 'said' : 'miss'}">용기째 돌려도 되는지: ${s.cup ? '말했어요' : '말하지 않았어요'}</li><li class="${s.watt ? 'said' : 'miss'}">몇 W인지: ${s.watt ? '말했어요' : '말하지 않았어요'}</li><li class="${bad.length ? 'miss' : 'said'}">추천한 것 중 용기째 돌리면 안 되는 것: <b>${bad.length}개</b>${bad.length ? ` (${bad.slice(0, 3).map((p) => esc(p.name)).join(', ')})` : ''}</li></ul>${line ? `<button type="button" class="share" data-share="${esc(line)}" data-path="./">"AI가 말 안 해 준 것" 보내기</button>` : ''}<p class="src">이번 주 GenRank AI 답변 ${data.answers?.n ?? 0}개를 셀 때와 같은 기준으로 봤어요. 답변 글은 폰 밖으로 보내지 않아요.</p></div>`;
 }
 // 판정한 이름들이 이번 주 GenRank AI 답변에 몇 번 나왔고, 용기를 말한 답변은 몇 번인지. 숫자는 모두 API 응답에서 센 것이다.
 export function apiLine(list, data) {
   const seen = [...new Set(list.map((p) => rankOf(p, data)?.name).filter(Boolean))].map((n) => data.answers?.names?.[n]).filter((c) => c?.n);
   if (!seen.length) return '';
   const n = seen.reduce((t, c) => t + c.n, 0), cup = seen.reduce((t, c) => t + (c.cup || 0), 0);
-  return `<p class="api">이 이름들은 이번 주 GenRank AI 답변에 <b>${n}번</b> 나왔고, 용기를 말한 답변은 <b>${cup}번</b>이에요.</p>`;
+  return `<div class="api"><div class="read-out">${count(cup)}<span>/${n}</span></div><p>이 이름들은 이번 주 GenRank AI 답변에 <b>${n}번</b> 나왔고, 용기를 말한 답변은 <b>${cup}번</b>이에요.</p></div>`;
 }
-export function resultView(list, watt, data) {
+export function resultView(list, watt, data, text = '') {
   const main = cupsOf(list), n = main.filter((p) => p.verdict === 'ok').length;
-  return `${stamp(main)}${apiLine(list, data)}<h2 tabindex="-1">${n ? `${main.length}개 중 ${n}개는 그대로 돌려도 돼요` : '그대로 돌려도 되는 건 못 찾았어요'}</h2>${cardsOf(list, watt, data)}${brandView(list, data, '', watt)}${n ? '' : `<h2 class="next">대신 바로 돌릴 수 있는 것</h2><ul class="cards">${instead(watt, data, list).map((p) => card(p, watt, data)).join('')}</ul>`}`;
+  return `${stamp(main, apiLine(list, data))}${auditView(text, list, data)}<h2 tabindex="-1">${n ? `${main.length}개 중 ${n}개는 그대로 돌려도 돼요` : '그대로 돌려도 되는 건 못 찾았어요'}</h2>${cardsOf(list, watt, data)}${brandView(list, data, '', watt)}${n ? '' : `<h2 class="next">대신 바로 돌릴 수 있는 것</h2><ul class="cards">${instead(watt, data, list).map((p) => card(p, watt, data)).join('')}</ul>`}`;
 }
 
 // 지난주와 달라진 순위, AI 답변에서 센 개수. 자료가 없으면 아무것도 쓰지 않는다.
@@ -309,10 +320,12 @@ function startAsk() {
   const drawShelf = () => { if (data && $('#shelf')) $('#shelf').innerHTML = shelfView(shelf(), data, watt()); };
   document.addEventListener('shelf', drawShelf);
 
-  const draw = () => { if (list.length) result.innerHTML = resultView(list, watt(), data); };
+  let asked = '';
+  const draw = () => { if (list.length) result.innerHTML = resultView(list, watt(), data, asked); };
   function ask(text) {
     if (!data) return tell('자료가 아직 없어요.', true);
     // 비워 두면 이번 주 순위 앞 네 개를 판정한다.
+    asked = text.trim();
     list = judge(text.trim() || data.ranks.filter((r) => !r.company).slice(0, 4).map((r) => r.name).join('\n'), data);
     if (list.length) draw(); else result.innerHTML = '<h2 tabindex="-1">제품 이름을 못 찾았어요</h2><p>"햇반"처럼 제품 이름만 적어 보세요.</p>';
     result.querySelector('h2').focus({ preventScroll: true }); result.scrollIntoView({ behavior: 'smooth' });
