@@ -73,13 +73,13 @@ export function summary(name, data) {
 // AI 쪽 판정: GenRank API 답변에서 그 이름이 나온 문장이 전자레인지에 대해 한 말(update.mjs가 매주 센 data.answers.said)
 export const AI_VERDICT = { ok: 'AI는 그냥 돌리래요', move: 'AI는 그릇에 옮기래요', no: 'AI는 돌리지 말래요', silent: 'AI는 용기 얘기가 없어요' };
 export function aiVerdictOf(name, data) { const s = data.answers?.said?.[name]; if (!s) return null; return s.no ? 'no' : s.move ? 'move' : s.ok ? 'ok' : 'silent'; }
-// AI 말과 포장 표기를 맞대 본다. wrong: AI 말대로 하면 위험, silent: 위험한데 AI는 말 없음, right: AI 말이 포장과 같음
+// AI 말과 포장 표기를 맞대 본다. wrong: AI 말대로 하면 위험, silent: 위험한데 AI는 말 없음, right: AI 말이 포장과 같음, quiet: 위험하지 않은데 AI는 말 없음
 export function crossOf(name, data) {
   const ai = aiVerdictOf(name, data); if (!ai) return null;
   const label = summary(name, data), risky = label === 'no' || label === 'mix';
-  return { ai, label, kind: risky && ai === 'ok' ? 'wrong' : risky && ai === 'silent' ? 'silent' : ai === label || (ai === 'silent' && label === 'check') ? 'right' : 'other' };
+  return { ai, label, kind: risky && ai === 'ok' ? 'wrong' : risky && ai === 'silent' ? 'silent' : ai === 'silent' ? 'quiet' : ai === label ? 'right' : 'other' };
 }
-export const CROSS = { wrong: 'AI 말대로 하면 위험해요', silent: 'AI가 말 안 한 위험이 있어요', right: 'AI 말과 포장이 같아요', other: 'AI 말과 포장이 달라요' };
+export const CROSS = { wrong: 'AI 말대로 하면 위험해요', silent: 'AI가 말 안 한 위험이 있어요', right: 'AI 말과 포장이 같아요', quiet: '포장 표기로만 알 수 있어요', other: 'AI 말과 포장이 달라요' };
 // 첫 화면 순위 위: AI 답변만 믿고 용기째 돌리면 위험한 추천이 몇 개인지. 자료가 없으면 쓰지 않는다.
 export function crossView(data) {
   if (!data.answers?.said) return '';
@@ -88,6 +88,17 @@ export function crossView(data) {
 }
 // 원문은 싣지 않고 개수만 적는다. 문장 분류는 규칙으로 해서 틀릴 수 있기 때문이다.
 const aiCount = (name, c, data) => { const s = data.answers.said[name], n = data.answers.names?.[name]?.n || 0; return c.ai === 'silent' ? `답변 ${n}개` : `답변 ${s[c.ai]}개`; };
+// 첫 화면 맨 위 한 줄: AI 말대로 하면 위험한 추천의 수와 이름. AI 쪽 판정 자료가 없으면, 위험한 제품이 나온 답변 수로 대신한다.
+export function alarmView(data, root = '') {
+  const a = data.answers; if (!a) return '';
+  const pages = (list) => list.slice(0, 3).map((n) => `<a href="${root}p/${encodeURIComponent(slugOf(n))}/">${esc(n)}</a>`).join(', ');
+  if (a.said) {
+    const all = data.ranks.filter((r) => !r.company).map((r) => ({ name: r.name, c: crossOf(r.name, data) })).filter((x) => x.c), bad = [...all.filter((x) => x.c.kind === 'wrong'), ...all.filter((x) => x.c.kind === 'silent')];
+    if (bad.length) return `<p class="alarm">AI 말만 믿고 용기째 돌리면 위험한 추천 <b>${bad.length}개</b><small>${pages(bad.map((x) => x.name))}${bad.length > 3 ? ` 외 ${bad.length - 3}개` : ''}. AI 추천 ${all.length}개의 GenRank 답변 문장과 포장 표기를 맞대 봤어요.</small></p>`;
+  }
+  const w = a.warn, names = w?.names || [];
+  return w?.n ? `<p class="alarm">AI 답변 ${a.n}개 중 <b>${w.n}개</b>가 용기째 돌리면 안 되는 제품을 추천했어요<small>${pages(names)}${names.length > 3 ? ` 외 ${names.length - 3}개` : ''}. 그중 용기를 말해 준 답변은 ${w.cup}개예요.</small></p>` : '';
+}
 export const aiView = (name, data) => { const c = crossOf(name, data); return c ? `<small class="aiv ${c.kind}">${AI_VERDICT[c.ai]}(${aiCount(name, c, data)}) · 포장은 ${VERDICT[c.label]} · <b>${CROSS[c.kind]}</b></small>` : ''; };
 
 // 회사와 편의점 이름을 뺀 뒤의 순서. 번호가 비지 않고, 같은 순위면 "공동"을 붙인다.
@@ -192,7 +203,7 @@ export function auditView(text, list, data) {
   if (!text || !isAnswer(text)) return '';
   const s = saysOf(text), bad = cupsOf(list).filter((p) => p.verdict === 'no'), miss = !s.cup;
   const line = bad.length && miss ? `AI가 추천한 ${bad[0].name.replace(/ \d+(\.\d+)?g$/, '')}, 컵째 돌리면 안 되는데 AI는 말 안 해 줬대!` : '';
-  return `<div class="audit"><h3>붙여 넣은 AI 답변 검사</h3><ul><li class="${s.cup ? 'said' : 'miss'}">용기째 돌려도 되는지: ${s.cup ? '말했어요' : '말하지 않았어요'}</li><li class="${s.watt ? 'said' : 'miss'}">몇 W인지: ${s.watt ? '말했어요' : '말하지 않았어요'}</li><li class="${bad.length ? 'miss' : 'said'}">추천한 것 중 용기째 돌리면 안 되는 것: <b>${bad.length}개</b>${bad.length ? ` (${bad.slice(0, 3).map((p) => esc(p.name)).join(', ')})` : ''}</li></ul>${line ? `<button type="button" class="share" data-share="${esc(line)}" data-path="./">"AI가 말 안 해 준 것" 보내기</button>` : ''}<p class="src">이번 주 GenRank AI 답변 ${data.answers?.n ?? 0}개를 셀 때와 같은 기준으로 봤어요. 답변 글은 폰 밖으로 보내지 않아요.</p></div>`;
+  return `<div class="audit"><h3>붙여 넣은 AI 답변 검사</h3><ul><li class="${s.cup ? 'said' : 'miss'}">용기째 돌려도 되는지: ${s.cup ? '말했어요' : '말하지 않았어요'}</li><li class="${s.watt ? 'said' : 'miss'}">몇 W인지: ${s.watt ? '말했어요' : '말하지 않았어요'}</li><li class="${bad.length ? 'miss' : 'said'}">추천한 것 중 용기째 돌리면 안 되는 것: <b>${bad.length}개</b>${bad.length ? ` (${bad.slice(0, 3).map((p) => esc(p.name)).join(', ')})` : ''}</li></ul>${line ? `<button type="button" class="share" data-share="${esc(line)}" data-path="./" data-card="${esc(JSON.stringify([line, `용기째 돌려도 되는지: ${s.cup ? '말함' : '말 안 함'}`, `몇 W인지: ${s.watt ? '말함' : '말 안 함'}`, `용기째 돌리면 안 되는 추천 ${bad.length}개`]))}">"AI가 말 안 해 준 것" 보내기</button>` : ''}<p class="src">이번 주 GenRank AI 답변 ${data.answers?.n ?? 0}개를 셀 때와 같은 기준으로 봤어요. 답변 글은 폰 밖으로 보내지 않아요.</p></div>`;
 }
 // 판정한 이름들이 이번 주 GenRank AI 답변에 몇 번 나왔고, 용기를 말한 답변은 몇 번인지. 숫자는 모두 API 응답에서 센 것이다.
 export function apiLine(list, data) {
@@ -239,7 +250,7 @@ export function shelfView(saved, data, watt = '700') {
   if (!saved.length) return `<h2>내 찬장</h2><p class="hint">판정 카드의 "찬장에 담기"를 누르면, 다음 측정 주에 판정이 바뀌었는지 여기서 먼저 알려 줘요. 우리 집 출력(${watt}W)과 요즘 돌린 것도 이 폰에 기억해요.</p>`;
   const rows = saved.map((s) => { const p = data.products.find((x) => x.name === s.name), now = p ? p.verdict : summary(s.name, data) || 'check'; return { ...s, p, now, changed: s.verdict !== now }; }).sort((a, b) => b.changed - a.changed);
   const fresh = saved.some((s) => s.week !== data.week), moved = rows.filter((r) => r.changed).length;
-  return `<h2>내 찬장</h2><p class="hint">${fresh ? `새 측정 주 ${data.week} 판정으로 다시 봤어요. ` : ''}${moved ? `<b>${moved}개</b>는 담았을 때와 판정이 달라요.` : '담았을 때와 판정이 모두 같아요.'}</p><ul class="shelf">${rows.map((r) => `<li${r.changed ? ' class="changed"' : ''}><a href="p/${encodeURIComponent(slugOf(r.name))}/">${esc(r.name)}</a>${mark(r.now)}<small>${r.changed ? `측정 주 ${esc(r.week)}엔 ${VERDICT[r.verdict] || '판정 없음'}였어요` : `측정 주 ${esc(r.week)}에 담았어요`}</small>${r.p && timeFor(r.p, watt) ? `<button class="go" data-sec="${timeFor(r.p, watt)}" data-name="${esc(r.name)}"><b>${clock(timeFor(r.p, watt))}</b>맞추고 돌리기</button>` : ''}<button type="button" class="keep" data-keep="${esc(r.name)}" data-verdict="${r.now}" data-week="${esc(data.week)}" aria-pressed="true">빼기</button></li>`).join('')}</ul>`;
+  return `${moved ? `<p class="shelf-news">${fresh ? `새 측정 주 ${esc(data.week)}: ` : ''}찬장 ${rows.length}개 중 ${moved}개 판정이 바뀌었어요</p>` : ''}<h2>내 찬장</h2><p class="hint">${fresh ? `새 측정 주 ${data.week} 판정으로 다시 봤어요. ` : ''}${moved ? `<b>${moved}개</b>는 담았을 때와 판정이 달라요.` : '담았을 때와 판정이 모두 같아요.'}</p><ul class="shelf">${rows.map((r) => `<li${r.changed ? ' class="changed"' : ''}><a href="p/${encodeURIComponent(slugOf(r.name))}/">${esc(r.name)}</a>${mark(r.now)}<small>${r.changed ? `측정 주 ${esc(r.week)}엔 ${VERDICT[r.verdict] || '판정 없음'}였어요` : `측정 주 ${esc(r.week)}에 담았어요`}</small>${r.p && timeFor(r.p, watt) ? `<button class="go" data-sec="${timeFor(r.p, watt)}" data-name="${esc(r.name)}"><b>${clock(timeFor(r.p, watt))}</b>맞추고 돌리기</button>` : ''}<button type="button" class="keep" data-keep="${esc(r.name)}" data-verdict="${r.now}" data-week="${esc(data.week)}" aria-pressed="true">빼기</button></li>`).join('')}</ul>`;
 }
 
 // 전자레인지 시계처럼 보이는 숫자
@@ -410,12 +421,27 @@ function startKeep() {
   marks(); new MutationObserver(marks).observe(document.body, { childList: true, subtree: true });
 }
 
+// AI 답변 검사 결과를 공유 그림(1200×630 PNG)으로 만든다. 전자레인지 표시창처럼 어두운 바탕에 전구색 글자.
+async function cardFile(lines) {
+  try {
+    const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const g = c.getContext('2d'), font = '"Pretendard Variable", "Apple SD Gothic Neo", sans-serif';
+    g.fillStyle = '#14110b'; g.fillRect(0, 0, 1200, 630); g.fillStyle = '#ffb638'; g.fillRect(0, 590, 1200, 40);
+    g.fillStyle = '#ffb638'; g.font = `800 40px ${font}`; g.fillText('전자레인지 돼요? · AI 답변 검사', 64, 96);
+    g.fillStyle = '#fff6e3'; g.font = `800 52px ${font}`;
+    const wrap = (t, y, size) => { g.font = `800 ${size}px ${font}`; let line = ''; for (const ch of t) { if (g.measureText(line + ch).width > 1072) { g.fillText(line, 64, y); y += size * 1.3; line = ch; } else line += ch; } g.fillText(line, 64, y); return y + size * 1.5; };
+    let y = wrap(lines[0], 200, 52); g.fillStyle = '#ff8a80'; for (const t of lines.slice(1)) y = wrap(t, y, 36);
+    const blob = await new Promise((done) => c.toBlob(done, 'image/png'));
+    return blob ? [new File([blob], 'ai-check.png', { type: 'image/png' })] : null;
+  } catch { return null; }
+}
+
 // 공유: 폰이면 공유 창을, 아니면 링크와 문장을 복사한다.
 function startShare() {
   document.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-share]'); if (!b) return;
     const url = new URL(b.dataset.path, document.baseURI).href, text = `${b.dataset.share} 전자레인지 돼요?에서 확인했어`;
-    try { if (navigator.share) await navigator.share({ title: '전자레인지 돼요?', text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); b.textContent = '링크를 복사했어요'; } } catch { /* 공유 창을 닫음 */ }
+    const files = b.dataset.card ? await cardFile(JSON.parse(b.dataset.card)) : null;
+    try { if (files && navigator.canShare?.({ files })) await navigator.share({ title: '전자레인지 돼요?', text, url, files }); else if (navigator.share) await navigator.share({ title: '전자레인지 돼요?', text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); b.textContent = '링크를 복사했어요'; } } catch { /* 공유 창을 닫음 */ }
   });
 }
 

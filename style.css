@@ -302,15 +302,15 @@ dialog[data-stage=hear] #adjust { display: none; }
 .band .share { margin-top: 14px; }
 .links small { font-weight: 400; color: var(--soft); margin-left: 6px; }
 /* 판정 도장: 전자레인지 표시창. 어두운 유리 위에 전구색 숫자가 켜진다 */
-.stamp { margin-top: var(--s6); padding: var(--s4); border-radius: var(--round-card); background: var(--glass); color: var(--paper); box-shadow: inset 0 -48px 60px -36px #7a4d0c; }
-.stamp .read-out { display: flex; align-items: baseline; gap: var(--s1); color: var(--bulb); font-variant-numeric: tabular-nums; text-shadow: 0 0 18px #ffb63888; }
+.stamp { margin-top: var(--s6); padding: var(--s4); border-radius: var(--round-card); background: var(--glass); color: var(--paper); border-bottom: 4px solid #3a2a10; }
+.stamp .read-out { display: flex; align-items: baseline; gap: var(--s1); color: var(--bulb); font-variant-numeric: tabular-nums; }
 .stamp .read-out b { font-size: 96px; line-height: .95; font-weight: 800; letter-spacing: -.05em; }
 .stamp .read-out span { font-size: 34px; font-weight: 700; opacity: .7; }
 .stamp p { margin-top: var(--s1); font-size: var(--hint); font-weight: 600; color: #ffd48a; }
 .stamp ul { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); margin-top: var(--s3); padding-top: var(--s3); border-top: 1px solid #ffffff26; font-size: var(--small); }
 .stamp li i { display: inline-block; width: 10px; height: 10px; margin-right: var(--s1); border-radius: 2px; }
 .stamp .ok { background: var(--bulb); } .stamp .move { background: #7d9488; } .stamp .mix { background: var(--paper); } .stamp .check { box-shadow: inset 0 0 0 1.5px #7d9488; } .stamp .no { background: var(--no); }
-.stamp.no .read-out { color: #ff8a80; text-shadow: 0 0 18px #ff8a8066; }
+.stamp.no .read-out { color: #ff8a80; }
 #result .stamp + h2 { margin-top: var(--s4); }
 
 /* v7: 비교표, AI 답변 한 줄, 내 찬장, 안내 모음, 작은 화면 다듬기 */
@@ -328,7 +328,7 @@ h2, .lead, .hint { text-wrap: pretty; }
 .stamp.two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3) var(--s4); }
 .stamp.two ul { grid-column: 1 / -1; }
 .stamp .api { padding-left: var(--s4); border-left: 1px solid #ffffff26; }
-.stamp .api .read-out { color: #ff8a80; text-shadow: 0 0 18px #ff8a8066; }
+.stamp .api .read-out { color: #ff8a80; }
 .stamp.two .read-out b { font-size: 72px; }
 .stamp.two .read-out span { font-size: 26px; }
 .stamp .api p { color: #ffc9c4; font-weight: 500; }
@@ -375,3 +375,14 @@ h2, .lead, .hint { text-wrap: pretty; }
 .aiv.wrong b, .aiv.silent b { color: var(--no); }
 .aiv.right b { color: var(--ok); }
 .cards .aiv { grid-column: 1 / -1; }
+
+/* v10: 첫 화면 맨 위 한 줄, 찬장 바뀐 것 강조, 390px 압축 */
+.alarm { margin-top: var(--s4); padding: var(--s3) var(--s4); border-radius: var(--round-card); background: var(--no); color: #fff; font-size: var(--lead); line-height: 1.4; font-weight: 700; }
+.alarm b { font-size: 34px; font-variant-numeric: tabular-nums; }
+.alarm small { display: block; margin-top: var(--s1); font-size: var(--small); font-weight: 500; }
+.alarm a { color: #fff; }
+.shelf-news { margin-top: var(--s2); padding: var(--s2) var(--s3); border-radius: var(--round-btn); background: var(--bulb); color: var(--glass); font-weight: 700; }
+@media (max-width: 899px) {
+  #result > .hint:first-child { margin-top: var(--s2); }
+  .stamp { margin-top: var(--s3); }
+}
