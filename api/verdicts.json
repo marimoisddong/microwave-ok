@@ -30,7 +30,40 @@
     "verdict": "no"
    }
   ],
-  "models": null,
+  "models": [
+   {
+    "name": "Gemini",
+    "n": 16,
+    "risky": 7,
+    "cup": 1,
+    "pct": 44,
+    "few": false
+   },
+   {
+    "name": "ChatGPT",
+    "n": 8,
+    "risky": 3,
+    "cup": 0,
+    "pct": 38,
+    "few": false
+   },
+   {
+    "name": "네이버 CLOVA X",
+    "n": 16,
+    "risky": 5,
+    "cup": 0,
+    "pct": 31,
+    "few": false
+   },
+   {
+    "name": "Claude",
+    "n": 8,
+    "risky": 2,
+    "cup": 0,
+    "pct": 25,
+    "few": false
+   }
+  ],
   "label": {
    "said": 51,
    "of": 53,
