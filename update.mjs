@@ -27,17 +27,21 @@ const DEFAULT_QUESTIONS = ['food-instant-best-convenience-store-food', 'food-ins
 // 질문을 늘릴 때는 questions.json에 [{ "slug": "...", "title": "..." }]로 적는다. 없거나 잘못되면 위 8개를 쓴다.
 const SLUG = /^[a-z0-9][a-z0-9-]{2,119}$/, MAX_QUESTIONS = 200;
 export function questionsFrom(list, fallback = DEFAULT_QUESTIONS) {
-  const seen = new Set(), out = [], titles = {};
+  const seen = new Set(), out = [], titles = {}, heat = [];
   for (const q of Array.isArray(list) ? list : []) {
     const slug = typeof q === 'string' ? q : q?.slug; if (typeof slug !== 'string' || !SLUG.test(slug) || seen.has(slug)) continue;
     seen.add(slug); out.push(slug); if (typeof q?.title === 'string' && q.title.trim()) titles[slug] = q.title.trim().slice(0, 120);
+    if (q?.heat === true) heat.push(slug);
     if (out.length >= MAX_QUESTIONS) break;
   }
-  return out.length ? { questions: out, titles } : { questions: [...fallback], titles: {} };
+  // heat: 전자레인지로 데워 먹는 음식을 묻는 질문. 용기·위험 비율과 AI별 비교는 이 질문들의 답변으로만 센다(버터·쌀 질문이 비율을 흐리지 않게).
+  // 표시가 하나도 없으면 모든 질문을 heat로 본다.
+  return out.length ? { questions: out, titles, heat: heat.length ? heat : [...out] } : { questions: [...fallback], titles: {}, heat: [...fallback] };
 }
 const readQuestions = () => { try { return JSON.parse(readFileSync(new URL('./questions.json', import.meta.url), 'utf8')); } catch { return null; } };
 const loaded = questionsFrom(readQuestions());
 export const QUESTIONS = loaded.questions;
+export const HEAT = new Set(loaded.heat);
 Object.assign(QUESTION_TITLES, loaded.titles);
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, FAST ? 0 : ms));
@@ -124,21 +128,49 @@ async function updateRanks(data) {
   return message;
 }
 
+// 여러 질문의 결과를 한 번에 받는 주소(/questions/results?slugs=, 한 번에 50개까지)의 응답에서 질문마다 결과를 꺼낸다.
+// 응답 모양이 조금 달라도 읽고, 못 찾은 질문은 따로 한 번씩 부른다.
+export const BULK = 50;
+export function bulkOf(d, slugs) {
+  const list = Array.isArray(d) ? d : Array.isArray(d?.results) ? d.results : Array.isArray(d?.questions) ? d.questions : Array.isArray(d?.data) ? d.data : null;
+  const bySlug = {};
+  if (list) for (const x of list) { const slug = x?.slug || x?.question?.slug || x?.question_slug; if (slug) bySlug[slug] = x; }
+  else if (d?.results && typeof d.results === 'object') Object.assign(bySlug, d.results);
+  const missing = new Set(Array.isArray(d?.missing) ? d.missing : []);
+  return { found: Object.fromEntries(slugs.filter((q) => bySlug[q]).map((q) => [q, bySlug[q]])), retry: slugs.filter((q) => !bySlug[q] && !missing.has(q)), missing: slugs.filter((q) => missing.has(q)) };
+}
+async function resultsOf(slugs) {
+  const out = {}, single = [], gone = [];
+  for (let i = 0; i < slugs.length; i += BULK) {
+    const chunk = slugs.slice(i, i + BULK);
+    try {
+      const got = bulkOf(await genrank(`/questions/results?slugs=${chunk.map(encodeURIComponent).join(',')}&language=ko`), chunk);
+      Object.assign(out, got.found); single.push(...got.retry); gone.push(...got.missing);
+    } catch { single.push(...chunk); }
+    await sleep(6500);
+  }
+  for (const q of single) { out[q] = await genrank(`/questions/${q}/results?language=ko`); await sleep(6500); } // 1분에 10번까지
+  return { out, gone };
+}
+
 async function updateAnswers(data, labels) {
-  const texts = [], responses = [], keys = [], byQuestion = {}, all = { ...data, ...labels, ranks: data.ranks.map((r) => ({ ...r, company: labels.companies.includes(r.name) })) };
+  const texts = [], responses = [], wide = [], keys = [], byQuestion = {}, skipped = [], all = { ...data, ...labels, ranks: data.ranks.map((r) => ({ ...r, company: labels.companies.includes(r.name) })) };
+  const { out, gone } = await resultsOf(QUESTIONS);
   for (const q of QUESTIONS) {
-    const d = await genrank(`/questions/${q}/results?language=ko`);
-    if (d.week_start && d.week_start !== data.week) throw new Error(`${q}: 측정 주가 달라요`);
+    const d = out[q]; if (!d) continue;
+    // 새로 넣은 질문이 이번 주 측정에서 빠졌으면 그 질문만 건너뛴다. 기본 질문이 다르면 예전처럼 멈춘다.
+    if (d.week_start && d.week_start !== data.week) { if (HEAT.has(q) && QUESTIONS.indexOf(q) < 8) throw new Error(`${q}: 측정 주가 달라요`); skipped.push(q); continue; }
     const mine = (d.responses || []).map((r) => r.response_text).filter(Boolean);
-    texts.push(...mine); responses.push(...(d.responses || []).filter((r) => r.response_text));
+    wide.push(...mine);
+    if (HEAT.has(q)) { texts.push(...mine); responses.push(...(d.responses || []).filter((r) => r.response_text)); }
     if (!keys.length && d.responses?.[0]) keys.push(...Object.keys(d.responses[0]));
-    byQuestion[q] = countQuestion(mine, all, [d.title, d.question?.title, d.question?.text, d.question].find((x) => typeof x === 'string') || null);
-    await sleep(6500); // 1분에 10번까지
+    byQuestion[q] = countQuestion(mine, all, [d.title, d.question?.title, d.question?.text, d.text, d.question].find((x) => typeof x === 'string') || QUESTION_TITLES[q] || null);
   }
   if (!texts.length) throw new Error('AI 답변이 비어 있어요');
-  const models = countModels(responses, all);
-  data.answers = { week: data.week, questions: QUESTIONS.length, ...countAnswers(texts), ...countNames(texts, all), byQuestion, ...(models ? { byModel: models.byModel, modelField: models.field } : {}) };
-  return `AI 답변 ${texts.length}개를 셌어요. 답변 칸: ${keys.join(', ') || '없음'}. ${models ? `AI 모델 칸 ${models.field}, 모델 ${Object.keys(models.byModel).length}개` : 'AI 모델 이름 칸을 찾지 못했어요'}`;
+  const models = countModels(responses, all), used = Object.keys(byQuestion), heat = used.filter((q) => HEAT.has(q));
+  data.answers = { week: data.week, questions: heat.length, ...countAnswers(texts), ...countNames(texts, all), byQuestion, ...(models ? { byModel: models.byModel, modelField: models.field } : {}), ...(used.length > heat.length ? { wide: { questions: used.length, ...countAnswers(wide) } } : {}) };
+  const more = [gone.length ? `결과 없는 질문 ${gone.length}개` : '', skipped.length ? `측정 주가 달라 뺀 질문 ${skipped.length}개` : ''].filter(Boolean).join(', ');
+  return `질문 ${used.length}개(데우는 음식 ${heat.length}개)에서 AI 답변 ${wide.length}개, 그중 비율에 쓴 답변 ${texts.length}개를 셌어요.${more ? ` ${more}.` : ''} 답변 칸: ${keys.join(', ') || '없음'}. ${models ? `AI 모델 칸 ${models.field}, 모델 ${Object.keys(models.byModel).length}개` : 'AI 모델 이름 칸을 찾지 못했어요'}`;
 }
 
 // ---------- 2. 식품안전나라 I1250 (식품 품목제조보고) ----------

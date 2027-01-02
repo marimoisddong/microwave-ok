@@ -9,7 +9,7 @@ import { loadData, MESSAGE, STATES, textOf } from './net.js';
 import { gapOf } from './facts.js';
 import { shelfView, apiLine, crossOf, aiView, alarmView } from './app.js';
 import { aiSays, linesOf } from './facts.js';
-import { QUESTIONS, QUESTION_TITLES, questionsFrom } from './update.mjs';
+import { QUESTIONS, QUESTION_TITLES, questionsFrom, HEAT, bulkOf } from './update.mjs';
 
 const data = JSON.parse(readFileSync('dist/data.json', 'utf8')), names = (t) => judge(t, data).map((p) => p.name);
 const html = readdirSync('dist', { recursive: true }).filter((f) => f.endsWith('index.html')).map((f) => [f, readFileSync(`dist/${f}`, 'utf8')]);
@@ -126,7 +126,9 @@ test('느린 응답, 응답 없음, 서버 오류, 깨진 자료, 빈 자료, �
   assert.match(home, /id="note" role="status"/); assert.ok(existsSync('dist/net.js'));
 });
 test('질문 원문 링크에 실제 질문 제목을 쓰고, 정기 갱신 일정을 적는다', () => {
-  for (const q of QUESTIONS) { assert.ok(QUESTION_TITLES[q], q); assert.ok(home.includes(`>${QUESTION_TITLES[q]}</a>`), q); }
+  for (const q of QUESTIONS) assert.ok(QUESTION_TITLES[q], q);
+  for (const q of QUESTIONS.slice(0, 8)) assert.ok(home.includes(`>${QUESTION_TITLES[q]}</a>`), q);
+  if (QUESTIONS.length > 8) assert.match(home, new RegExp(` 외 ${QUESTIONS.length - 8}개`));
   assert.doesNotMatch(home, />질문 \d<\/a>/);
   for (const [f, h] of html) assert.match(h, /매주 월·화 20:17/, f);
 });
@@ -299,5 +301,15 @@ test('질문 목록은 questions.json에서 늘릴 수 있고, 잘못된 항목�
   assert.deepEqual(got.questions, ['food-a', 'food-b']); assert.deepEqual(got.titles, { 'food-a': '도시락 추천' });
   assert.equal(questionsFrom([]).questions.length, 8); assert.equal(questionsFrom(null).questions.length, 8);
   assert.equal(questionsFrom(Array.from({ length: 250 }, (_, i) => `food-q-${i}`)).questions.length, 200);
-  assert.equal(QUESTIONS.length, 8, '저장소에 questions.json이 없으면 기본 8개');
+  assert.equal(QUESTIONS.length, 63, 'questions.json의 질문 63개'); assert.deepEqual(QUESTIONS.slice(0, 8), questionsFrom(null).questions, '기본 8개가 맨 앞');
+  assert.equal(HEAT.size, 16); for (const q of questionsFrom(null).questions) assert.ok(HEAT.has(q), `기본 질문 ${q}는 데우는 음식 질문`);
+  assert.deepEqual(questionsFrom([{ slug: 'food-a' }, { slug: 'food-b', heat: true }]).heat, ['food-b']); assert.deepEqual(questionsFrom(['food-a', 'food-b']).heat, ['food-a', 'food-b']);
+});
+
+test('여러 질문 결과를 한 번에 받은 응답에서 질문마다 꺼내고, 빠진 질문은 따로 부를 목록에 넣는다', () => {
+  const slugs = ['food-a', 'food-b', 'food-c', 'food-d'];
+  const got = bulkOf({ results: [{ slug: 'food-a', responses: [1] }, { question: { slug: 'food-b' }, responses: [2] }], missing: ['food-c'] }, slugs);
+  assert.deepEqual(Object.keys(got.found), ['food-a', 'food-b']); assert.deepEqual(got.missing, ['food-c']); assert.deepEqual(got.retry, ['food-d']);
+  assert.deepEqual(Object.keys(bulkOf({ results: { 'food-a': { responses: [] } } }, slugs).found), ['food-a']);
+  assert.deepEqual(bulkOf({ nothing: true }, slugs).retry, slugs);
 });
