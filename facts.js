@@ -46,7 +46,7 @@ export function modelsOf(answers) {
 export function modelView(answers) {
   const list = modelsOf(answers); if (!list) return '';
   const top = list[0];
-  return `<h2>어느 AI가 가장 위험하게 추천했나</h2><p class="found"><b>${esc(top.name)}</b>는 답변 ${top.n}개 중 <b>${top.risky}개(${top.pct}%)</b>에서 용기째 돌리면 안 되는 제품을 추천했고, 용기를 말한 답변은 ${top.cup}개예요.</p><table class="gap models"><thead><tr><th>AI</th><td>용기째 안 되는 제품을 추천한 답변</td></tr></thead><tbody>${list.map((x) => `<tr><th>${esc(x.name)}<small>답변 ${x.n}개, 용기 언급 ${x.cup}개</small></th><td><b>${x.pct}%</b><small>${x.risky} / ${x.n}</small><span class="meter" style="--p:${x.pct / 100}"></span></td></tr>`).join('')}</tbody></table><p class="src">모델 이름은 GenRank 답변의 ${esc(answers.modelField)} 칸 그대로예요. 측정 주 ${answers.week}.</p>`;
+  return `<h2>어느 AI가 가장 위험하게 추천했나</h2><p class="found"><b>${esc(top.name)}</b>는 답변 ${top.n}개 중 <b>${top.risky}개(${top.pct}%)</b>에서 용기째 돌리면 안 되는 제품을 추천했고, 용기를 말한 답변은 ${top.cup}개예요.</p><table class="gap models"><thead><tr><th>AI</th><td>용기째 안 되는 제품을 추천한 답변</td></tr></thead><tbody>${list.map((x) => `<tr><th>${esc(x.name)}<small>답변 ${x.n}개, 용기 언급 ${x.cup}개</small></th><td><b>${x.pct}%</b><small>${x.risky} / ${x.n}</small><span class="meter" style="--p:${x.pct / 100}"></span></td></tr>`).join('')}</tbody></table><p class="src">모델 이름은 GenRank 답변의 ${esc(answers.modelField)} 칸을 회사별로 묶은 거예요. 측정 주 ${answers.week}.</p>`;
 }
 
 const row = (cls, name, note, x) => `<tr${cls ? ` class="${cls}"` : ''}><th>${name}<small>${note}</small></th><td><b>${x.pct}%</b><small>${x.said} / ${x.of}</small><span class="meter" style="--p:${x.pct / 100}"></span></td></tr>`;
