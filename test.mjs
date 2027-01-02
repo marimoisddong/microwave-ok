@@ -266,8 +266,13 @@ test('답변에 AI 모델 칸이 있으면 모델마다 위험한 추천 비율�
   assert.equal(modelLabel('claude-sonnet-4'), 'Claude'); assert.equal(modelLabel('hyperclova-x'), '네이버 CLOVA X'); assert.equal(modelLabel('unknown-x1'), 'unknown-x1');
   assert.equal(countModels([{ response_text: '햇반' }], d), null); assert.equal(countModels([{ model: 'GPT', response_text: '햇반' }], d), null);
   const a = { week: '2026-12-27', modelField: 'model', byModel: { GPT: { n: 8, risky: 4, cup: 0 }, '<Gemini>': { n: 8, risky: 1, cup: 1 } } };
-  assert.equal(modelsOf(a)[0].name, 'GPT'); const h = modelView(a); assert.match(h, /<b>GPT<\/b>는 답변 8개 중 <b>4개\(50%\)<\/b>/); assert.doesNotMatch(h, /<Gemini>/);
+  assert.equal(modelsOf(a)[0].name, 'GPT'); const h = modelView(a); assert.match(h, /이번 주 측정에서 <b>GPT<\/b> 답변 8개 중 <b>4개\(50%\)<\/b>/); assert.doesNotMatch(h, /<Gemini>/);
   assert.equal(modelView({ byModel: { GPT: { n: 1 } } }), ''); assert.equal(modelView(undefined), '');
+  const small = { week: '2026-12-27', modelField: 'model_id', byModel: { ChatGPT: { n: 30, risky: 3, cup: 1 }, Gemini: { n: 14, risky: 2, cup: 0 }, Grok: { n: 4, risky: 4, cup: 0 } } };
+  assert.equal(modelsOf(small)[0].name, 'Gemini', '답변 4개뿐인 Grok은 100%여도 가장 위험한 AI로 뽑지 않는다'); assert.equal(modelsOf(small).at(-1).name, 'Grok');
+  const hs = modelView(small); assert.match(hs, /Grok<small>답변 4개, 용기 언급 0개, 표본 적음/); assert.match(hs, /<b>Gemini<\/b> 답변 14개 중 <b>2개\(14%\)/);
+  const thin = modelView({ week: '2026-12-27', modelField: 'model_id', byModel: { ChatGPT: { n: 44, risky: 3, cup: 1 }, Gemini: { n: 4, risky: 2, cup: 0 } } });
+  assert.match(thin, /답변이 5개 이상인 AI가 1개뿐이라 .*표본이 적어요/); assert.doesNotMatch(thin, /이번 주 측정에서 <b>/);
 });
 test('식품안전나라는 연결이 끊기면 다시 시도하고, 그것만 실패하면 빨간불이 아니라 노란불이다', async () => {
   let n = 0; assert.equal(await withRetry(async () => { if (++n < 3) throw Object.assign(new TypeError('fetch failed'), { cause: { code: 'UND_ERR_CONNECT_TIMEOUT' } }); return 'ok'; }, { wait: async () => {} }), 'ok'); assert.equal(n, 3);
