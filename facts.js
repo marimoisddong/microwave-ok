@@ -41,12 +41,17 @@ export function gapOf(data, { sample, noNames = [], verdictOf = () => null } = {
 // 어느 AI가 가장 위험하게 추천했나: 모델마다 용기째 안 되는 제품을 추천한 답변의 비율. 모델 칸이 있을 때만.
 export function modelsOf(answers) {
   const m = answers?.byModel; if (!m || Object.keys(m).length < 2) return null;
-  return Object.entries(m).map(([name, c]) => ({ name, n: c.n, risky: c.risky || 0, cup: c.cup || 0, pct: pct(c.risky || 0, c.n) })).filter((x) => x.n).sort((a, b) => b.pct - a.pct || b.risky - a.risky);
+  return Object.entries(m).map(([name, c]) => ({ name, n: c.n, risky: c.risky || 0, cup: c.cup || 0, pct: pct(c.risky || 0, c.n), few: c.n < MIN_MODEL_N })).filter((x) => x.n).sort((a, b) => a.few - b.few || b.pct - a.pct || b.risky - a.risky);
 }
+// 모델당 답변이 이보다 적으면 비율을 견주기엔 표본이 적다고 표시하고, 가장 위험한 AI로 뽑지 않는다.
+export const MIN_MODEL_N = 5;
 export function modelView(answers) {
   const list = modelsOf(answers); if (!list) return '';
-  const top = list[0];
-  return `<h2>어느 AI가 가장 위험하게 추천했나</h2><p class="found"><b>${esc(top.name)}</b>는 답변 ${top.n}개 중 <b>${top.risky}개(${top.pct}%)</b>에서 용기째 돌리면 안 되는 제품을 추천했고, 용기를 말한 답변은 ${top.cup}개예요.</p><table class="gap models"><thead><tr><th>AI</th><td>용기째 안 되는 제품을 추천한 답변</td></tr></thead><tbody>${list.map((x) => `<tr><th>${esc(x.name)}<small>답변 ${x.n}개, 용기 언급 ${x.cup}개</small></th><td><b>${x.pct}%</b><small>${x.risky} / ${x.n}</small><span class="meter" style="--p:${x.pct / 100}"></span></td></tr>`).join('')}</tbody></table><p class="src">모델 이름은 GenRank 답변의 ${esc(answers.modelField)} 칸 그대로예요. 측정 주 ${answers.week}.</p>`;
+  const enough = list.filter((x) => !x.few), top = enough[0];
+  const lead = enough.length >= 2
+    ? `<p class="found">이번 주 측정에서 <b>${esc(top.name)}</b> 답변 ${top.n}개 중 <b>${top.risky}개(${top.pct}%)</b>가 용기째 돌리면 안 되는 제품을 추천했고, 용기를 말한 답변은 ${top.cup}개예요.</p>`
+    : `<p class="found">이번 주는 답변이 ${MIN_MODEL_N}개 이상인 AI가 ${enough.length}개뿐이라 어느 AI가 더 위험한지 견주기엔 표본이 적어요.</p>`;
+  return `<h2>어느 AI가 가장 위험하게 추천했나</h2>${lead}<table class="gap models"><thead><tr><th>AI</th><td>용기째 안 되는 제품을 추천한 답변</td></tr></thead><tbody>${list.map((x) => `<tr><th>${esc(x.name)}<small>답변 ${x.n}개, 용기 언급 ${x.cup}개${x.few ? ', 표본 적음' : ''}</small></th><td><b>${x.pct}%</b><small>${x.risky} / ${x.n}</small><span class="meter" style="--p:${x.pct / 100}"></span></td></tr>`).join('')}</tbody></table><p class="src">모델 이름은 GenRank 답변의 ${esc(answers.modelField)} 칸을 회사별로 묶은 거예요. 측정 주 ${answers.week}.</p>`;
 }
 
 const row = (cls, name, note, x) => `<tr${cls ? ` class="${cls}"` : ''}><th>${name}<small>${note}</small></th><td><b>${x.pct}%</b><small>${x.said} / ${x.of}</small><span class="meter" style="--p:${x.pct / 100}"></span></td></tr>`;
