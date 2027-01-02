@@ -2,7 +2,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { esc, judge, timeFor, stage, summary, brandSplit, brandOfName, placeOf, clock, say, resultView, danger, slugOf, instead, led, card, riseView, tileView, warnList, byHand, rankOf, brandView, cardsOf } from './app.js';
-import { checkWeek, countAnswers, countNames, countQuestion, isOurs, pickRows, queryOf, countModels, exitFor, withRetry, retryable } from './update.mjs';
+import { checkWeek, countAnswers, countNames, countQuestion, isOurs, pickRows, queryOf, countModels, modelLabel, exitFor, withRetry, retryable } from './update.mjs';
 import { modelView, modelsOf } from './facts.js';
 import { beepCounter, toneOf } from './ear.js';
 import { loadData, MESSAGE, STATES, textOf } from './net.js';
@@ -260,7 +260,10 @@ test('첫 화면 순서: 판정 결과, 비교표, 순위, 소리 설명. 판정
 test('답변에 AI 모델 칸이 있으면 모델마다 위험한 추천 비율을 세고, 없으면 만들지 않는다', () => {
   const r = (rank, name) => ({ rank, name, slug: name }), d = { ...data, ranks: [r(1, '불닭볶음면'), r(2, '햇반')] };
   const got = countModels([{ model: 'GPT', response_text: '불닭볶음면 추천' }, { model: 'GPT', response_text: '햇반 추천' }, { model: { name: 'Gemini' }, response_text: '햇반은 전자레인지용 용기' }], d);
-  assert.equal(got.field, 'model'); assert.deepEqual(got.byModel.GPT, { n: 2, wave: 0, watt: 0, cup: 0, risky: 1 }); assert.equal(got.byModel.Gemini.cup, 1);
+  assert.equal(got.field, 'model'); assert.deepEqual(got.byModel.ChatGPT, { n: 2, wave: 0, watt: 0, cup: 0, risky: 1 }); assert.equal(got.byModel.Gemini.cup, 1);
+  const byId = countModels([{ model_id: 'gpt-4o-2024-08-06', response_text: '불닭볶음면 추천' }, { model_id: 'gemini-2.5-flash', response_text: '햇반은 전자레인지용 용기' }, { model_id: 'gpt-4o-mini', response_text: '햇반 추천' }, { model_id: 7, response_text: '햇반' }], d);
+  assert.equal(byId.field, 'model_id'); assert.deepEqual(Object.keys(byId.byModel).sort(), ['7', 'ChatGPT', 'Gemini']); assert.equal(byId.byModel.ChatGPT.n, 2);
+  assert.equal(modelLabel('claude-sonnet-4'), 'Claude'); assert.equal(modelLabel('hyperclova-x'), '네이버 CLOVA X'); assert.equal(modelLabel('unknown-x1'), 'unknown-x1');
   assert.equal(countModels([{ response_text: '햇반' }], d), null); assert.equal(countModels([{ model: 'GPT', response_text: '햇반' }], d), null);
   const a = { week: '2026-12-27', modelField: 'model', byModel: { GPT: { n: 8, risky: 4, cup: 0 }, '<Gemini>': { n: 8, risky: 1, cup: 1 } } };
   assert.equal(modelsOf(a)[0].name, 'GPT'); const h = modelView(a); assert.match(h, /<b>GPT<\/b>는 답변 8개 중 <b>4개\(50%\)<\/b>/); assert.doesNotMatch(h, /<Gemini>/);

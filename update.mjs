@@ -77,13 +77,16 @@ export function countNames(texts, data) {
 }
 
 // 답변마다 어느 AI가 했는지 적힌 칸을 찾는다. 칸 이름은 API가 정하므로 흔한 이름을 차례로 본다.
-export const MODEL_FIELDS = ['model', 'model_name', 'modelName', 'ai_model', 'llm', 'engine', 'provider', 'platform', 'source', 'ai'];
-const nameOf = (v) => (typeof v === 'string' ? v : v && typeof v === 'object' ? v.name || v.display_name || v.slug || v.id || null : null);
+export const MODEL_FIELDS = ['model_id', 'model', 'model_name', 'modelName', 'ai_model', 'llm', 'engine', 'provider', 'platform', 'source', 'ai'];
+const nameOf = (v) => (typeof v === 'string' ? v.trim() || null : typeof v === 'number' ? String(v) : v && typeof v === 'object' ? v.name || v.display_name || v.slug || v.id || null : null);
+// model_id는 'gpt-4o-2024-08-06' 같은 기계용 이름일 수 있어, 알려진 계열은 사람이 읽는 이름으로 바꾸고 나머지는 그대로 둔다.
+const MODEL_LABELS = [[/chatgpt|gpt|openai|\bo[134]\b/i, 'ChatGPT'], [/gemini|bard|google/i, 'Gemini'], [/claude|anthropic/i, 'Claude'], [/perplexity|sonar/i, 'Perplexity'], [/grok|xai/i, 'Grok'], [/copilot|bing/i, 'Copilot'], [/clova|hyperclova|naver|cue/i, '네이버 CLOVA X'], [/deepseek/i, 'DeepSeek'], [/llama|meta/i, 'Meta AI'], [/mistral/i, 'Mistral'], [/wrtn|뤼튼/i, '뤼튼']];
+export const modelLabel = (id) => { const s = String(id); const hit = MODEL_LABELS.find(([re]) => re.test(s)); return hit ? hit[1] : s; };
 // AI 모델마다 답변 수, 전자레인지를 말한 답변, 용기를 말한 답변, 용기째 안 되는 제품을 추천한 답변
 export function countModels(responses, data) {
   const field = MODEL_FIELDS.find((f) => responses.some((r) => nameOf(r[f]))); if (!field) return null;
   const groups = {};
-  for (const r of responses) { const m = String(nameOf(r[field]) || '알 수 없음').slice(0, 40); (groups[m] ||= []).push(r.response_text); }
+  for (const r of responses) { const id = nameOf(r[field]); const m = (id ? modelLabel(id) : '알 수 없음').slice(0, 40); (groups[m] ||= []).push(r.response_text); }
   const byModel = Object.fromEntries(Object.entries(groups).map(([m, t]) => [m, { ...countAnswers(t), risky: countNames(t, data).warn.n }]));
   return Object.keys(byModel).length > 1 ? { field, byModel } : null;
 }
