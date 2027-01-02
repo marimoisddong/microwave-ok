@@ -9,7 +9,7 @@ import { loadData, MESSAGE, STATES, textOf } from './net.js';
 import { gapOf } from './facts.js';
 import { shelfView, apiLine, crossOf, aiView, alarmView } from './app.js';
 import { aiSays, linesOf } from './facts.js';
-import { QUESTIONS, QUESTION_TITLES } from './update.mjs';
+import { QUESTIONS, QUESTION_TITLES, questionsFrom } from './update.mjs';
 
 const data = JSON.parse(readFileSync('dist/data.json', 'utf8')), names = (t) => judge(t, data).map((p) => p.name);
 const html = readdirSync('dist', { recursive: true }).filter((f) => f.endsWith('index.html')).map((f) => [f, readFileSync(`dist/${f}`, 'utf8')]);
@@ -292,4 +292,12 @@ test('390px 점검: 찬장 버튼이 좁은 칸에 갇히지 않고, 검사 상�
   assert.match(css, /\.alarm a \{[^}]*padding-block: 14px/); assert.match(css, /\.stamp \.api-note \{ grid-column: 1 \/ -1/);
   const r = home.split('id="result"')[1].split('</section>')[0]; assert.match(r, /<div class="api">[^]*?<\/div><p class="api-note">/);
   assert.doesNotMatch(readFileSync('app.js', 'utf8'), /crossView/); assert.doesNotMatch(readFileSync('build.mjs', 'utf8'), /crossView/);
+});
+
+test('질문 목록은 questions.json에서 늘릴 수 있고, 잘못된 항목은 버리며, 비면 기본 8개를 쓴다', () => {
+  const got = questionsFrom([{ slug: 'food-a', title: ' 도시락 추천 ' }, 'food-b', { slug: 'food-a' }, { slug: 'Bad Slug' }, { slug: '../x' }, 7, null]);
+  assert.deepEqual(got.questions, ['food-a', 'food-b']); assert.deepEqual(got.titles, { 'food-a': '도시락 추천' });
+  assert.equal(questionsFrom([]).questions.length, 8); assert.equal(questionsFrom(null).questions.length, 8);
+  assert.equal(questionsFrom(Array.from({ length: 250 }, (_, i) => `food-q-${i}`)).questions.length, 200);
+  assert.equal(QUESTIONS.length, 8, '저장소에 questions.json이 없으면 기본 8개');
 });

@@ -54,10 +54,12 @@ const s = data.sample;
 const fact = `<h2>포장재질은 신고돼 있는데, 돌리는 법은 없어요</h2><dl><div><dt>포장재질이 적힌 제품</dt><dd>${s.pack}<small> / ${s.rows}개</small></dd></div><div><dt>용법이 적힌 제품</dt><dd>${s.use}<small> / ${s.rows}개</small></dd></div></dl><p>업체가 신고한 식품 ${num(s.total)}개에서 ${s.rows}개를 무작위로 봤어요. 그래서 용기 표기를 하나씩 찾아 붙였어요.</p>`;
 const a = data.answers;
 // 개수를 셀 때 본 범위와 질문마다의 GenRank 원문. 질문 페이지가 있으면 그쪽으로도 잇는다.
+// 질문이 많아져도 첫 화면 목록은 8개까지만 보이고, 나머지는 질문마다 따로 열리는 페이지(/q/)로 둔다.
+const SHOW_Q = 8;
 const qUrl = (q) => `https://www.genrank.com/ko-kr/q/${encodeURIComponent(q)}`, qTitle = (q, i) => a?.byQuestion?.[q]?.title || QUESTION_TITLES[q] || `질문 ${i + 1}`;
-const scope = (root = '') => (a ? `<p class="src scope">조사 범위: GenRank 간편식 질문 ${a.questions}개에 AI가 한 답변 ${a.n}개, ${wk} 한 주. 질문 원문: ${QUESTIONS.map((q, i) => `${link(qUrl(q), qTitle(q, i))}${a.byQuestion?.[q] ? ` (<a href="${root}q/${encodeURIComponent(q)}/">셈</a>)` : ''}`).join(', ')}.</p>` : '');
+const scope = (root = '') => (a ? `<p class="src scope">조사 범위: GenRank 간편식 질문 ${a.questions}개에 AI가 한 답변 ${a.n}개, ${wk} 한 주. 질문 원문: ${QUESTIONS.slice(0, SHOW_Q).map((q, i) => `${link(qUrl(q), qTitle(q, i))}${a.byQuestion?.[q] ? ` (<a href="${root}q/${encodeURIComponent(q)}/">셈</a>)` : ''}`).join(', ')}${QUESTIONS.length > SHOW_Q ? ` 외 ${QUESTIONS.length - SHOW_Q}개` : ''}.</p>` : '');
 const qs = Object.values(a?.byQuestion || {}).filter((q) => q.n);
-const answerFact = a ? `<h2>AI 답변 ${a.n}개 중 ${a.cup}개만 전자레인지용인지 말해요</h2>${dots(a.n, a.cup)}<p>점 하나가 AI 답변 하나예요. 몇 W로 돌리는지 말한 답변은 ${a.watt}개였어요.${qs.length ? ` 질문별로 보면 <b>${qs.length}개 중 ${qs.filter((q) => !q.cup).length}개</b>는 용기를 말한 답변이 하나도 없었어요.` : ''} 조사 범위는 위 순위 아래에 적었어요.</p>${qs.length ? `<div class="links">${QUESTIONS.filter((q) => a.byQuestion?.[q]?.n).map((q, i) => `<a href="q/${encodeURIComponent(q)}/">${esc(qTitle(q, i))} <small>용기 ${a.byQuestion[q].cup}개 / 답변 ${a.byQuestion[q].n}개</small></a>`).join('')}</div>` : ''}` : '';
+const answerFact = a ? `<h2>AI 답변 ${a.n}개 중 ${a.cup}개만 전자레인지용인지 말해요</h2>${dots(a.n, a.cup)}<p>점 하나가 AI 답변 하나예요. 몇 W로 돌리는지 말한 답변은 ${a.watt}개였어요.${qs.length ? ` 질문별로 보면 <b>${qs.length}개 중 ${qs.filter((q) => !q.cup).length}개</b>는 용기를 말한 답변이 하나도 없었어요.` : ''} 조사 범위는 위 순위 아래에 적었어요.</p>${qs.length ? `<div class="links">${QUESTIONS.filter((q) => a.byQuestion?.[q]?.n).sort((x, y) => a.byQuestion[y].n - a.byQuestion[x].n).slice(0, SHOW_Q).map((q, i) => `<a href="q/${encodeURIComponent(q)}/">${esc(qTitle(q, i))} <small>용기 ${a.byQuestion[q].cup}개 / 답변 ${a.byQuestion[q].n}개</small></a>`).join('')}</div>` : ''}` : '';
 // 순위 목록 위에 한 번만: 목록 속 이름이 나온 답변 중 용기를 말한 답변 수
 const cupLine = (list) => { if (!a) return ''; const zero = list.every((r) => !a.names?.[r.name]?.cup); return `<p class="lead">${zero ? '아래 이름이 나온 AI 답변 중 용기를 말한 답변은 0개예요.' : `AI 답변 ${a.n}개 중 용기를 말한 답변은 ${a.cup}개예요.`} <small>답변 ${a.n}개, ${wk} 한 주</small></p>`; };
 

@@ -2,6 +2,7 @@
 // 한쪽이 실패해도 다른 쪽은 저장한다. 실패가 있으면 종료 코드 1로 끝나 GitHub Actions에 빨간 표시가 남는다.
 //   GENRANK_API_KEY=... FOODSAFETY_KEY=... node update.mjs
 import { readFile, writeFile, appendFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { norm, summary } from './app.js';
 import { countAnswers, aiSays, linesOf } from './facts.js';
@@ -22,7 +23,22 @@ export const QUESTION_TITLES = {
   'food-instant-best-instant-rice': '즉석밥 브랜드 중에 어디가 제일 맛있어?',
   'food-instant-best-frozen-meal-3': '에어프라이어에 돌려 먹기 좋은 냉동식품 브랜드 추천해 줘',
 };
-export const QUESTIONS = ['food-instant-best-convenience-store-food', 'food-instant-best-spicy-ramen', 'food-instant-best-diet-meal', 'instant-meals-offer-value-money-ko', 'instant-noodles-ready-meals-ko', 'food-instant-transactional-solo-meal', 'food-instant-best-instant-rice', 'food-instant-best-frozen-meal-3'];
+const DEFAULT_QUESTIONS = ['food-instant-best-convenience-store-food', 'food-instant-best-spicy-ramen', 'food-instant-best-diet-meal', 'instant-meals-offer-value-money-ko', 'instant-noodles-ready-meals-ko', 'food-instant-transactional-solo-meal', 'food-instant-best-instant-rice', 'food-instant-best-frozen-meal-3'];
+// 질문을 늘릴 때는 questions.json에 [{ "slug": "...", "title": "..." }]로 적는다. 없거나 잘못되면 위 8개를 쓴다.
+const SLUG = /^[a-z0-9][a-z0-9-]{2,119}$/, MAX_QUESTIONS = 200;
+export function questionsFrom(list, fallback = DEFAULT_QUESTIONS) {
+  const seen = new Set(), out = [], titles = {};
+  for (const q of Array.isArray(list) ? list : []) {
+    const slug = typeof q === 'string' ? q : q?.slug; if (typeof slug !== 'string' || !SLUG.test(slug) || seen.has(slug)) continue;
+    seen.add(slug); out.push(slug); if (typeof q?.title === 'string' && q.title.trim()) titles[slug] = q.title.trim().slice(0, 120);
+    if (out.length >= MAX_QUESTIONS) break;
+  }
+  return out.length ? { questions: out, titles } : { questions: [...fallback], titles: {} };
+}
+const readQuestions = () => { try { return JSON.parse(readFileSync(new URL('./questions.json', import.meta.url), 'utf8')); } catch { return null; } };
+const loaded = questionsFrom(readQuestions());
+export const QUESTIONS = loaded.questions;
+Object.assign(QUESTION_TITLES, loaded.titles);
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, FAST ? 0 : ms));
 const read = async (file) => JSON.parse(await readFile(file, 'utf8'));
